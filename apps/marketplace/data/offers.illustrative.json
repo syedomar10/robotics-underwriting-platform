@@ -1,0 +1,44 @@
+[
+  {
+    "id": "off-cell-tending-rental", "solutionId": "sol-cell-tending-ur10e", "supplierId": "sup-demo-c", "acquisitionModel": "rental", "priceStatus": "indicative", "currency": "EUR",
+    "charges": [
+      { "category": "deposit", "label": "Refundable deposit", "timing": "one_time", "amount": { "amount": 4000, "currency": "EUR" }, "refundable": true },
+      { "category": "integration", "label": "Machine interface engineering", "timing": "one_time", "amount": { "amount": 9000, "currency": "EUR" } },
+      { "category": "installation", "label": "Installation and commissioning", "timing": "one_time", "amount": { "amount": 3000, "currency": "EUR" } },
+      { "category": "service_fee", "label": "Monthly rental", "timing": "monthly", "amount": { "amount": 2400, "currency": "EUR" }, "startMonth": 1 }
+    ],
+    "terms": { "termMonths": 12, "minCommitmentMonths": 3, "noticePeriodMonths": 1, "renewable": true },
+    "includedServices": ["maintenance", "remote_support"], "exclusions": ["Part-specific fixtures"], "region": ["DE", "AT", "CH"], "validUntil": "2027-02-28", "isDemoData": true
+  },
+  {
+    "id": "off-cell-tending-buy", "solutionId": "sol-cell-tending-ur10e", "supplierId": "sup-demo-c", "acquisitionModel": "purchase", "priceStatus": "on_request", "currency": "EUR",
+    "charges": [], "terms": { "minCommitmentMonths": 0 }, "includedServices": [], "exclusions": ["Part-specific fixtures"], "region": ["DE", "AT", "CH"], "isDemoData": true
+  },
+  {
+    "id": "off-cell-weld-buy", "solutionId": "sol-cell-weld-crx10", "supplierId": "sup-demo-c", "acquisitionModel": "purchase", "priceStatus": "indicative", "currency": "EUR",
+    "charges": [
+      { "category": "equipment", "label": "FANUC CRX-10iA robot arm", "timing": "one_time", "amount": { "amount": 38000, "currency": "EUR" } },
+      { "category": "equipment", "label": "Welding power source and torch", "timing": "one_time", "amount": { "amount": 14000, "currency": "EUR" } },
+      { "category": "tooling", "label": "Fixture table", "timing": "one_time", "amount": { "amount": 6000, "currency": "EUR" } },
+      { "category": "other", "label": "Guarding and light curtain", "timing": "one_time", "amount": { "amount": 9000, "currency": "EUR" } },
+      { "category": "integration", "label": "Integration and programming", "timing": "one_time", "amount": { "amount": 16000, "currency": "EUR" } },
+      { "category": "installation", "label": "Installation and commissioning", "timing": "one_time", "amount": { "amount": 4000, "currency": "EUR" } },
+      { "category": "training", "label": "Operator training", "timing": "one_time", "amount": { "amount": 2500, "currency": "EUR" } },
+      { "category": "maintenance", "label": "Service contract", "timing": "annual", "amount": { "amount": 4200, "currency": "EUR" }, "startMonth": 12 }
+    ],
+    "terms": { "minCommitmentMonths": 0, "residualValue": { "afterMonths": 60, "value": { "amount": 12000, "currency": "EUR" } } },
+    "includedServices": ["integration", "training"], "exclusions": ["Fume extraction unit", "Welding procedure qualification"], "region": ["DE", "AT", "CH"], "validUntil": "2027-02-28", "isDemoData": true
+  },
+  {
+    "id": "off-cell-weld-lease", "solutionId": "sol-cell-weld-crx10", "supplierId": "sup-demo-c", "acquisitionModel": "lease", "priceStatus": "indicative", "currency": "EUR",
+    "charges": [
+      { "category": "integration", "label": "Integration and programming", "timing": "one_time", "amount": { "amount": 16000, "currency": "EUR" } },
+      { "category": "installation", "label": "Installation and commissioning", "timing": "one_time", "amount": { "amount": 4000, "currency": "EUR" } },
+      { "category": "training", "label": "Operator training", "timing": "one_time", "amount": { "amount": 2500, "currency": "EUR" } },
+      { "category": "service_fee", "label": "Lease rate", "timing": "monthly", "amount": { "amount": 1750, "currency": "EUR" }, "startMonth": 1, "endMonth": 60 },
+      { "category": "maintenance", "label": "Service contract", "timing": "annual", "amount": { "amount": 4200, "currency": "EUR" }, "startMonth": 12 }
+    ],
+    "terms": { "termMonths": 60, "minCommitmentMonths": 60, "noticePeriodMonths": 3, "earlyTerminationFee": { "amount": 14000, "currency": "EUR" }, "renewable": true, "buyoutOption": { "availableFromMonth": 60, "price": { "amount": 8000, "currency": "EUR" } } },
+    "includedServices": ["integration", "training"], "exclusions": ["Fume extraction unit", "Welding procedure qualification"], "region": ["DE", "AT", "CH"], "validUntil": "2027-02-28", "isDemoData": true
+  }
+]

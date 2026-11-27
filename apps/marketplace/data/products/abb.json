@@ -1,0 +1,10 @@
+{
+  "supplierId": "sup-abb-robotics",
+  "site": "https://new.abb.com/products/robotics",
+  "products": [
+    { "id": "sol-abb-gofa-crb15000", "name": "ABB GoFa CRB 15000 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Small collaborative arm for assembly, machine tending and inspection. Arm only.", "applications": ["assembly", "machine_tending", "pick_and_place", "quality_inspection"], "specs": { "payloadKg": 5, "reachMm": 950, "repeatabilityMm": 0.05, "axes": 6, "ipRating": "IP54", "collaborative": true }, "datasheet": "GoFa CRB 15000 product specification" },
+    { "id": "sol-abb-gofa-crb15000-12", "name": "ABB GoFa CRB 15000-12/1.27 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Higher-payload GoFa variant for machine tending and material handling. Arm only.", "applications": ["machine_tending", "material_handling", "pick_and_place", "assembly"], "specs": { "payloadKg": 12, "reachMm": 1270, "repeatabilityMm": 0.05, "axes": 6, "ipRating": "IP54", "collaborative": true }, "datasheet": "GoFa CRB 15000-12/1.27 product specification" },
+    { "id": "sol-abb-irb2600", "name": "ABB IRB 2600-20/1.65 industrial robot", "category": "industrial_robot", "listingClass": "component", "summary": "Mid-range six-axis industrial robot for material handling, machine tending and arc welding. Needs safeguarding.", "applications": ["material_handling", "machine_tending", "welding", "packaging", "assembly"], "specs": { "payloadKg": 20, "reachMm": 1650, "repeatabilityMm": 0.04, "axes": 6, "ipRating": "IP67", "collaborative": false }, "datasheet": "IRB 2600 product specification" },
+    { "id": "sol-abb-irb460", "name": "ABB IRB 460 palletizing robot", "category": "industrial_robot", "listingClass": "component", "summary": "High-speed four-axis industrial palletiser arm. Requires fencing or safeguarding, gripper and line integration.", "applications": ["palletizing", "depalletizing", "packaging"], "specs": { "payloadKg": 110, "reachMm": 2400, "axes": 4, "collaborative": false }, "datasheet": "IRB 460 product specification" }
+  ]
+}
