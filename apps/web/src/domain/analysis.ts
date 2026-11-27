@@ -3,13 +3,22 @@
  * the same facts always give the same diagnosis, and every finding can be traced.
  */
 import { bool, findStep, num, str, type Profile, type Step } from "../discovery/profile";
+import { CONTROL_RULE, isControlStep } from "./controls";
+import { assessCapacity, availableHoursPerYear, isShort, missingDemand, percent, projected, rate, readDemand, scenarios, share, type Coverage, type Demand, type Scenario } from "./demand";
+
+export { availableHoursPerYear, percent } from "./demand";
 
 export interface StepAnalysis {
   id: string;
   name: string;
+  /** Good units per hour, unrounded. */
   capacityPerHour?: number;
-  /** Required rate divided by capacity. Above 1 = cannot keep up. */
+  /** Required rate divided by capacity, for a typical month. Above 1 = cannot keep up. */
   load?: number;
+  peakLoad?: number;
+  /** Projected peak (or typical, if no peak given) at the end of the horizon. */
+  futureLoad?: number;
+  outlook: Coverage;
   operatorHoursPerYear?: number;
   signals: string[];
   assumptions: string[];
@@ -20,8 +29,17 @@ export interface Principle { number: 1 | 2 | 3 | 4 | 5; title: string; status: P
 
 export interface Analysis {
   goal: string | undefined;
+  demand: Demand;
+  scenarios: Scenario[];
   requiredPerHour?: number;
+  /** Only when a peak month was given. */
   peakPerHour?: number;
+  /** What equipment must cover today: peak if known, otherwise typical. */
+  designPerHour?: number;
+  /** The highest rate in any scenario. */
+  highestPerHour?: number;
+  /** The line as a whole, judged on its slowest measured step. */
+  outlook: Coverage & { breakEvenGrowth?: number };
   steps: StepAnalysis[];
   constraint?: { stepId: string; certain: boolean; shortfall: boolean };
   requestedStepId?: string;
@@ -33,17 +51,7 @@ export interface Analysis {
   principles: Principle[];
 }
 
-export const availableHoursPerYear = (p: Profile): number | undefined => {
-  const s = num(p.facts, "line.shiftsPerDay");
-  const h = num(p.facts, "line.hoursPerShift");
-  const d = num(p.facts, "line.operatingDaysPerYear");
-  return s && h && d ? s * h * d : undefined;
-};
-
-const round = (v: number) => Math.round(v * 10) / 10;
-export const percent = (v: number) => `${Math.round(v * 100)} %`;
-
-function analyseStep(profile: Profile, step: Step, required: number | undefined): StepAnalysis {
+function analyseStep(profile: Profile, step: Step, demand: Demand): StepAnalysis {
   const facts = step.facts;
   const assumptions: string[] = [];
   let capacity = num(facts, "capacityPerHour");
@@ -52,7 +60,11 @@ function analyseStep(profile: Profile, step: Step, required: number | undefined)
     const stations = num(facts, "stations");
     capacity = (3600 / cycle) * (stations ?? 1);
     if (!stations) assumptions.push("Capacity assumes one station, since the number was not given");
-    assumptions.push("Capacity derived from cycle time without stoppages");
+    const downtime = num(facts, "downtimeShare");
+    if (downtime) {
+      capacity *= 1 - downtime;
+      assumptions.push("Capacity derived from cycle time, reduced by the stated stoppage time");
+    } else assumptions.push("Capacity derived from cycle time without stoppages");
   }
   const quality = num(facts, "defectRate");
   if (capacity && quality) {
@@ -65,13 +77,18 @@ function analyseStep(profile: Profile, step: Step, required: number | undefined)
   if (str(facts, "problem")) signals.push(str(facts, "problem")!);
   if (bool(facts, "staffingDifficulty")) signals.push("Hard to staff");
   if (bool(facts, "safetyConcern")) signals.push("Safety or ergonomic concern");
-  const defects = num(facts, "defectRate");
-  if (defects) signals.push(`${round(defects * 100)} % defects`);
+  if (quality) signals.push(`${share(quality)} defects`);
+  const measured = capacity || undefined;
+  const against = (v: number | undefined) => (measured && v !== undefined ? v / measured : undefined);
+  const design = demand.peak ?? demand.typical;
   return {
     id: step.id,
     name: step.name,
-    capacityPerHour: capacity ? round(capacity) : undefined,
-    load: capacity && required ? required / capacity : undefined,
+    capacityPerHour: measured,
+    load: against(demand.typical),
+    peakLoad: against(demand.peak),
+    futureLoad: against(demand.growth !== undefined && demand.horizonMonths && design !== undefined ? projected(design, demand.growth, demand.horizonMonths) : undefined),
+    outlook: assessCapacity(measured, demand),
     operatorHoursPerYear: operators !== undefined && hours ? operators * hours : undefined,
     signals,
     assumptions,
@@ -86,26 +103,26 @@ function humanValue(step: Step, a: StepAnalysis, goal: string | undefined): numb
   const operators = num(step.facts, "operatorsPerShift") ?? 0;
   if (goal === "safety") return safety * 1000 + operators;
   if (goal === "quality") return defects * 1000 + (str(step.facts, "problem") ? 1 : 0);
-  return operators * 10 + staffing * 8 + safety * 5 + (a.load && a.load > 1 ? 3 : 0);
+  return operators * 10 + staffing * 8 + safety * 5 + (isShort(a.outlook.status) ? 3 : 0);
 }
 
 export function analyze(profile: Profile, focusOverride?: string): Analysis {
-  const demand = num(profile.facts, "line.monthlyDemand");
-  const peak = num(profile.facts, "line.monthlyDemandHigh") ?? demand;
-  const hours = availableHoursPerYear(profile);
-  const requiredPerHour = demand && hours ? (demand * 12) / hours : undefined;
-  const peakPerHour = peak && hours ? (peak * 12) / hours : undefined;
+  const demand = readDemand(profile);
+  const list = scenarios(demand);
   const goal = str(profile.facts, "goal.primary");
-  const steps = profile.steps.map((s) => analyseStep(profile, s, requiredPerHour));
+  const steps = profile.steps.map((s) => analyseStep(profile, s, demand));
 
-  // Constraint: highest load, or lowest capacity when demand is not yet known.
+  // Constraint: lowest good-output capacity, which also carries the highest load.
   const measured = steps.filter((s) => s.capacityPerHour !== undefined).sort((a, b) => a.capacityPerHour! - b.capacityPerHour!);
-  const bottleneck = measured.length >= 1 ? measured[0] : undefined;
-  const constraint = bottleneck && {
-    stepId: bottleneck.id,
-    certain: measured.length === steps.length && steps.length > 1,
-    shortfall: (bottleneck.load ?? 0) > 1,
-  };
+  const bottleneck = measured[0];
+  const allMeasured = measured.length === steps.length && steps.length > 0;
+  const coverage = assessCapacity(bottleneck?.capacityPerHour, demand, allMeasured);
+  const design = demand.peak ?? demand.typical;
+  const breakEvenGrowth =
+    demand.growth === undefined && demand.horizonMonths && bottleneck && design !== undefined && bottleneck.capacityPerHour! > design
+      ? Math.pow(bottleneck.capacityPerHour! / design, 12 / demand.horizonMonths) - 1
+      : undefined;
+  const constraint = bottleneck && { stepId: bottleneck.id, certain: allMeasured && steps.length > 1, shortfall: isShort(coverage.status) };
 
   const requestedName = str(profile.facts, "goal.requestedStep");
   const requested = requestedName ? findStep(profile, requestedName) : undefined;
@@ -133,11 +150,12 @@ export function analyze(profile: Profile, focusOverride?: string): Analysis {
     const reasons: string[] = [];
     if (throughputLed) {
       if (better.load !== undefined && wanted.load !== undefined) {
-        reasons.push(`“${better.name}” runs at ${percent(better.load)} load, “${wanted.name}” at ${percent(wanted.load)}.`);
+        const loads = (s: StepAnalysis) => `${percent(s.load!)} at typical demand${s.peakLoad !== undefined ? ` and ${percent(s.peakLoad)} at peak` : ""}`;
+        reasons.push(`“${better.name}” runs at ${loads(better)}; “${wanted.name}” at ${loads(wanted)}.`);
       } else {
-        reasons.push(`“${better.name}” manages ${better.capacityPerHour}/h, the lowest measured capacity.`);
+        reasons.push(`“${better.name}” manages ${rate(better.capacityPerHour!)}/h, the lowest measured capacity.`);
       }
-      reasons.push(`Speeding up “${wanted.name}” would not ship one more unit while “${better.name}” limits the line.`);
+      reasons.push(`Speeding up “${wanted.name}” would not raise line output while “${better.name}” is the slowest step.`);
       if (!constraint?.certain) reasons.push("This is provisional: not every step has a measured capacity yet.");
     } else {
       reasons.push(`For your objective (${goal}), “${better.name}” shows more at stake than “${wanted.name}”.`);
@@ -149,20 +167,27 @@ export function analyze(profile: Profile, focusOverride?: string): Analysis {
   let validation: Analysis["validation"];
   if (wanted && better && wanted.id === better.id) {
     if (throughputLed && constraint?.shortfall) {
-      validation = { title: "Your choice holds up", reasons: [`“${wanted.name}” is ${constraint.certain ? "the measured" : "the likely"} constraint at ${percent(wanted.load!)} load, so relieving it raises line output.`] };
+      const when = coverage.status === "short_now" ? "already at typical demand" : coverage.status === "short_peak" ? "at peak demand" : `from about month ${coverage.shortFromMonth}`;
+      validation = { title: "Your choice holds up", reasons: [`“${wanted.name}” is ${constraint.certain ? "the measured" : "the likely"} constraint and falls short ${when}.`] };
     } else if (!throughputLed) {
       validation = { title: "Your choice holds up", reasons: [`For your objective (${goal}), “${wanted.name}” has the most at stake.`] };
     }
   }
 
   return {
-    goal, validation, requiredPerHour: requiredPerHour && round(requiredPerHour), peakPerHour: peakPerHour && round(peakPerHour), steps, constraint,
+    goal, demand, scenarios: list, validation,
+    requiredPerHour: demand.typical,
+    peakPerHour: demand.peak,
+    designPerHour: design,
+    highestPerHour: list.length ? Math.max(...list.map((s) => s.requiredPerHour)) : undefined,
+    outlook: { ...coverage, breakEvenGrowth },
+    steps, constraint,
     requestedStepId: requested?.id, recommendedStepId: recommended, focusStepId, challenge,
-    principles: fiveSteps(profile, steps, focusStepId, requiredPerHour),
+    principles: fiveSteps(profile, steps, focusStepId, demand),
   };
 }
 
-function fiveSteps(profile: Profile, steps: StepAnalysis[], focusId: string | undefined, required: number | undefined): Principle[] {
+function fiveSteps(profile: Profile, steps: StepAnalysis[], focusId: string | undefined, demand: Demand): Principle[] {
   const step = profile.steps.find((s) => s.id === focusId);
   const a = steps.find((s) => s.id === focusId);
   if (!step || !a) return [];
@@ -170,34 +195,35 @@ function fiveSteps(profile: Profile, steps: StepAnalysis[], focusId: string | un
   const necessary = str(step.facts, "necessary");
   const tried = str(step.facts, "improvementTried");
   const idea = str(step.facts, "improvementIdea");
+  const control = isControlStep(step);
 
   const question: Principle = owner
     ? { number: 1, title: "Question the requirement", status: "passed", finding: `“${step.name}” is required by: ${owner}.` }
     : { number: 1, title: "Question the requirement", status: "open", finding: "Nobody is named as owning this requirement.", ask: `Name who requires “${step.name}” and why.` };
 
-  const eliminate: Principle =
-    necessary === "no"
-      ? { number: 2, title: "Eliminate", status: "action", finding: `You said “${step.name}” is not truly required. Remove it instead of automating it.` }
+  // The requirement and the manual way of meeting it are judged separately.
+  let eliminate: Principle;
+  if (control) {
+    eliminate = necessary === "yes"
+      ? { number: 2, title: "Eliminate", status: "passed", finding: `The control requirement stays. Only the way “${step.name}” is carried out may change, after validation.` }
+      : { number: 2, title: "Eliminate", status: "open", finding: necessary === "no" ? "Marked not required, but this is a control activity: it stays until its owner formally withdraws the requirement." : "This is a control activity. Its requirement has not been confirmed.", ask: CONTROL_RULE };
+  } else {
+    eliminate = necessary === "no"
+      ? { number: 2, title: "Eliminate", status: "action", finding: `You said the requirement behind “${step.name}” is not needed. Confirm it in writing, then remove the work instead of automating it.` }
       : necessary === "yes"
-        ? { number: 2, title: "Eliminate", status: "passed", finding: "The step is confirmed as necessary." }
-        : { number: 2, title: "Eliminate", status: "open", finding: "Not yet established that the step must exist.", ask: `Trial a day without “${step.name}” or trace it to a customer or legal need.` };
+        ? { number: 2, title: "Eliminate", status: "passed", finding: "The requirement is confirmed." }
+        : { number: 2, title: "Eliminate", status: "open", finding: "Not yet established that the requirement must be met by this step.", ask: "Trace it to a customer, legal or process need, and ask whether it is already met elsewhere." };
+  }
 
+  const validate = control ? " Validate any change before it replaces the current control." : "";
   const simplify: Principle =
     tried === "yes" || tried === "not_possible"
       ? { number: 3, title: "Simplify and optimise", status: "passed", finding: tried === "yes" ? "Non-automation improvements have been made." : "You judge that no simpler fix exists." }
       : tried === "no"
-        ? { number: 3, title: "Simplify and optimise", status: "action", finding: idea ? `Do the simpler fix first: ${idea}.` : "No improvement without automation has been tried. Do that first.", ask: "Standardise the work, reduce changeovers, fix layout and input presentation, then measure again." }
+        ? { number: 3, title: "Simplify and optimise", status: "action", finding: idea ? `Do the simpler fix first: ${idea}.` : "No improvement without automation has been tried. Do that first.", ask: `Standardise the work, reduce changeovers, fix layout and input presentation, then measure again.${validate}` }
         : { number: 3, title: "Simplify and optimise", status: "open", finding: idea ? `A possible simpler fix is known: ${idea}.` : "Unknown whether simpler fixes were tried.", ask: "Confirm what has been tried without a robot." };
 
-  let accelerate: Principle;
-  if (a.load === undefined || required === undefined) {
-    accelerate = { number: 4, title: "Accelerate cycle time", status: "open", finding: "Demand or capacity is missing, so the pace gap is unknown.", ask: "Measure units per hour at this step and monthly demand." };
-  } else if (a.load > 1) {
-    const gap = round(required - a.capacityPerHour!);
-    accelerate = { number: 4, title: "Accelerate cycle time", status: tried === "yes" || tried === "not_possible" ? "passed" : "action", finding: `Short by ${gap} units/h: needs ${round(required)}/h, delivers ${a.capacityPerHour}/h.`, ask: "Record stoppages for a week and recover lost minutes before adding equipment." };
-  } else {
-    accelerate = { number: 4, title: "Accelerate cycle time", status: "passed", finding: `Keeps pace at ${percent(a.load)} load. Speed is not the problem here.` };
-  }
+  const accelerate = pace(a, demand, tried === "yes" || tried === "not_possible");
 
   const earlier = [question, eliminate, simplify, accelerate];
   const status: PrincipleStatus = earlier.some((p) => p.status === "action") ? "blocked" : earlier.some((p) => p.status === "open") ? "open" : "passed";
@@ -206,4 +232,29 @@ function fiveSteps(profile: Profile, steps: StepAnalysis[], focusId: string | un
     finding: status === "passed" ? `“${step.name}” has earned automation.` : status === "blocked" ? "Not yet: complete the actions above before buying equipment." : "Possible, once the open questions are answered.",
   };
   return [...earlier, automate];
+}
+
+/** The cycle-time test. Meeting typical demand alone never passes it. */
+function pace(a: StepAnalysis, demand: Demand, improved: boolean): Principle {
+  const base = { number: 4 as const, title: "Accelerate cycle time" };
+  const { status, shortFromMonth } = a.outlook;
+  const capacity = a.capacityPerHour;
+  if (status === "unknown" || capacity === undefined || demand.typical === undefined) {
+    return { ...base, status: "open", finding: "Demand or capacity is missing, so the pace gap is unknown.", ask: "Measure units per hour at this step and monthly demand." };
+  }
+  const gap = (need: number) => `needs ${rate(need)}/h, delivers ${rate(capacity)}/h`;
+  const recover = "Record stoppages for a week and recover lost minutes before adding equipment.";
+  if (status === "short_now" || status === "short_peak") {
+    const finding = status === "short_now"
+      ? `Falls short of typical demand: ${gap(demand.typical)}${demand.peak !== undefined ? ` (peak needs ${rate(demand.peak)}/h)` : ""}.`
+      : `Covers typical demand but not the peak: ${gap(demand.peak!)}.`;
+    return { ...base, status: improved ? "passed" : "action", finding, ask: recover };
+  }
+  if (status === "short_future") {
+    return { ...base, status: "open", finding: `Covers today's demand, but projected demand exceeds ${rate(capacity)}/h from about month ${shortFromMonth}.`, ask: "Confirm the growth forecast and decide how late capacity can be added." };
+  }
+  if (status === "unverified") {
+    return { ...base, status: "open", finding: `Covers typical demand (${percent(a.load!)} load), but ${missingDemand(demand).join(" and ")} ${missingDemand(demand).length > 1 ? "are" : "is"} not given, so it cannot be said to keep pace.`, ask: "Provide the peak month and the expected yearly change in demand." };
+  }
+  return { ...base, status: "passed", finding: `Covers typical, peak and projected demand; highest load ${percent(Math.max(a.load!, a.peakLoad ?? 0, a.futureLoad ?? 0))}.` };
 }

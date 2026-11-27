@@ -1,4 +1,5 @@
 import type { SolutionMatch, TechnicalAssessment } from "@robo/contracts";
+import { atLeast, meets, rate } from "./demand";
 import type { Requirements } from "./matching";
 
 /** Deterministic and conservative: missing data never counts as a pass. */
@@ -15,7 +16,7 @@ export function assessFeasibility(r: Requirements, match: SolutionMatch): Techni
   const capacity = application ? caps.throughputPerHour?.[application] : undefined;
   if (r.throughputPerHour === undefined) unknown.push("required throughput");
   else if (capacity === undefined) unknown.push("solution throughput");
-  else if (capacity < r.throughputPerHour) failures.push(`Capacity ${capacity}/h is below the required ${Math.ceil(r.throughputPerHour)}/h`);
+  else if (!meets(capacity, r.throughputPerHour)) failures.push(`Capacity ${rate(capacity)}/h is below the required ${atLeast(r.throughputPerHour)}/h`);
 
   if (r.needsPayload) {
     if (r.payloadKg === undefined) unknown.push("item weight");

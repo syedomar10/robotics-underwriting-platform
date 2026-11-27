@@ -30,6 +30,7 @@ export const GLOBAL_FIELDS: FieldDef[] = [
   f("Production", "line.monthlyDemand", "number", "Monthly demand", "How many units per month do you need to deliver, typically?", "Sets the pace the line must hold."),
   f("Production", "line.monthlyDemandLow", "number", "Demand, weak month", "What is demand in a weak month?", "Downside risk depends on it."),
   f("Production", "line.monthlyDemandHigh", "number", "Demand, peak month", "What is demand in a peak month?", "Equipment must survive the peak."),
+  f("Production", "line.annualDemandGrowth", "fraction", "Demand growth per year", "How do you expect demand to change per year, for example +5 % or -3 % (0 if flat)?", "A line that copes today may not cope within the planning horizon.", { min: -0.9, max: 2 }),
   f("Production", "line.shiftsPerDay", "number", "Shifts per day", "How many shifts do you run per day?", "Defines available time.", { max: 4 }),
   f("Production", "line.hoursPerShift", "number", "Hours per shift", "How many hours is a shift?", "Defines available time.", { max: 12 }),
   f("Production", "line.operatingDaysPerYear", "number", "Operating days per year", "How many days per year does the line run?", "Defines available time.", { min: 1, max: 366 }),
@@ -78,3 +79,11 @@ export const STEP_FIELDS: FieldDef[] = [
 
 export const globalField = (key: string) => GLOBAL_FIELDS.find((d) => d.key === key);
 export const stepField = (key: string) => STEP_FIELDS.find((d) => d.key === key);
+
+/** A recorded value as shown to the customer: fractions as percentages. */
+export function formatValue(key: string, value: unknown): string {
+  const def = globalField(key) ?? stepField(key);
+  if (typeof value === "boolean") return value ? "yes" : "no";
+  if (typeof value === "number") return def?.type === "fraction" ? `${Math.round(value * 1000) / 10} %` : value.toLocaleString("en-GB");
+  return String(value).replace(/_/g, " ");
+}

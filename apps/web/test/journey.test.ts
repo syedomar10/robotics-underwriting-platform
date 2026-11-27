@@ -16,7 +16,7 @@ const demo = (id: string): Profile => structuredClone(DEMOS.find((d) => d.id ===
 const fake = (extraction: Partial<Extraction>): LlmAdapter => ({
   model: "fake",
   async completeJson(task) {
-    return { data: task.schema.parse({ steps: [], facts: [], unknown: [], reply: "Understood.", challenge: null, ...extraction }), model: "fake" };
+    return { data: task.schema.parse({ steps: [], facts: [], unknown: [], ...extraction }), model: "fake" };
   },
 });
 
@@ -46,9 +46,42 @@ describe("discovery never fabricates", () => {
     expect(turn.suggestions).toHaveLength(1);
   });
 
-  it("strips invented figures from the model's reply", async () => {
-    const turn = await discoveryTurn({ profile: emptyProfile(), message }, fake({ reply: "You could save 40 % of cost." }));
-    expect(turn.reply).not.toContain("40");
+  it("never records or restates anything for a stray word", async () => {
+    const profile = demo("right-target");
+    const asked = { key: "site.preparationCost", question: "?", why: "" };
+    // What a model did in practice: invented a reading and declared the field unknown.
+    const turn = await discoveryTurn({ profile, message: "floor", asked }, fake({
+      facts: [{ field: "site.preparationCost", step: null, value: "0", quote: "floor" }, { field: "site.powerAvailable", step: null, value: "true", quote: "floor" }, { field: "site.constraints", step: null, value: "floor is already in place", quote: "floor" }],
+      unknown: [{ field: "site.preparationCost", step: null }],
+    }));
+    expect(turn.captured).toEqual([]);
+    expect(turn.profile.facts["site.preparationCost"]).toBeUndefined();
+    expect(turn.profile.facts["site.constraints"]).toBeUndefined();
+    expect(turn.profile.skipped).toEqual([]);
+    expect(turn.reply).not.toMatch(/already in place|no site preparation cost/i);
+    expect(turn.suggestions.length).toBeGreaterThan(0);
+  });
+
+  it("says plainly when nothing was recorded", async () => {
+    const asked = { key: "site.preparationCost", question: "?", why: "" };
+    const turn = await discoveryTurn({ profile: demo("right-target"), message: "fllor", asked }, fake({ unknown: [{ field: "site.preparationCost", step: null }] }));
+    expect(turn.reply).toContain("nothing was recorded");
+    expect(turn.profile.skipped).toEqual([]);
+  });
+
+  it("confirms exactly the recorded facts", async () => {
+    const turn = await discoveryTurn({ profile: emptyProfile(), message }, fake({ facts: [{ field: "line.monthlyDemand", step: null, value: "90000", quote: "90.000 cases a month" }] }));
+    expect(turn.reply).toBe("Recorded: Monthly demand: 90,000.");
+  });
+
+  it("marks unknown only when the customer says so", async () => {
+    const asked = { key: "site.preparationCost", question: "?", why: "" };
+    for (const message of ["I don’t know", "idk", "skip"]) {
+      const turn = await discoveryTurn({ profile: demo("right-target"), message, asked }, undefined);
+      expect(turn.profile.skipped).toEqual([":site.preparationCost"]);
+    }
+    const hedged = await discoveryTurn({ profile: demo("right-target"), message: "not sure, maybe 5000", asked }, undefined);
+    expect(hedged.profile.skipped).toEqual([]);
   });
 
   it("falls back visibly when the model fails", async () => {
@@ -83,7 +116,7 @@ describe("OpenRouter adapter", () => {
       const body = JSON.parse(String(init.body));
       bodies.push(body);
       if (body.model === "a") return new Response("busy", { status: 429 });
-      return Response.json({ model: "b", choices: [{ message: { content: JSON.stringify({ steps: [], facts: [], unknown: [], reply: "ok", challenge: null }) } }] });
+      return Response.json({ model: "b", choices: [{ message: { content: JSON.stringify({ steps: [], facts: [], unknown: [] }) } }] });
     }) as typeof fetch;
     const out = await openRouterAdapter({ apiKey: "test", model: "a", fallbacks: ["b"], fetchImpl }).completeJson({ name: "extraction", system: "s", user: "u", schema: Extraction });
     expect(out.model).toBe("b");
@@ -97,7 +130,7 @@ describe("OpenRouter adapter", () => {
       const body = JSON.parse(String(init.body));
       seen.push(body.reasoning);
       if (body.reasoning.enabled === false) return new Response("Reasoning is mandatory", { status: 400 });
-      return Response.json({ choices: [{ message: { content: '```json\n{"steps":[],"facts":[],"unknown":[],"reply":"ok","challenge":null}\n```' } }] });
+      return Response.json({ choices: [{ message: { content: '```json\n{"steps":[],"facts":[],"unknown":[]}\n```' } }] });
     }) as typeof fetch;
     await openRouterAdapter({ apiKey: "test", model: "a", fetchImpl }).completeJson({ name: "x", system: "s", user: "u", schema: Extraction });
     expect(seen).toEqual([{ enabled: false }, { effort: "low" }]);
@@ -109,7 +142,7 @@ describe("first-principles analysis", () => {
     const a = analyze(demo("wrong-target"));
     expect(a.constraint).toMatchObject({ stepId: "s2", certain: true, shortfall: true });
     expect(a.recommendedStepId).toBe("s2");
-    expect(a.challenge?.reasons.join(" ")).toContain("would not ship one more unit");
+    expect(a.challenge?.reasons.join(" ")).toContain("would not raise line output");
   });
 });
 
@@ -167,7 +200,8 @@ describe("decision", () => {
   it("rejects automation when the line already keeps pace and nothing is wrong", async () => {
     const profile = demo("right-target");
     profile.facts["line.monthlyDemand"] = { value: 40000, origin: "edited" };
-    delete profile.facts["line.monthlyDemandHigh"];
+    profile.facts["line.monthlyDemandHigh"] = { value: 45000, origin: "edited" };
+    profile.facts["line.annualDemandGrowth"] = { value: 0.02, origin: "edited" };
     profile.steps[2]!.facts = { capacityPerHour: { value: 280, origin: "edited" } };
     expect((await runRecommendation(profile)).recommendation.decision).toBe("reject");
   });

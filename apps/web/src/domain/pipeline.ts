@@ -80,7 +80,8 @@ export async function runRecommendation(profile: Profile, options: Options = {})
 
   const { gates, selection } = evaluateGates(profile, analysis, matching, finance);
   const decision = decide(gates);
-  const interventions = compareInterventions({ profile, analysis, matchings });
+  const selected = (decision === "proceed" || decision === "pilot") && selection && analysis.focusStepId ? { stepId: analysis.focusStepId, solutionId: selection.candidate.match.solution.id } : undefined;
+  const interventions = compareInterventions({ profile, analysis, matchings, selected });
   const pool: SolutionMatch[] = await fetchPool().catch(() => matching.candidates.map((c) => c.match));
   const register = buildRegister(profile, pool, { focusStepId: focus, preselected: options.preselected, finance: finance.status === "completed" ? finance.result : undefined });
   const recommendedInterventionId = recommendedIntervention(profile, analysis, interventions, decision);

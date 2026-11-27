@@ -24,9 +24,11 @@ describe("case 1: the customer asks to automate the wrong process", () => {
     expect(by("maintain")).toMatchObject({ lineCapacity: 300, meetsDemand: "no" });
     expect(by("robot-s3")).toMatchObject({ lineCapacity: 300, meetsDemand: "no" });
     expect(by("robot-s3").operatorHoursAtStake).toBe(12000);
-    expect(by("simplify")).toMatchObject({ evidence: "ceiling", lineCapacity: 340.9, meetsDemand: "yes" });
+    expect(by("simplify")).toMatchObject({ evidence: "ceiling", meetsDemand: "until_month", exceededFromMonth: 9 });
+    expect(by("simplify").lineCapacity).toBeCloseTo(300 / 0.88, 6);
     expect(by("conventional")).toMatchObject({ evidence: "needs_data", meetsDemand: "unknown" });
-    expect(by("eliminate").evidence).toBe("ruled_out");
+    // Inspection is a control: its requirement is never offered for removal.
+    expect(by("eliminate")).toMatchObject({ evidence: "needs_data", meetsDemand: "unknown" });
     expect(out.recommendation.decision).toBe("redesign");
     expect(out.recommendedInterventionId).toBe("simplify");
   });
@@ -35,7 +37,9 @@ describe("case 1: the customer asks to automate the wrong process", () => {
     const { register } = await runRecommendation(demo("wrong-target"));
     const demand = register.items.find((i) => i.id === ":line.monthlyDemand")!;
     expect(demand.impact).toBe("decision_changing");
-    expect(demand.effects.join(" ")).toContain("from redesign to reject");
+    // At the weak-month figure the peak is still unmet, so the line is not declared adequate.
+    expect(demand.effects.join(" ")).toContain("from short today to short at peak");
+    expect(demand.effects.join(" ")).not.toContain("reject");
   });
 });
 
@@ -46,7 +50,7 @@ describe("case 2: the proposed automation is appropriate", () => {
     expect(out.analysis.validation?.title).toBe("Your choice holds up");
     expect(out.recommendation.decision).toBe("pilot");
     expect(out.recommendedInterventionId).toBe("robot-s3");
-    expect(out.interventions.find((i) => i.id === "robot-s3")).toMatchObject({ lineCapacity: 420, meetsDemand: "yes", underwrite: true, nextConstraint: "Case packing" });
+    expect(out.interventions.find((i) => i.id === "robot-s3")).toMatchObject({ lineCapacity: 420, meetsDemand: "all", underwrite: true, nextConstraint: "Case packing" });
     expect(out.register.blocking).toBe(0);
   });
 });

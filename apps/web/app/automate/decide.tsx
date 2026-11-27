@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Commentary } from "../../src/ai/explain";
 import type { Profile } from "../../src/discovery/profile";
+import { rate } from "../../src/domain/demand";
 import { MODEL_NAME } from "../../src/domain/labels";
 import type { Outcome } from "../../src/domain/pipeline";
 import { Finance } from "./finance";
@@ -39,7 +40,7 @@ export function Decide({ outcome, request, change, busy, onAnswer, onNext, onBac
         <DecisionLadder decision={r.decision} />
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div className="rounded-xl bg-white/10 p-3"><dt className="text-white/60">You asked to automate</dt><dd className="font-semibold">{asked ?? "No specific step"}</dd></div>
-          <div className="rounded-xl bg-white/10 p-3"><dt className="text-white/60">What limits the line</dt><dd className="font-semibold">{actual ? `${actual.name}${actual.capacityPerHour ? ` · ${actual.capacityPerHour} ${unit}/h` : ""}${analysis.constraint?.certain ? "" : " (provisional)"}` : "Not yet known"}</dd></div>
+          <div className="rounded-xl bg-white/10 p-3"><dt className="text-white/60">{analysis.constraint?.shortfall ? "What limits the line" : "Slowest step"}</dt><dd className="font-semibold">{actual ? `${actual.name}${actual.capacityPerHour ? ` · ${rate(actual.capacityPerHour)} ${unit}/h` : ""}${analysis.constraint?.certain ? "" : " (provisional)"}` : "Not yet known"}</dd></div>
           <div className="rounded-xl bg-white/10 p-3"><dt className="text-white/60">{r.action ? "Solution and acquisition model" : "Capital to commit now"}</dt><dd className="font-semibold">{r.action ? `${r.action.solution}, ${r.action.acquisition ? MODEL_NAME[r.action.acquisition.model] : "model not determined"}` : "None"}</dd></div>
         </dl>
       </div>
@@ -49,7 +50,7 @@ export function Decide({ outcome, request, change, busy, onAnswer, onNext, onBac
 
       <Card>
         <Eyebrow>Counterfactuals · what each intervention does to the line</Eyebrow>
-        <div className="mt-3"><InterventionChart interventions={interventions} required={analysis.requiredPerHour} peak={analysis.peakPerHour} unit={unit} recommended={outcome.recommendedInterventionId} /></div>
+        <div className="mt-3"><InterventionChart interventions={interventions} scenarios={analysis.scenarios} unit={unit} recommended={outcome.recommendedInterventionId} /></div>
       </Card>
 
       <UncertaintyRegister register={register} profile={request.profile} onAnswer={onAnswer} busy={busy} />

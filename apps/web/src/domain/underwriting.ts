@@ -2,7 +2,7 @@
 import { SCHEMA_VERSION, UnderwritingRequest, type Candidate, type DataGap, type Estimate, type OperatingAssumptions } from "@robo/contracts";
 import { num, str, type Profile } from "../discovery/profile";
 import type { Analysis } from "./analysis";
-import type { Matching, Shortlisted } from "./matching";
+import { isPriced, type Matching, type Shortlisted } from "./filtering";
 
 /** Screening defaults. Sent with source "default_assumption" and listed to the customer. */
 export const DEFAULTS = {
@@ -22,6 +22,9 @@ const estimate = (low: number, mode: number, high: number, unit: string, source:
 const stated = (v: number, unit: string): Estimate => ({ low: v, mode: v, high: v, unit, source: "customer_provided", confidence: "medium" });
 
 export const candidateIdFor = (stepId: string, solutionId: string) => `cand-${stepId}-${solutionId}`;
+
+/** Options per step sent to the finance engine. The rest stay visible in the marketplace match. */
+export const SHORTLIST_SIZE = 8;
 
 export interface Target { stepId: string; matching: Matching }
 
@@ -50,10 +53,12 @@ export function prepareUnderwriting(profile: Profile, analysis: Analysis, target
   const usable = targets.flatMap((t) => {
     const s = profile.steps.find((x) => x.id === t.stepId);
     if (!s || !t.matching.requirements.application || num(s.facts, "operatorsPerShift") === undefined) return [];
-    const options = t.matching.candidates
+    const eligible = t.matching.candidates
       .map((c) => ({ ...c, offers: c.match.offers.filter((o) => !currency || o.currency === currency) }))
       .filter((c) => c.offers.length > 0);
-    return options.length ? [{ step: s, application: t.matching.requirements.application, options }] : [];
+    // Priced options first, otherwise keeping the technical and marketplace ranking.
+    const options = [...eligible].sort((a, b) => Number(!isPriced(a.match)) - Number(!isPriced(b.match))).slice(0, SHORTLIST_SIZE);
+    return options.length ? [{ step: s, application: t.matching.requirements.application, options, eligible: eligible.length }] : [];
   });
   if (!usable.some((u) => u.step.id === step?.id)) missing.push("a technically suitable solution with an offer in your currency");
   if (missing.length || !step) return { ok: false, missing, assumptions: [] };
@@ -69,11 +74,14 @@ export function prepareUnderwriting(profile: Profile, analysis: Analysis, target
   const dataGaps: DataGap[] = [];
   const assumptions = [`Ramp-up: ${DEFAULTS.rampUpMonths.join(" / ")} months`, "Utilisation: demand divided by the solution's nominal capacity"];
   if (siteCost === undefined) dataGaps.push({ field: "candidates.assumptions.customerOneTimeCost", reason: "Site preparation cost not yet known", impact: "material" });
+  const growth = g["line.annualDemandGrowth"]?.value;
+  if (typeof growth !== "number") dataGaps.push({ field: "processes.annualDemandGrowth", reason: "Demand growth not given; future volumes are untested", impact: "material" });
   if (low === undefined || high === undefined) dataGaps.push({ field: "processes.monthlyDemandUnits", reason: "No demand range given; downside demand is untested", impact: "material" });
 
   const candidates: Candidate[] = [];
   const processes: unknown[] = [];
-  for (const { step: s, application, options } of usable) {
+  for (const { step: s, application, options, eligible } of usable) {
+    if (eligible > options.length) assumptions.push(`Shortlist at “${s.name}”: ${options.length} of ${eligible} technically eligible solutions sent, priced ones first`);
     const operators = num(s.facts, "operatorsPerShift")!;
     const share = num(s.facts, "labourSavedShare");
     if (share === undefined) {
@@ -115,6 +123,7 @@ export function prepareUnderwriting(profile: Profile, analysis: Analysis, target
       application,
       unitName: unit,
       monthlyDemandUnits: { ...estimate(low ?? demand, demand, high ?? demand, `${unit}/month`, "customer_provided", low === undefined && high === undefined ? "Single figure, no range given" : undefined), confidence: low !== undefined && high !== undefined ? "medium" : "low" },
+      annualDemandGrowth: typeof growth === "number" ? stated(growth, "fraction/year") : undefined,
       demandSecuredMonths: optionalMonths === undefined ? undefined : Math.round(optionalMonths),
       shiftsPerDay: v("line.shiftsPerDay"),
       hoursPerShift: v("line.hoursPerShift"),

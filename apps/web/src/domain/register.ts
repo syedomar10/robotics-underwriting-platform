@@ -8,7 +8,9 @@
 import type { HandoffParams, SolutionMatch, UnderwritingResult } from "@robo/contracts";
 import { GLOBAL_FIELDS, STEP_FIELDS, globalField, stepField, type FieldDef } from "../discovery/fields";
 import { num, type Fact, type Profile, type Step } from "../discovery/profile";
-import { analyze } from "./analysis";
+import { analyze, type Analysis } from "./analysis";
+import { isControlStep } from "./controls";
+import { atLeast, type CapacityStatus } from "./demand";
 import { filterPool, isPriced, publishedThroughput, toRequirements, GRIPPER_PAYLOAD_FACTOR, type Matching } from "./filtering";
 import { decide, evaluateGates, type Decision, type Gate } from "./gates";
 import { stepForSolution } from "./preselection";
@@ -50,11 +52,13 @@ const FINANCE_FED: Record<string, string> = {
   "finance.minCashReserve": "Sets the liquidity floor the finance engine tests",
   "line.demandSecuredMonths": "Determines how long a commitment is safe",
   "site.preparationCost": "A one-time cost outside offers that the finance engine would include",
+  "line.annualDemandGrowth": "Drives the future volumes the finance engine values",
 };
+const OUTLOOK: Record<CapacityStatus, string> = { short_now: "short today", short_peak: "short at peak", short_future: "short in the future", covered: "covered", unverified: "not established", unknown: "unknown" };
 
 interface Options { focusStepId?: string; preselected?: HandoffParams; finance?: UnderwritingResult }
 
-interface Snapshot { decision: Decision; focus?: string; shortlist: string[]; gates: Gate[]; matching: Matching }
+interface Snapshot { decision: Decision; focus?: string; shortlist: string[]; gates: Gate[]; matching: Matching; analysis: Analysis }
 
 /** The operational outcome, with the financial gate left out because we never recompute it. */
 function snapshot(profile: Profile, pool: SolutionMatch[], options: Options): Snapshot {
@@ -64,7 +68,7 @@ function snapshot(profile: Profile, pool: SolutionMatch[], options: Options): Sn
   const step = profile.steps.find((s) => s.id === analysis.focusStepId);
   const matching = filterPool(toRequirements(profile, analysis), chosen ? [chosen] : pool, { stepIsOther: step?.facts.application?.value === "other" });
   const gates = evaluateGates(profile, analysis, matching, { status: "skipped", missing: [] }).gates.filter((g) => g.id !== "financial");
-  return { decision: decide(gates), focus: step?.name, shortlist: matching.candidates.map((c) => c.match.solution.name).sort(), gates, matching };
+  return { decision: decide(gates), focus: step?.name, shortlist: matching.candidates.map((c) => c.match.solution.name).sort(), gates, matching, analysis };
 }
 
 function flips(base: Snapshot, other: Snapshot): string[] {
@@ -74,6 +78,9 @@ function flips(base: Snapshot, other: Snapshot): string[] {
   const gained = other.shortlist.filter((s) => !base.shortlist.includes(s));
   const lost = base.shortlist.filter((s) => !other.shortlist.includes(s));
   if (other.focus === base.focus) {
+    const before = base.analysis.outlook.status;
+    const after = other.analysis.outlook.status;
+    if (before !== after && before !== "unverified" && before !== "unknown") out.push(`the capacity outlook changes from ${OUTLOOK[before]} to ${OUTLOOK[after]}`);
     if (lost.length) out.push(lost.length === 1 ? `${lost[0]} no longer fits` : `${lost.length} solutions no longer fit`);
     if (gained.length) out.push(gained.length === 1 ? `${gained[0]} becomes eligible` : `${gained.length} more solutions become eligible`);
     for (const g of other.gates) {
@@ -84,6 +91,7 @@ function flips(base: Snapshot, other: Snapshot): string[] {
   return out;
 }
 
+const show = (def: FieldDef, v: Fact["value"]) => (def.type === "fraction" && typeof v === "number" ? `${Math.round(v * 1000) / 10} %` : fmt(v));
 const fmt = (v: unknown) => (typeof v === "boolean" ? (v ? "yes" : "no") : typeof v === "number" ? v.toLocaleString("en-GB") : String(v).replace(/_/g, " "));
 
 function withValue(profile: Profile, key: string, stepId: string | undefined, value: Fact["value"]): Profile {
@@ -101,12 +109,16 @@ function alternatives(profile: Profile, def: FieldDef, step: Step | undefined, b
     const around = (d: number) => [Math.round(known * (1 - d) * 100) / 100, Math.round(known * (1 + d) * 100) / 100];
     if (def.key === "line.monthlyDemand") return [num(profile.facts, "line.monthlyDemandLow") ?? around(0.2)[0]!, num(profile.facts, "line.monthlyDemandHigh") ?? around(0.2)[1]!];
     if (def.key === "capacityPerHour") return around(0.15);
+    if (def.key === "line.annualDemandGrowth") return [Math.round((known - 0.05) * 1000) / 1000, Math.round((known + 0.05) * 1000) / 1000];
     if (def.key === "site.itemWeightKg" || def.key === "site.availableAreaM2") return around(0.25);
     return [];
   }
   if (known !== undefined) return [];
   if (def.type === "bool") return [true, false];
   if (def.type === "enum" && ["necessary", "improvementTried", "goal.primary"].includes(def.key)) return (def.options ?? []).filter((o) => o !== "unsure");
+  if (def.key === "line.annualDemandGrowth") return [0, 0.1];
+  const typical = num(profile.facts, "line.monthlyDemand");
+  if (def.key === "line.monthlyDemandHigh" && typical) return [typical, Math.round(typical * 1.2)];
   if (def.key === "site.availableAreaM2") {
     const sizes = base.matching.candidates.map((c) => c.match.solution.capabilities.footprintM2).filter((x): x is number => x !== undefined);
     return sizes.length ? [Math.min(...sizes) - 0.5, Math.max(...sizes)] : [];
@@ -123,6 +135,7 @@ export function buildRegister(profile: Profile, pool: SolutionMatch[], options: 
 
   const mandatory = (key: string, step: Step | undefined): string | undefined => {
     if (["line.monthlyDemand", "line.shiftsPerDay", "line.hoursPerShift", "line.operatingDaysPerYear"].includes(key)) return "Without it the required pace and the bottleneck cannot be established";
+    if ((key === "line.monthlyDemandHigh" || key === "line.annualDemandGrowth") && throughputLed && base.analysis.outlook.status === "unverified") return "Typical demand is met, but without this the line cannot be said to keep pace";
     if (key === "capacityPerHour" && step && throughputLed && !step.facts.cycleTimeSec) return "Without every step's capacity the constraint cannot be located with certainty";
     if (key === "application" && step?.id === focus?.id) return "Without the task type no solution can be matched";
     if (key === "site.itemWeightKg" && base.matching.requirements.needsPayload) return "Payload is mandatory: no robot can be confirmed without it";
@@ -136,10 +149,11 @@ export function buildRegister(profile: Profile, pool: SolutionMatch[], options: 
     const fact = facts[def.key];
     const label = step ? `${step.name}: ${def.label}` : def.label;
     const effort = EFFORT_BY_KEY[def.key] ?? "ask";
+    const control = def.key === "necessary" && step !== undefined && isControlStep(step);
     const effects: string[] = [];
     for (const value of alternatives(profile, def, step, base)) {
       const changed = flips(base, snapshot(withValue(profile, def.key, step?.id, value), pool, options));
-      if (changed.length) effects.push(`If it is ${fmt(value)}: ${changed.join("; ")}.`);
+      if (changed.length) effects.push(`If it is ${show(def, value)}: ${changed.join("; ")}.`);
     }
     const missing = fact === undefined ? mandatory(def.key, step) : undefined;
     const fed = FINANCE_FED[def.key];
@@ -148,9 +162,9 @@ export function buildRegister(profile: Profile, pool: SolutionMatch[], options: 
     if (!fact && impact === "low") return;
     items.push({
       id: `${step?.id ?? ""}:${def.key}`, field: { key: def.key, stepId: step?.id }, label,
-      state: fact ? "confirmed" : "unknown", value: fact ? fmt(fact.value) : undefined, impact,
+      state: fact ? "confirmed" : "unknown", value: fact ? show(def, fact.value) : undefined, impact,
       effects: missing ? [missing, ...effects] : effects.length ? effects : fed && !fact ? [fed] : [],
-      effort, howToGet: EFFORT_TEXT[effort],
+      effort, howToGet: control ? "Written confirmation from the requirement owner; the control stays in place meanwhile" : EFFORT_TEXT[effort],
     });
   };
 
@@ -174,7 +188,7 @@ export function buildRegister(profile: Profile, pool: SolutionMatch[], options: 
     const unrated = matching.candidates.filter((c) => publishedThroughput(c.match, matching.requirements.application) === undefined);
     if (unrated.length) {
       const all = unrated.length === matching.candidates.length;
-      items.push({ id: "cycle-time", label: `Achievable cycle time (${unrated.length} shortlisted solution(s) publish none)`, state: "unknown", impact: all ? "blocking" : "decision_changing", effects: [all ? "No shortlisted solution can be confirmed to keep pace" : "Any of these could drop out after a test"], effort: "verify", howToGet: `Ask the supplier for a cycle-time test${rate ? ` at ${Math.ceil(rate)}/h` : ""}` });
+      items.push({ id: "cycle-time", label: `Achievable cycle time (${unrated.length} shortlisted solution(s) publish none)`, state: "unknown", impact: all ? "blocking" : "decision_changing", effects: [all ? "No shortlisted solution can be confirmed to keep pace" : "Any of these could drop out after a test"], effort: "verify", howToGet: `Ask the supplier for a cycle-time test${rate ? ` at ${atLeast(rate)}/h` : ""}` });
     }
     if (!matching.candidates.some((c) => isPriced(c.match))) {
       items.push({ id: "quote", label: "Price and contract terms", state: "unknown", impact: "blocking", effects: ["No shortlisted solution has a price, so nothing can be underwritten"], effort: "verify", howToGet: "Request written quotes for every acquisition model" });

@@ -3,7 +3,7 @@
 import type { SolutionMatch } from "@robo/contracts";
 import { useEffect, useRef, useState } from "react";
 import { DEMOS } from "../../src/discovery/demos";
-import { GLOBAL_FIELDS, STEP_FIELDS, globalField, stepField, type FieldDef } from "../../src/discovery/fields";
+import { GLOBAL_FIELDS, STEP_FIELDS, formatValue, globalField, stepField, type FieldDef } from "../../src/discovery/fields";
 import { coverage, nextQuestion, skipKey } from "../../src/discovery/planner";
 import type { Fact, Profile } from "../../src/discovery/profile";
 import type { Captured, TurnResult } from "../../src/discovery/turn";
@@ -95,11 +95,11 @@ export function Discover({ pool, session, update, restart, onNext }: Props) {
               <div key={i} className={m.from === "you" ? "ml-10 text-right" : "mr-10"}>
                 <p className={`inline-block whitespace-pre-line rounded-2xl px-4 py-2 text-left text-sm ${m.from === "you" ? "bg-ink text-white" : "bg-slate-100"}`}>{m.text}</p>
                 {m.captured && m.captured.length > 0 && (
-                  <div className="mt-1 flex flex-wrap gap-1">{m.captured.map((c, n) => <span key={n} title={`From your words: “${c.quote}”`}><Badge tone="good">✓ {c.stepName ? `${c.stepName} · ` : ""}{c.label}: {pretty(c.value)}</Badge></span>)}</div>
+                  <div className="mt-1 flex flex-wrap gap-1">{m.captured.map((c, n) => <span key={n} title={`From your words: “${c.quote}”`}><Badge tone="good">✓ {c.stepName ? `${c.stepName} · ` : ""}{c.label}: {formatValue(c.key, c.value)}</Badge></span>)}</div>
                 )}
                 {m.suggestions?.map((s, n) => (
                   <div key={n} className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-sm">
-                    <span>I inferred <b>{s.stepName ? `${s.stepName} · ` : ""}{s.label} = {pretty(s.value)}</b> from “{s.quote}”. Correct?</span>
+                    <span>I inferred <b>{s.stepName ? `${s.stepName} · ` : ""}{s.label} = {formatValue(s.key, s.value)}</b> from “{s.quote}”. Correct?</span>
                     <Button variant="ghost" onClick={() => resolve(i, s, true)}>Confirm</Button>
                     <Button variant="ghost" onClick={() => resolve(i, s, false)}>Discard</Button>
                   </div>
@@ -190,7 +190,7 @@ function Facts({ facts, defs, set }: { facts: Record<string, Fact>; defs: FieldD
       {defs.filter((d) => facts[d.key] && d.key !== editing).map((d) => (
         <div key={d.key} className="flex justify-between gap-3" title={`${ORIGIN[facts[d.key]!.origin]}${facts[d.key]!.quote ? `: “${facts[d.key]!.quote}”` : ""}`}>
           <span className="text-slate-500">{d.label}</span>
-          <button type="button" onClick={() => open(d.key)} className="text-right font-medium underline decoration-dotted underline-offset-4">{pretty(facts[d.key]!.value)}</button>
+          <button type="button" onClick={() => open(d.key)} className="text-right font-medium underline decoration-dotted underline-offset-4">{formatValue(d.key, facts[d.key]!.value)}</button>
         </div>
       ))}
       {def ? (
