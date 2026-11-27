@@ -1,0 +1,45 @@
+{
+  "sol-ur3e": { "officialPageUrl": "https://www.universal-robots.com/products/ur3e-540/", "safetyFeatures": ["23 configurable safety functions", "Stated compliance: EN ISO 13849-1 (PLd, Category 3) and EN ISO 10218-1", "Integrated force/torque sensing at the tool flange"] },
+  "sol-ur5e": { "safetyFeatures": ["23 configurable safety functions", "Stated compliance: EN ISO 13849-1 (PLd, Category 3) and EN ISO 10218-1", "Integrated force/torque sensing at the tool flange"] },
+  "sol-ur10e": { "safetyFeatures": ["23 configurable safety functions", "Stated compliance: EN ISO 13849-1 (PLd, Category 3) and EN ISO 10218-1", "Integrated force/torque sensing at the tool flange"] },
+  "sol-ur16e": { "safetyFeatures": ["23 configurable safety functions", "Stated compliance: EN ISO 13849-1 (PLd, Category 3) and EN ISO 10218-1", "Integrated force/torque sensing at the tool flange"] },
+  "sol-ur15": { "safetyFeatures": ["23 configurable safety functions", "Stated compliance: EN ISO 13849-1 (PLd, Category 3), EN ISO 10218-1 and UL 1740", "Integrated force/torque sensing at the tool flange"] },
+  "sol-ur20": { "officialPageUrl": "https://www.universal-robots.com/products/ur20-1750/", "safetyFeatures": ["23 configurable safety functions", "Stated compliance: EN ISO 13849-1 (PLd, Category 3), EN ISO 10218-1 and UL 1740", "Integrated force/torque sensing at the tool flange"] },
+  "sol-ur30": { "officialPageUrl": "https://www.universal-robots.com/products/ur30-1300/", "safetyFeatures": ["23 configurable safety functions", "Stated compliance: EN ISO 13849-1 (PLd, Category 3), EN ISO 10218-1 and UL 1740", "Integrated force/torque sensing at the tool flange"] },
+
+  "sol-fanuc-crx5ia": { "officialPageUrl": "https://www.fanucamerica.com/products/robot/crx-5ia" },
+  "sol-fanuc-crx10ia": { "officialPageUrl": "https://www.fanuc.eu/eu-en/product/robot/crx-10ia", "summary": "Collaborative arm for machine tending, assembly and light palletising. FANUC pages give ±0.04 or ±0.05 mm repeatability depending on the page; this listing uses the 2026 catalogue (±0.04 mm). Arm only." },
+  "sol-fanuc-crx10ial": { "officialPageUrl": "https://www.fanucamerica.com/products/robot/crx-10ia-l" },
+  "sol-fanuc-crx20ial": { "officialPageUrl": "https://www.fanucamerica.com/products/robot/crx-20ia-l" },
+  "sol-fanuc-crx30ia": { "officialPageUrl": "https://www.fanucamerica.com/products/robot/crx-30ia" },
+  "sol-fanuc-crx25ia": { "officialPageUrl": "https://crx.fanucamerica.com/crx-25ia" },
+
+  "sol-abb-gofa-crb15000": { "officialPageUrl": "https://www.abb.com/global/en/areas/robotics/products/robots/collaborative-robots/gofa" },
+  "sol-abb-gofa-crb15000-12": { "officialPageUrl": "https://www.abb.com/global/en/areas/robotics/products/robots/collaborative-robots/gofa" },
+  "sol-abb-irb2600": { "officialPageUrl": "https://www.abb.com/global/en/areas/robotics/products/robots/articulated-robots/medium-robots/irb-2600" },
+  "sol-abb-irb1200-7": { "officialPageUrl": "https://www.abb.com/global/en/areas/robotics/products/robots/articulated-robots/small-robots/irb-1200-next-generation", "safetyFeatures": ["SafeMove: optional safety-certified monitoring and control software", "Options: IP67, Foundry Plus 2, clean room ISO class 3, food-grade lubrication"], "summary": "Small, fast six-axis robot for machine tending and material handling in compact cells. ABB's product page now lists an IRB 1200 Next Generation; the specifications here are from the earlier datasheet. Needs safeguarding." },
+  "sol-abb-irb1200-5": { "officialPageUrl": "https://www.abb.com/global/en/areas/robotics/products/robots/articulated-robots/small-robots/irb-1200-next-generation", "safetyFeatures": ["SafeMove: optional safety-certified monitoring and control software", "Options: IP67, Foundry Plus 2, clean room ISO class 3, food-grade lubrication"], "summary": "Longer-reach IRB 1200 variant for machine tending and handling. ABB's product page now lists an IRB 1200 Next Generation; the specifications here are from the earlier datasheet. Needs safeguarding." },
+
+  "sol-doosan-a0509": { "officialPageUrl": "https://www.doosanrobotics.com/en/product-solutions/product/a-series/a0509/" },
+  "sol-doosan-m0609": { "officialPageUrl": "https://www.doosanrobotics.com/en/product-solutions/product/m-series/m0609/" },
+  "sol-doosan-m0617": { "officialPageUrl": "https://www.doosanrobotics.com/en/product-solutions/product/m-series/m0617/" },
+  "sol-doosan-m1013": { "officialPageUrl": "https://www.doosanrobotics.com/en/product-solutions/product/m-series/m1013/" },
+  "sol-doosan-m1509": { "officialPageUrl": "https://www.doosanrobotics.com/en/product-solutions/product/m-series/m1509/" },
+  "sol-doosan-h2017": { "officialPageUrl": "https://www.doosanrobotics.com/en/product-solutions/product/h-series/h2017/" },
+  "sol-doosan-h2515": { "officialPageUrl": "https://www.doosanrobotics.com/en/product-solutions/product/h-series/h2515/" },
+
+  "sol-yaskawa-gp8": { "officialPageUrl": "https://www.yaskawa.eu.com/products/robots/handling-mounting/productdetail/product/gp8_694" },
+  "sol-yaskawa-gp12": { "officialPageUrl": "https://www.yaskawa.eu.com/products/robots/handling-mounting/productdetail/product/gp7_693" },
+
+  "sol-staubli-tx2-40": { "officialPageUrl": "https://www.staubli.com/at/en/robotics/products/industrial-robots/tx2-40.html", "safetyFeatures": ["Brakes on all axes"] },
+  "sol-staubli-tx2-60": { "officialPageUrl": "https://www.staubli.com/at/en/robotics/products/industrial-robots/tx2-60.html", "safetyFeatures": ["Brakes on all axes"] },
+  "sol-staubli-tx2-60l": { "officialPageUrl": "https://www.staubli.com/at/en/robotics/products/industrial-robots/tx2-60.html", "safetyFeatures": ["Brakes on all axes"] },
+  "sol-staubli-tx2-90": { "officialPageUrl": "https://www.staubli.com/bg/en/robotics/products/industrial-robots/tx2-90.html", "safetyFeatures": ["Brakes on all axes"] },
+  "sol-staubli-tx2-90l": { "officialPageUrl": "https://www.staubli.com/bg/en/robotics/products/industrial-robots/tx2-90.html", "safetyFeatures": ["Brakes on all axes"] },
+  "sol-staubli-tx2-90xl": { "officialPageUrl": "https://www.staubli.com/bg/en/robotics/products/industrial-robots/tx2-90.html", "safetyFeatures": ["Brakes on all axes"] },
+
+  "sol-techman-tm5-700": { "officialPageUrl": "https://robotics.omron.com/products/collaborative-robots/tm-series/" },
+  "sol-techman-tm5-900": { "officialPageUrl": "https://robotics.omron.com/products/collaborative-robots/tm-series/" },
+  "sol-techman-tm12": { "officialPageUrl": "https://robotics.omron.com/products/collaborative-robots/tm-series/" },
+  "sol-techman-tm14": { "officialPageUrl": "https://robotics.omron.com/products/collaborative-robots/tm-series/" }
+}

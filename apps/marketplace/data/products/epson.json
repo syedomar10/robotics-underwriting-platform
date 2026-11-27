@@ -1,0 +1,19 @@
+{
+  "supplierId": "sup-epson",
+  "site": "https://www.epson.eu",
+  "accessed": "2026-11-27",
+  "products": [
+    {
+      "id": "sol-epson-gx8-b65", "name": "Epson GX8-B 650 mm SCARA robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "High-speed four-axis SCARA robot for assembly, pick-and-place and small-part handling. Variants with 450, 550 and 650 mm reach exist; this listing is the 650 mm model. Needs safeguarding.",
+      "applications": ["assembly", "pick_and_place", "packaging", "quality_inspection"],
+      "specs": {
+        "payloadKg": { "v": 4, "note": "Rated payload; maximum 8 kg" }, "reachMm": 650,
+        "repeatabilityMm": { "v": 0.015, "note": "Joints 1 and 2; joint 3 ±0.010 mm, joint 4 ±0.005 deg" }, "axes": 4,
+        "robotMassKg": { "v": 35, "note": "Tabletop mounting; 37 kg wall mounting" }, "collaborative": false
+      },
+      "datasheet": "Epson SCARA GX8-B 650 mm series product page", "datasheetUrl": "https://www.epson.eu/en_EU/products/robots/scara-robots/epson-scara-gx8-b-650mm-series/p/43513",
+      "officialPageUrl": "https://www.epson.eu/en_EU/products/robots/scara-robots/epson-scara-gx8-b-650mm-series/p/43513"
+    }
+  ]
+}

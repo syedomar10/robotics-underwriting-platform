@@ -6,7 +6,11 @@ import { formatValue } from "./lib/specs";
 import { ACQ_LABEL, type Tone } from "./model/labels";
 import { applicationLabel, categoryLabel, getParameter, listingClassLabel } from "./model/registry";
 import { offerLine } from "./format";
+import { buildAssessUrl, type CommercialOffer } from "@robo/contracts";
 import { robotImage } from "./lib/assets";
+import { OFFER_BASIS, offerBasis } from "./model/commercial";
+
+const webUrl = process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000";
 
 const TONES: Record<Tone, string> = {
   slate: "bg-slate-100 text-slate-700 border-slate-200",
@@ -58,6 +62,17 @@ export function RobotGlyph({ category, className = "h-24 w-full" }: { category: 
   );
 }
 
+/** How trustworthy the prices are, independent of whether the product is real. */
+export function CommercialStatus({ offers }: { offers: CommercialOffer[] }) {
+  const bases = [...new Set(offers.map(offerBasis))];
+  const shown = bases.filter((b) => b !== "request_quotation" || bases.length === 1);
+  return (
+    <>
+      {shown.map((b) => <Badge key={b} tone={OFFER_BASIS[b].tone}>{OFFER_BASIS[b].label}</Badge>)}
+    </>
+  );
+}
+
 export function LifecycleBadge({ v }: { v: Pick<ProductView, "lifecycle"> }) {
   return v.lifecycle === "discontinued" ? <Badge tone="amber">Discontinued</Badge> : null;
 }
@@ -78,16 +93,39 @@ export function ProductMedia({ v, large = false }: { v: Pick<ProductView, "image
   }
   return (
     <figure className="m-0">
-      <div className={`flex items-center justify-center overflow-hidden rounded bg-white ${large ? "h-56" : "h-32"}`}>
+      <div className={`flex items-center justify-center overflow-hidden rounded bg-white ${large ? "h-64" : "h-40"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={robotImage(img.file)} alt={img.scope === "model" ? img.alt : `${img.alt} (representative image)`} loading="lazy" className="max-h-full max-w-full object-contain" />
       </div>
       <figcaption className="mt-1 text-[10px] leading-tight text-slate-400">
         {img.scope === "family" ? <span className="text-amber-700">Representative image. </span> : null}
         {large && img.caption ? <>{img.caption} </> : null}
-        <a href={img.sourceUrl} target="_blank" rel="noreferrer" className="underline">{img.credit}, {img.license}</a>
+        {img.rights === "demo_use_only" ? (
+          <a href={img.sourceUrl} target="_blank" rel="noreferrer" className="underline">© {img.credit}, official product image</a>
+        ) : (
+          <a href={img.sourceUrl} target="_blank" rel="noreferrer" className="underline">{img.credit}, {img.license}</a>
+        )}
+        {img.rights === "demo_use_only" ? <span className="text-amber-700"> · Demo use only</span> : null}
       </figcaption>
     </figure>
+  );
+}
+
+/** Extra exact-model and application photographs below the hero image. */
+export function ImageGallery({ images }: { images: NonNullable<ProductView["gallery"]> }) {
+  if (!images.length) return null;
+  return (
+    <ul className="mt-3 grid grid-cols-3 gap-2">
+      {images.map((g) => (
+        <li key={g.id}>
+          <a href={robotImage(g.file)} target="_blank" rel="noreferrer" title={g.caption ?? g.alt}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={robotImage(g.file)} alt={g.alt} loading="lazy" className="h-16 w-full rounded border border-slate-200 object-cover" />
+          </a>
+          <p className="mt-0.5 text-[10px] leading-tight text-slate-400">{g.caption ?? ""}</p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -146,7 +184,7 @@ export function ProductCard({ v, unknown = [], selectable = false }: { v: Produc
       <ProductMedia v={v} />
       <p className="mt-1 text-xs uppercase tracking-wide text-slate-500">{v.supplier.name}</p>
       <Link href={`/solutions/${v.id}`} className="font-semibold leading-snug hover:underline">{v.name}</Link>
-      <p className="mt-0.5 text-xs text-slate-500">{categoryLabel(v.category)}</p>
+      <p className="mt-0.5 text-xs text-slate-500">{categoryLabel(v.category)}{v.applications[0] ? <> · Primary application: <b className="font-medium text-slate-700">{applicationLabel(v.applications[0])}</b></> : null}</p>
       <p className="mt-1 line-clamp-2 text-sm text-slate-600">{v.summary}</p>
       <div className="mt-3"><SpecMini v={v} keys={CARD_SPECS[v.category] ?? ["payloadKg", "reachMm"]} /></div>
       {throughput.length ? <p className="mt-2 text-xs text-slate-600">Throughput: {throughput.map(([a, n]) => `${n}/h ${applicationLabel(a).toLowerCase()}`).join(", ")}</p> : null}
@@ -154,15 +192,16 @@ export function ProductCard({ v, unknown = [], selectable = false }: { v: Produc
       {unknown.length ? <p className="mt-2 text-xs text-amber-700">Cannot be checked (unpublished): {unknown.join(", ")}</p> : null}
       <p className="mt-3 text-xs font-medium text-slate-500">Acquisition options</p>
       <ul className="space-y-0.5 text-xs text-slate-700">{v.offers.map((o) => <li key={o.id}>{offerLine(o)}</li>)}</ul>
-      {v.offers.some((o) => o.charges.length > 0) ? <p className="mt-1 text-xs text-slate-500">Illustrative prices, excl. VAT. Upfront is not total cost.</p> : null}
+      <div className="mt-2 flex flex-wrap gap-1"><CommercialStatus offers={v.offers} /></div>
+      {v.offers.some((o) => o.charges.length > 0) ? <p className="mt-1 text-xs text-slate-500">Prices excl. VAT. Upfront is not total cost.</p> : null}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
         <LifecycleBadge v={v} />
         <DataBadge v={v} />
         <Badge tone={dcsOf(v) >= 70 ? "green" : "slate"}>Documentation {dcsOf(v)}%</Badge>
       </div>
-      <div className="mt-3 flex items-center justify-between text-sm">
-        <Link href={`/solutions/${v.id}`} className="font-medium underline">View details</Link>
-        <Link href={`/compare?ids=${v.id}`} className="text-slate-500 hover:text-slate-900">Compare</Link>
+      <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+        <Link href={`/solutions/${v.id}`} className="rounded border border-slate-300 px-3 py-2 text-center font-medium hover:bg-slate-50">View details</Link>
+        <a href={buildAssessUrl(webUrl, { solutionId: v.id })} className="rounded bg-slate-900 px-3 py-2 text-center font-medium text-white hover:bg-slate-700">Evaluate investment</a>
       </div>
     </li>
   );

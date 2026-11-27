@@ -1,5 +1,5 @@
 {
-  "types": ["manufacturer", "distributor", "system_integrator", "financing_provider"],
+  "types": ["manufacturer", "distributor", "system_integrator", "authorized_partner", "financing_provider"],
   "bySupplier": {
     "sup-universal-robots": "manufacturer",
     "sup-abb-robotics": "manufacturer",
@@ -11,6 +11,20 @@
     "sup-omron": "manufacturer",
     "sup-mir": "manufacturer",
     "sup-staubli": "manufacturer",
+    "sup-techman": "manufacturer",
+    "sup-epson": "manufacturer",
+    "sup-stima": "system_integrator",
+    "sup-weidinger": "distributor",
+    "sup-kiwi-automations": "system_integrator",
+    "sup-arisar": "system_integrator",
+    "sup-robotiq": "manufacturer",
+    "sup-ett-verpackungstechnik": "system_integrator",
+    "sup-somack": "authorized_partner",
+    "sup-robco": "manufacturer",
+    "sup-jdt-robotics": "authorized_partner",
+    "sup-scs-robotik": "authorized_partner",
+    "sup-pts-automation": "authorized_partner",
+    "sup-dll": "financing_provider",
     "sup-demo-a": "system_integrator",
     "sup-demo-b": "system_integrator",
     "sup-demo-c": "system_integrator"

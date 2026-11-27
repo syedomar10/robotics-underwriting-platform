@@ -224,7 +224,7 @@
     "solutionId": "sol-demo-amr",
     "supplierId": "sup-demo-a",
     "acquisitionModel": "rental",
-    "priceStatus": "list",
+    "priceStatus": "indicative",
     "currency": "EUR",
     "charges": [
       {
