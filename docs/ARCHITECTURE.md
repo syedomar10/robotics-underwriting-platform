@@ -20,17 +20,23 @@ flowchart LR
   FIN -- UnderwritingResult --> WEB
 ```
 
-## Pipeline (Team 2, `apps/web/src/domain`)
+## Pipeline (`apps/web/src/domain`)
 
-| Step | File | Status |
-|---|---|---|
-| Intake: company, process, finances | `intake.ts` | basic form |
-| Rank automation opportunities | `opportunities.ts` | rule-based |
-| Build marketplace query | `matching.ts` | rule-based |
-| Technical feasibility | `feasibility.ts` | rule-based |
-| Operating assumptions with ranges | `assumptions.ts` | screening defaults |
-| Underwriting request | `underwriting-request.ts` | working |
-| Recommendation + roadmap | `recommendation.ts` | rule-based |
+All steps are deterministic. The language model (`src/ai`) only proposes facts from free text, which
+`src/discovery/verify.ts` accepts only when the customer's own words support them.
+
+| Step | File |
+|---|---|
+| Demand scenarios and capacity arithmetic | `demand.ts` |
+| Bottleneck analysis and wrong-target check | `analysis.ts` |
+| Quality, safety and compliance protection | `controls.ts` |
+| Marketplace query, filtering and technical fit | `matching.ts`, `filtering.ts`, `feasibility.ts` |
+| Counterfactual interventions | `interventions.ts` |
+| Underwriting request and operating assumptions | `underwriting.ts` |
+| Uncertainty register | `register.ts` |
+| Five gates and decision | `gates.ts` |
+| Roadmap and supplier brief | `plan.ts` |
+| Orchestration | `pipeline.ts` |
 
 ## Decisions
 
