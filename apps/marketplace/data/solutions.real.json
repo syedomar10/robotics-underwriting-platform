@@ -1,0 +1,94 @@
+[
+  {
+    "id": "sol-ur10e", "supplierId": "sup-universal-robots", "name": "UR10e collaborative robot arm", "kind": "cobot", "isCompleteCell": false,
+    "summary": "Mid-size collaborative arm for machine tending, packaging and light palletizing. Arm only: tooling, safety and integration are separate.",
+    "applications": ["machine_tending", "pick_and_place", "packaging", "palletizing", "assembly", "quality_inspection"],
+    "capabilities": { "payloadKg": 12.5, "reachMm": 1300, "repeatabilityMm": 0.05, "ipRating": "IP54", "collaborative": true },
+    "integrationRequirements": ["End-of-arm tooling (not included)", "Mounting base or pedestal", "Risk assessment for collaborative use", "Application programming and peripherals interface"],
+    "includedComponents": ["Robot arm", "Control box", "Teach pendant"],
+    "maturity": "proven", "isDemoData": false, "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-ur20", "supplierId": "sup-universal-robots", "name": "UR20 collaborative robot arm", "kind": "cobot", "isCompleteCell": false,
+    "summary": "Long-reach, high-payload collaborative arm aimed at palletizing, machine tending and welding. Arm only.",
+    "applications": ["palletizing", "depalletizing", "machine_tending", "welding", "pick_and_place"],
+    "capabilities": { "payloadKg": 20, "reachMm": 1750, "repeatabilityMm": 0.05, "ipRating": "IP54", "collaborative": true },
+    "integrationRequirements": ["End-of-arm tooling (not included)", "Mounting base or pedestal", "Risk assessment for collaborative use", "Palletizing or application software and peripherals"],
+    "includedComponents": ["Robot arm", "Control box", "Teach pendant"],
+    "maturity": "proven", "isDemoData": false, "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-fanuc-crx25ia", "supplierId": "sup-fanuc", "name": "FANUC CRX-25iA collaborative robot arm", "kind": "cobot", "isCompleteCell": false,
+    "summary": "High-payload, long-reach collaborative arm for palletizing, machine tending and welding. Arm only.",
+    "applications": ["palletizing", "machine_tending", "welding", "pick_and_place", "assembly"],
+    "capabilities": { "payloadKg": 25, "reachMm": 1889, "repeatabilityMm": 0.04, "ipRating": "IP67", "collaborative": true },
+    "integrationRequirements": ["End-of-arm tooling (not included)", "Mounting base or pedestal", "Risk assessment for collaborative use", "Application programming and peripherals interface"],
+    "includedComponents": ["Robot arm", "Controller", "Teach pendant"],
+    "maturity": "early_adopter", "isDemoData": false, "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-abb-gofa-crb15000", "supplierId": "sup-abb-robotics", "name": "ABB GoFa CRB 15000 collaborative robot arm", "kind": "cobot", "isCompleteCell": false,
+    "summary": "Small collaborative arm for assembly, machine tending and inspection. Arm only.",
+    "applications": ["assembly", "machine_tending", "pick_and_place", "quality_inspection"],
+    "capabilities": { "payloadKg": 5, "reachMm": 950, "repeatabilityMm": 0.05, "ipRating": "IP54", "collaborative": true },
+    "integrationRequirements": ["End-of-arm tooling (not included)", "Mounting base or pedestal", "Risk assessment for collaborative use", "Application programming and peripherals interface"],
+    "includedComponents": ["Robot arm", "Controller"],
+    "maturity": "proven", "isDemoData": false, "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-abb-irb460", "supplierId": "sup-abb-robotics", "name": "ABB IRB 460 palletizing robot", "kind": "industrial_arm", "isCompleteCell": false,
+    "summary": "High-speed four-axis industrial palletizer arm. Requires fencing or safeguarding, gripper and line integration. Repeatability and footprint not recorded here.",
+    "applications": ["palletizing", "depalletizing", "packaging"],
+    "capabilities": { "payloadKg": 110, "reachMm": 2400, "collaborative": false },
+    "integrationRequirements": ["Safety fencing or area safeguarding", "Gripper and pallet handling equipment (not included)", "Line PLC integration", "Foundation or base plate"],
+    "includedComponents": ["Robot arm", "Controller"],
+    "maturity": "proven", "isDemoData": false, "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-kuka-lbr-iisy-11", "supplierId": "sup-kuka", "name": "KUKA LBR iisy 11 R1300 collaborative robot arm", "kind": "cobot", "isCompleteCell": false,
+    "summary": "Collaborative arm for assembly, machine tending and inspection. Arm only.",
+    "applications": ["assembly", "machine_tending", "pick_and_place", "quality_inspection"],
+    "capabilities": { "payloadKg": 11, "reachMm": 1300, "repeatabilityMm": 0.1, "ipRating": "IP54", "collaborative": true },
+    "integrationRequirements": ["End-of-arm tooling (not included)", "Mounting base or pedestal", "Risk assessment for collaborative use", "Application programming and peripherals interface"],
+    "includedComponents": ["Robot arm", "Controller"],
+    "maturity": "early_adopter", "isDemoData": false, "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-yaskawa-hc10dtp", "supplierId": "sup-yaskawa", "name": "Yaskawa MOTOMAN HC10DTP collaborative robot arm", "kind": "cobot", "isCompleteCell": false,
+    "summary": "Collaborative arm with a high ingress-protection rating for machine tending and assembly. Arm only.",
+    "applications": ["machine_tending", "assembly", "pick_and_place", "welding"],
+    "capabilities": { "payloadKg": 10, "reachMm": 1200, "repeatabilityMm": 0.05, "ipRating": "IP67", "collaborative": true },
+    "integrationRequirements": ["End-of-arm tooling (not included)", "Mounting base or pedestal", "Risk assessment for collaborative use", "Application programming and peripherals interface"],
+    "includedComponents": ["Robot arm", "Controller", "Teach pendant"],
+    "maturity": "proven", "isDemoData": false, "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-doosan-h2515", "supplierId": "sup-doosan-robotics", "name": "Doosan Robotics H2515 collaborative robot arm", "kind": "cobot", "isCompleteCell": false,
+    "summary": "High-payload collaborative arm for palletizing and machine tending. Arm only.",
+    "applications": ["palletizing", "machine_tending", "pick_and_place"],
+    "capabilities": { "payloadKg": 25, "reachMm": 1500, "repeatabilityMm": 0.1, "ipRating": "IP66", "collaborative": true },
+    "integrationRequirements": ["End-of-arm tooling (not included)", "Mounting base or pedestal", "Risk assessment for collaborative use", "Application programming and peripherals interface"],
+    "includedComponents": ["Robot arm", "Controller", "Teach pendant"],
+    "maturity": "proven", "isDemoData": false, "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-cell-ur20-palletizing", "supplierId": "sup-demo-c", "name": "UR20 collaborative palletizing cell (illustrative package)", "kind": "robotic_cell", "isCompleteCell": true,
+    "summary": "Illustrative complete palletizing cell built around a real UR20 arm: gripper, safety scanners, software, installation and training. The package, its performance figures and its prices are demonstration assumptions, not a supplier offering.",
+    "applications": ["palletizing", "depalletizing"],
+    "capabilities": { "payloadKg": 15, "reachMm": 1750, "throughputPerHour": { "palletizing": 360 }, "footprintM2": 7, "collaborative": true },
+    "integrationRequirements": ["400 V supply", "Stable case infeed conveyor", "Site risk assessment", "Payload shown net of gripper (illustrative)"],
+    "includedComponents": ["UR20 robot arm", "Gripper and end-of-arm tooling", "Safety laser scanners and guarding", "Pallet stand and case infeed interface", "Palletizing software", "Installation and commissioning", "Operator training"],
+    "deploymentLeadTimeWeeks": { "min": 6, "max": 10 },
+    "maturity": "proven", "isDemoData": true, "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-cell-crx25-palletizing", "supplierId": "sup-demo-c", "name": "FANUC CRX-25iA palletizing cell (illustrative package)", "kind": "robotic_cell", "isCompleteCell": true,
+    "summary": "Illustrative complete palletizing cell built around a real FANUC CRX-25iA arm. The package, its performance figures and its prices are demonstration assumptions, not a supplier offering.",
+    "applications": ["palletizing", "depalletizing"],
+    "capabilities": { "payloadKg": 20, "reachMm": 1889, "throughputPerHour": { "palletizing": 420 }, "footprintM2": 8, "collaborative": true },
+    "integrationRequirements": ["400 V supply", "Stable case infeed conveyor", "Site risk assessment", "Payload shown net of gripper (illustrative)"],
+    "includedComponents": ["FANUC CRX-25iA robot arm", "Gripper and end-of-arm tooling", "Safety laser scanners and guarding", "Pallet stand and case infeed interface", "Palletizing software", "Installation and commissioning", "Operator training"],
+    "deploymentLeadTimeWeeks": { "min": 8, "max": 12 },
+    "maturity": "early_adopter", "isDemoData": true, "updatedAt": "2026-11-27"
+  }
+]

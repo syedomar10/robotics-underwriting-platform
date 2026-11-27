@@ -1,0 +1,9 @@
+[
+  { "id": "sup-universal-robots", "name": "Universal Robots", "country": "DK", "website": "https://www.universal-robots.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
+  { "id": "sup-abb-robotics", "name": "ABB Robotics", "country": "CH", "website": "https://new.abb.com/products/robotics", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
+  { "id": "sup-fanuc", "name": "FANUC", "country": "JP", "website": "https://www.fanuc.eu", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
+  { "id": "sup-kuka", "name": "KUKA", "country": "DE", "website": "https://www.kuka.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
+  { "id": "sup-yaskawa", "name": "Yaskawa", "country": "JP", "website": "https://www.yaskawa.eu.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
+  { "id": "sup-doosan-robotics", "name": "Doosan Robotics", "country": "KR", "website": "https://www.doosanrobotics.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
+  { "id": "sup-demo-c", "name": "Demo Integration Partner (fictitious)", "country": "DE", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": true }
+]
