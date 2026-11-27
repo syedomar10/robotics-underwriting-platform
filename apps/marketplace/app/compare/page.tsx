@@ -9,6 +9,7 @@ import { bestThroughput, formatValue } from "../../src/lib/specs";
 import { SPEC_STATUS } from "../../src/model/labels";
 import { appliesTo, categoryLabel, listingClassLabel, parameters } from "../../src/model/registry";
 import { BackLink, ClassBadge } from "../../src/ui";
+import { Callout, EmptyState, FIELD, LiquidAnchor, LiquidButton, LiquidLink, MOTION, SectionHeader, SurfacePanel, cn } from "../../src/design";
 
 const webUrl = process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000";
 const MODELS = ["purchase", "lease", "rental", "raas"] as const;
@@ -32,7 +33,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   const items = ids.map(getView).filter((v): v is ProductView => !!v);
   const years = Math.min(Math.max(Number(first(sp.years)) || 5, 1), 10);
   const sameClass = new Set(items.map((i) => i.listingClass)).size === 1;
-  const th = "p-3 text-left align-top";
+  const th = "min-w-[13rem] align-top";
 
   const specRows = parameters.filter((p) => items.some((i) => appliesTo(p, i.category)));
   const idsQs = items.map((i) => `ids=${i.id}`).join("&");
@@ -52,64 +53,70 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   }
 
   return (
-    <main className="space-y-5">
+    <main className="space-y-8">
       <BackLink />
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">Compare solutions</h1>
-        {items.length >= 2 ? (
-          <form className="flex items-end gap-2 text-sm">
+      <SectionHeader
+        as="h1"
+        size="h1"
+        className={MOTION.enter}
+        eyebrow={<span className="num">Decision workspace · {items.length} of 4 selected</span>}
+        title="Compare solutions"
+        actions={items.length >= 2 ? (
+          <form className="surface-glass-dense flex items-end gap-2 rounded-full py-1.5 pl-4 pr-1.5 text-sm">
             {items.map((i) => <input key={i.id} type="hidden" name="ids" value={i.id} />)}
-            <label>Cost horizon (years)<input name="years" type="number" min="1" max="10" defaultValue={years} className="ml-2 w-16 rounded border border-slate-300 px-2 py-1" /></label>
-            <button className="rounded bg-slate-900 px-3 py-1 text-white">Update</button>
+            <label className="flex items-center gap-2 text-fg-secondary">Cost horizon (years)<input name="years" type="number" min="1" max="10" defaultValue={years} className={cn(FIELD, "num w-20 min-h-9 py-1")} /></label>
+            <LiquidButton variant="primary" size="sm">Update</LiquidButton>
           </form>
         ) : null}
-      </div>
+      />
 
       {items.length < 2 ? (
-        <p className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-slate-500">
-          Select two to four products in the <Link className="underline" href="/explore">catalogue</Link>. {items.length === 1 ? `One product selected so far: ${items[0]?.name}.` : ""}
-        </p>
+        <EmptyState>
+          Select two to four products in the <Link className="underline text-fg" href="/explore">catalogue</Link>. {items.length === 1 ? `One product selected so far: ${items[0]?.name}.` : ""}
+        </EmptyState>
       ) : (
         <>
           {!sameClass ? (
-            <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <Callout tone="warning">
               These listings differ in scope: {[...new Set(items.map((i) => listingClassLabel(i.listingClass)))].join(", ")}. A component price and a complete solution price describe different things, so winners are not shown and prices should be read as non-equivalent.
-            </p>
+            </Callout>
           ) : null}
 
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table className="w-full min-w-[760px] text-sm">
-              <thead>
-                <tr className="border-b border-slate-200">
-                  <th className="w-48 p-3" />
+          <div className="surface-glass-dense overflow-auto p-0 max-h-[calc(100vh-var(--nav-height)-2rem)] [scrollbar-width:thin]">
+            <table className="data-table min-w-[760px]">
+              <caption className="sr-only">Side-by-side comparison of the selected solutions</caption>
+              <thead className="sticky top-0 z-[2]">
+                <tr>
+                  <th className="sticky-col w-52 bg-elevated"><span className="sr-only">Attribute</span></th>
                   {items.map((i) => (
-                    <th key={i.id} className={th}>
-                      <p className="text-xs font-normal uppercase text-slate-500">{i.supplier.name}</p>
-                      <Link className="hover:underline" href={`/solutions/${i.id}`}>{i.name}</Link>
-                      <div className="mt-1 flex flex-wrap gap-1"><ClassBadge v={i} /></div>
-                      <Link className="mt-1 block text-xs font-normal text-slate-500 hover:underline" href={`/compare?${items.filter((x) => x.id !== i.id).map((x) => `ids=${x.id}`).join("&")}`}>Remove</Link>
+                    <th key={i.id} scope="col" className={cn(th, "bg-elevated pb-4 pt-4")}>
+                      <p className="type-eyebrow font-normal">{i.supplier.name}</p>
+                      <Link className="mt-1 block text-[0.95rem] font-semibold leading-snug text-fg hover:text-accent" href={`/solutions/${i.id}`}>{i.name}</Link>
+                      <div className="mt-2 flex flex-wrap gap-1"><ClassBadge v={i} /></div>
+                      <Link className="btn btn-ghost btn-sm -ml-3 mt-1 min-h-7 text-xs font-normal" href={`/compare?${items.filter((x) => x.id !== i.id).map((x) => `ids=${x.id}`).join("&")}`}>Remove<span className="sr-only"> {i.name}</span></Link>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                <tr className="bg-slate-50"><td colSpan={items.length + 1} className="p-2 px-3 text-xs font-semibold uppercase text-slate-500">A. Technical</td></tr>
-                <tr className="border-b border-slate-100"><td className="p-3 text-slate-500">Category</td>{items.map((i) => <td key={i.id} className="p-3">{categoryLabel(i.category)}</td>)}</tr>
+                <tr className="group-row"><td colSpan={items.length + 1}>A. Technical</td></tr>
+                <tr><th scope="row" className="sticky-col font-normal text-fg-muted">Category</th>{items.map((i) => <td key={i.id}>{categoryLabel(i.category)}</td>)}</tr>
                 {specRows.map((p) => {
                   const values = items.map((i) => (!appliesTo(p, i.category) ? undefined : p.key === "throughputPerHour" ? bestThroughput(i) : i.specs[p.key]?.value));
                   const nums = values.map((v) => (typeof v === "number" ? v : undefined));
                   const best = p.better && sameClass ? winner(items, nums, p.better) : undefined;
                   return (
-                    <tr key={p.key} className="border-b border-slate-100">
-                      <td className="p-3 text-slate-500">{p.label.en}</td>
+                    <tr key={p.key}>
+                      <th scope="row" className="sticky-col font-normal text-fg-muted">{p.label.en}</th>
                       {items.map((i, idx) => {
                         const v = values[idx];
                         const na = !appliesTo(p, i.category);
                         const status = i.specs[p.key]?.status;
                         return (
-                          <td key={i.id} className={`p-3 ${v === undefined ? "text-slate-400" : ""} ${best === i.id ? "font-semibold text-emerald-700" : ""}`}>
+                          <td key={i.id} className={`num ${v === undefined ? "text-fg-muted" : "text-fg"} ${best === i.id ? "bg-positive-subtle font-semibold text-positive" : ""}`}>
                             {na ? "Not applicable" : v === undefined ? "Not provided" : formatValue(p, v)}
-                            {!na && status && v !== undefined ? <span className="block text-[11px] font-normal text-slate-400">{SPEC_STATUS[status].label}</span> : null}
+                            {best === i.id ? <span className="ml-1.5 text-xs" aria-hidden="true">▲</span> : null}{best === i.id ? <span className="sr-only"> (best in this row)</span> : null}
+                            {!na && status && v !== undefined ? <span className="block text-[11px] font-normal text-fg-muted">{SPEC_STATUS[status].label}</span> : null}
                           </td>
                         );
                       })}
@@ -117,37 +124,37 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                   );
                 })}
 
-                <tr className="bg-slate-50"><td colSpan={items.length + 1} className="p-2 px-3 text-xs font-semibold uppercase text-slate-500">B. Financial (listed charges, excl. VAT, illustrative where marked)</td></tr>
+                <tr className="group-row"><td colSpan={items.length + 1}>B. Financial (listed charges, excl. VAT, illustrative where marked)</td></tr>
                 {MODELS.map((m) => (
-                  <tr key={m} className="border-b border-slate-100 align-top">
-                    <td className="p-3 text-slate-500">{MODEL_LABEL[m]}</td>
+                  <tr key={m}>
+                    <th scope="row" className="sticky-col font-normal text-fg-muted">{MODEL_LABEL[m]}</th>
                     {items.map((i) => {
                       const o = i.offers.find((x) => x.acquisitionModel === m);
-                      if (!o) return <td key={i.id} className="p-3 text-slate-400">No offer</td>;
-                      if (!o.charges.length) return <td key={i.id} className="p-3 text-slate-500">Price on request</td>;
+                      if (!o) return <td key={i.id} className="text-fg-muted">No offer</td>;
+                      if (!o.charges.length) return <td key={i.id} className="text-fg-muted">Price on request</td>;
                       const c = listedCost(o, { years });
                       return (
-                        <td key={i.id} className="p-3 text-xs">
+                        <td key={i.id} className="text-xs text-fg-secondary">
                           <b className="text-sm">{money(c.total, o.currency)}</b> {coversHorizon(o, years) ? `over ${years} y` : `for the ${o.terms.termMonths}-month term only`}<br />
                           {money(c.oneTime, o.currency)} one-time{c.recurring ? `, ${money(c.recurring, o.currency)} recurring` : ""}{c.usage === null ? ", plus usage fee (volume unknown)" : c.usage ? `, ${money(c.usage, o.currency)} usage` : ""}
-                          {o.isDemoData ? <span className="block text-amber-700">Illustrative</span> : null}
-                          {!coversHorizon(o, years) ? <span className="block text-slate-400">Costs after the term are not listed</span> : null}
+                          {o.isDemoData ? <span className="block text-warning">Illustrative</span> : null}
+                          {!coversHorizon(o, years) ? <span className="block text-fg-muted">Costs after the term are not listed</span> : null}
                         </td>
                       );
                     })}
                   </tr>
                 ))}
 
-                <tr className="bg-slate-50"><td colSpan={items.length + 1} className="p-2 px-3 text-xs font-semibold uppercase text-slate-500">C. Contractual</td></tr>
+                <tr className="group-row"><td colSpan={items.length + 1}>C. Contractual</td></tr>
                 {MODELS.map((m) => (
-                  <tr key={m} className="border-b border-slate-100 align-top">
-                    <td className="p-3 text-slate-500">{MODEL_LABEL[m]} terms</td>
+                  <tr key={m}>
+                    <th scope="row" className="sticky-col font-normal text-fg-muted">{MODEL_LABEL[m]} terms</th>
                     {items.map((i) => {
                       const o = i.offers.find((x) => x.acquisitionModel === m && x.charges.length > 0);
-                      if (!o) return <td key={i.id} className="p-3 text-slate-400">n/a</td>;
+                      if (!o) return <td key={i.id} className="text-fg-muted">n/a</td>;
                       const t = o.terms;
                       return (
-                        <td key={i.id} className="p-3 text-xs">
+                        <td key={i.id} className="text-xs text-fg-secondary">
                           {t.termMonths ? `${t.termMonths} mo term` : "Ownership"}; min {t.minCommitmentMonths} mo{t.noticePeriodMonths !== undefined ? `; ${t.noticePeriodMonths} mo notice` : ""}<br />
                           Termination fee: {t.earlyTerminationFee ? money(t.earlyTerminationFee.amount, o.currency) : "none stated"}<br />
                           Purchase option: {t.buyoutOption ? `${money(t.buyoutOption.price.amount, o.currency)} from month ${t.buyoutOption.availableFromMonth}` : "none"}<br />
@@ -157,9 +164,9 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                     })}
                   </tr>
                 ))}
-                <tr className="border-b border-slate-100"><td className="p-3 text-slate-500">Relocation, data ownership</td>{items.map((i) => <td key={i.id} className="p-3 text-slate-400">Not documented</td>)}</tr>
+                <tr><th scope="row" className="sticky-col font-normal text-fg-muted">Relocation, data ownership</th>{items.map((i) => <td key={i.id} className="text-fg-muted">Not documented</td>)}</tr>
 
-                <tr className="bg-slate-50"><td colSpan={items.length + 1} className="p-2 px-3 text-xs font-semibold uppercase text-slate-500">D. Risk indicators (from available data only)</td></tr>
+                <tr className="group-row"><td colSpan={items.length + 1}>D. Risk indicators (from available data only)</td></tr>
                 {[
                   ["Documentation completeness", (i: ProductView) => `${buildPassport(i).score}% (${buildPassport(i).provided} of ${buildPassport(i).applicable} required fields provided)`],
                   ["Maturity", (i: ProductView) => label(i.maturity)],
@@ -167,16 +174,16 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                   ["Pricing transparency", (i: ProductView) => `${i.offers.filter((o) => o.charges.length).length} of ${i.offers.length} offers priced`],
                   ["Financial exposure", (i: ProductView) => { const m = i.offers.filter((o) => o.charges.length); return m.length ? `Longest commitment ${Math.max(...m.map((o) => o.terms.minCommitmentMonths))} months` : "Unknown (no prices)"; }],
                 ].map(([name, fn]) => (
-                  <tr key={String(name)} className="border-b border-slate-100"><td className="p-3 text-slate-500">{String(name)}</td>{items.map((i) => <td key={i.id} className="p-3 text-xs">{(fn as (i: ProductView) => string)(i)}</td>)}</tr>
+                  <tr key={String(name)}><th scope="row" className="sticky-col font-normal text-fg-muted">{String(name)}</th>{items.map((i) => <td key={i.id} className="text-xs text-fg-secondary">{(fn as (i: ProductView) => string)(i)}</td>)}</tr>
                 ))}
-                <tr className="border-b border-slate-100"><td className="p-3 text-slate-500">Downtime, obsolescence, supplier dependency</td>{items.map((i) => <td key={i.id} className="p-3 text-slate-400">Not assessed: no data</td>)}</tr>
+                <tr><th scope="row" className="sticky-col font-normal text-fg-muted">Downtime, obsolescence, supplier dependency</th>{items.map((i) => <td key={i.id} className="text-fg-muted">Not assessed: no data</td>)}</tr>
 
                 <tr>
-                  <td className="p-3" />
+                  <td className="sticky-col" />
                   {items.map((i) => (
-                    <td key={i.id} className="space-y-1 p-3">
-                      <a className="block rounded bg-slate-900 px-3 py-1.5 text-center text-white" href={buildAssessUrl(webUrl, { solutionId: i.id })}>Compare acquisition models</a>
-                      <Link className="block rounded border border-slate-300 px-3 py-1.5 text-center" href={`/rfq?solutionId=${i.id}`}>Request quote</Link>
+                    <td key={i.id} className="space-y-2">
+                      <LiquidAnchor variant="primary" size="sm" block href={buildAssessUrl(webUrl, { solutionId: i.id })}>Compare acquisition models</LiquidAnchor>
+                      <LiquidLink variant="secondary" size="sm" block href={`/rfq?solutionId=${i.id}`}>Request quote</LiquidLink>
                     </td>
                   ))}
                 </tr>
@@ -184,18 +191,19 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
             </table>
           </div>
 
-          <section className="rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-2 font-semibold">Highlights</h2>
-            <ul className="space-y-1 text-sm">
+          <SurfacePanel as="section" surface="editorial" density="none" className={cn("p-6 sm:p-9", MOTION.reveal)}>
+            <p className="type-eyebrow">Summary</p>
+            <h2 className="type-title mt-2">Highlights</h2>
+            <ul className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-[var(--border-subtle)] text-sm sm:grid-cols-2">
               {winners.map((w) => (
-                <li key={w.label}><span className="text-slate-500">{w.label}: </span>{w.id ? <b className="text-emerald-700">{items.find((i) => i.id === w.id)?.name}</b> : <span className="text-slate-400">{w.why}</span>}</li>
+                <li key={w.label} className="bg-elevated p-4"><span className="block text-xs text-fg-muted">{w.label}</span>{w.id ? <b className="mt-1 block text-base text-positive"><span aria-hidden="true">▲ </span>{items.find((i) => i.id === w.id)?.name}</b> : <span className="mt-1 block text-fg-muted">{w.why}</span>}</li>
               ))}
-              <li><span className="text-slate-500">Best technical suitability: </span><span className="text-slate-400">depends on your requirements. </span><Link className="underline" href={`/match?${idsQs.replaceAll("ids=", "solutionId=")}`}>Check fit with your factory</Link></li>
+              <li className="bg-elevated p-4 sm:col-span-2"><span className="text-fg-muted">Best technical suitability: </span><span className="text-fg-muted">depends on your requirements. </span><Link className="underline text-fg" href={`/match?${idsQs.replaceAll("ids=", "solutionId=")}`}>Check fit with your factory</Link></li>
             </ul>
-            <p className="mt-2 text-xs text-slate-500">A winner is shown only when the products are comparable in scope and the data is complete and unambiguous. Listed-charge totals are not total cost of ownership.</p>
-          </section>
+            <p className="mt-4 text-xs text-fg-muted">A winner is shown only when the products are comparable in scope and the data is complete and unambiguous. Listed-charge totals are not total cost of ownership.</p>
+          </SurfacePanel>
 
-          <p className="text-sm"><Link className="underline" href={`/rfq?${idsQs.replaceAll("ids=", "solutionId=")}`}>Request quotations for all {items.length} products</Link></p>
+          <p className="text-sm"><Link className="btn btn-secondary" href={`/rfq?${idsQs.replaceAll("ids=", "solutionId=")}`}>Request quotations for all {items.length} products</Link></p>
         </>
       )}
     </main>

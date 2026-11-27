@@ -6,9 +6,10 @@ import { MODEL_LABEL } from "../../src/format";
 import type { SearchParams } from "../../src/lib/filters";
 import { createRfq, RfqInput } from "../../src/rfq";
 import { BackLink } from "../../src/ui";
+import { Callout, FIELD, LiquidButton, MOTION, SectionHeader, cn } from "../../src/design";
 
 export const metadata = { title: "Get quotations | Robotics Marketplace" };
-const field = "w-full rounded border border-slate-300 px-2 py-1.5 text-sm";
+const field = FIELD;
 const arr = (v: string | string[] | undefined): string[] => (v === undefined ? [] : Array.isArray(v) ? v : [v]).filter(Boolean);
 
 async function submit(formData: FormData) {
@@ -41,53 +42,53 @@ export default async function RfqPage({ searchParams }: { searchParams: Promise<
   const offerId = arr(sp.offerId)[0] ?? "";
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4">
+    <main className="mx-auto max-w-3xl space-y-8">
       <BackLink />
-      <h1 className="text-2xl font-semibold tracking-tight">Get quotations</h1>
-      <p className="rounded bg-amber-50 p-3 text-sm text-amber-900">Simulated workflow: the request is recorded in this demo only and nothing is sent to any supplier. Any responses shown afterwards are illustrative, generated from catalogue data.</p>
+      <SectionHeader as="h1" size="h1" className={MOTION.enter} eyebrow="Request for quotation" title="Get quotations" />
+      <Callout tone="warning" role="note">Simulated workflow: the request is recorded in this demo only and nothing is sent to any supplier. Any responses shown afterwards are illustrative, generated from catalogue data.</Callout>
 
       {selected.length === 0 ? (
-        <Form action="/rfq" className="space-y-3 rounded-lg border border-slate-200 bg-white p-5 text-sm">
-          <h2 className="font-semibold">1. Select the solutions to request quotations for (up to 6)</h2>
-          <ul className="max-h-96 space-y-1 overflow-y-auto">
-            {views.map((v) => <li key={v.id}><label className="flex items-center gap-2"><input type="checkbox" name="solutionId" value={v.id} /> {v.name} <span className="text-xs text-slate-500">({v.supplier.name})</span></label></li>)}
+        <Form action="/rfq" className="surface-glass-dense pad-comfortable space-y-4 text-sm">
+          <h2 className="type-h3">1. Select the solutions to request quotations for (up to 6)</h2>
+          <ul className="max-h-[28rem] divide-y divide-line overflow-y-auto rounded-xl border border-line bg-sunken px-3 [scrollbar-width:thin]">
+            {views.map((v) => <li key={v.id}><label className="check py-1.5"><input type="checkbox" name="solutionId" value={v.id} /> {v.name} <span className="text-xs text-fg-muted">({v.supplier.name})</span></label></li>)}
           </ul>
-          <button className="rounded bg-slate-900 px-4 py-2 text-white">Continue</button>
+          <LiquidButton variant="primary">Continue</LiquidButton>
         </Form>
       ) : (
-        <form action={submit} className="space-y-3 rounded-lg border border-slate-200 bg-white p-5 text-sm">
-          {sp.error ? <p className="text-red-700">Please complete all required fields with valid values.</p> : null}
-          <h2 className="font-semibold">Selected solutions</h2>
-          <ul className="space-y-1">
-            {selected.map((v) => <li key={v.id}><input type="hidden" name="solutionId" value={v.id} /><b>{v.name}</b> <span className="text-slate-500">· {v.supplier.name}</span></li>)}
+        <form action={submit} className="surface-glass-dense pad-comfortable space-y-5 text-sm">
+          {sp.error ? <Callout tone="critical" role="alert"><span aria-hidden="true">! </span>Please complete all required fields with valid values.</Callout> : null}
+          <h2 className="type-eyebrow">Selected solutions</h2>
+          <ul className="space-y-1.5 text-fg-secondary">
+            {selected.map((v) => <li key={v.id}><input type="hidden" name="solutionId" value={v.id} /><b className="text-fg">{v.name}</b> <span className="text-fg-muted">· {v.supplier.name}</span></li>)}
           </ul>
-          <Link className="text-xs underline" href="/rfq">Change selection</Link>
+          <Link className="btn btn-ghost btn-sm -ml-3" href="/rfq">Change selection</Link>
 
-          <label className="block">Preferred offer (optional)
+          <label className="field-label">Preferred offer (optional)
             <select name="offerId" defaultValue={offerId} className={field}>
               <option value="">Any / not specified</option>
               {selected.flatMap((v) => v.offers.map((o) => <option key={o.id} value={o.id}>{v.name}: {MODEL_LABEL[o.acquisitionModel]}</option>))}
             </select>
           </label>
 
-          <h2 className="pt-2 font-semibold">Requirement profile</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">Application<input name="application" placeholder="e.g. palletising" className={field} /></label>
-            <label className="block">Payload needed (kg)<input name="payloadKg" type="number" min="0" step="any" className={field} /></label>
-            <label className="block">Throughput (units/h)<input name="throughputPerHour" type="number" min="0" step="any" className={field} /></label>
-            <label className="block">Available area (m²)<input name="areaM2" type="number" min="0" step="any" className={field} /></label>
-            <label className="block">Installation country (ISO)<input name="region" maxLength={2} placeholder="DE" className={field} /></label>
-            <label className="block">Quantity<input name="quantity" type="number" min="1" defaultValue={1} className={field} /></label>
+          <h2 className="type-eyebrow border-t border-line pt-5">Requirement profile</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="field-label">Application<input name="application" placeholder="e.g. palletising" className={field} /></label>
+            <label className="field-label">Payload needed (kg)<input name="payloadKg" type="number" min="0" step="any" className={field} /></label>
+            <label className="field-label">Throughput (units/h)<input name="throughputPerHour" type="number" min="0" step="any" className={field} /></label>
+            <label className="field-label">Available area (m²)<input name="areaM2" type="number" min="0" step="any" className={field} /></label>
+            <label className="field-label">Installation country (ISO)<input name="region" maxLength={2} placeholder="DE" className={field} /></label>
+            <label className="field-label">Quantity<input name="quantity" type="number" min="1" defaultValue={1} className={field} /></label>
           </div>
-          <label className="block">Further requirements<textarea name="message" rows={3} className={field} /></label>
+          <label className="field-label">Further requirements<textarea name="message" rows={3} className={field} /></label>
 
-          <h2 className="pt-2 font-semibold">Your details</h2>
-          <p className="text-xs text-slate-500">Only what a supplier needs to reply. No VAT ID is required.</p>
-          <label className="block">Company *<input name="companyName" required className={field} /></label>
-          <label className="block">Contact name *<input name="contactName" required className={field} /></label>
-          <label className="block">Email *<input name="email" type="email" required className={field} /></label>
-          <label className="block">Country (ISO code)<input name="country" maxLength={2} className={field} /></label>
-          <button className="rounded bg-slate-900 px-4 py-2 text-white">Submit simulated request</button>
+          <h2 className="type-eyebrow border-t border-line pt-5">Your details</h2>
+          <p className="type-meta -mt-2">Only what a supplier needs to reply. No VAT ID is required.</p>
+          <label className="field-label">Company *<input name="companyName" required className={field} /></label>
+          <label className="field-label">Contact name *<input name="contactName" required className={field} /></label>
+          <label className="field-label">Email *<input name="email" type="email" required className={field} /></label>
+          <label className="field-label">Country (ISO code)<input name="country" maxLength={2} className={field} /></label>
+          <div className="border-t border-line pt-5"><LiquidButton variant="primary" size="lg">Submit simulated request</LiquidButton></div>
         </form>
       )}
     </main>

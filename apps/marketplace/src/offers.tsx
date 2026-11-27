@@ -4,6 +4,7 @@ import { buildAssessUrl, type CommercialOffer } from "@robo/contracts";
 import { MODEL_LABEL, PRICE_STATUS_LABEL, TIMING_SUFFIX, chargeMoney, label, money, summarizeOffer } from "./format";
 import { OFFER_BASIS, offerBasis, offerMeta, offerSource } from "./model/commercial";
 import { Badge } from "./ui";
+import { LiquidAnchor, LiquidLink } from "./design";
 
 const webUrl = process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000";
 
@@ -24,71 +25,73 @@ export function OfferComparison({ offers }: { offers: CommercialOffer[] }) {
     ["Services included", (o) => (o.includedServices.length ? o.includedServices.map(label).join(", ") : "None")],
   ];
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-sm">
+    <div>
+      <div className="scroll-x surface-sunken">
+      <table className="data-table min-w-[640px]">
         <thead>
-          <tr className="border-b border-slate-200 text-left">
-            <th className="py-2 pr-3 font-medium text-slate-500">Compare acquisition models</th>
-            {priced.map((o) => <th key={o.id} className="px-2 py-2">{MODEL_LABEL[o.acquisitionModel]}</th>)}
+          <tr>
+            <th scope="col" className="sticky-col">Compare acquisition models</th>
+            {priced.map((o) => <th scope="col" key={o.id} className="text-fg">{MODEL_LABEL[o.acquisitionModel]}</th>)}
           </tr>
         </thead>
         <tbody>
           {rows.map(([name, f]) => (
-            <tr key={name} className="border-b border-slate-100 align-top">
-              <td className="py-1.5 pr-3 text-slate-500">{name}</td>
-              {priced.map((o) => <td key={o.id} className="px-2 py-1.5">{f(o)}</td>)}
+            <tr key={name}>
+              <th scope="row" className="sticky-col font-normal text-fg-muted">{name}</th>
+              {priced.map((o) => <td key={o.id} className="text-fg-secondary">{f(o)}</td>)}
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-slate-500">Sums of listed charges only. This is not total cost of ownership: NPV, TCO, payback and risk are computed by the finance engine in the assessment.</p>
+      </div>
+      <p className="type-meta mt-2">Sums of listed charges only. This is not total cost of ownership: NPV, TCO, payback and risk are computed by the finance engine in the assessment.</p>
     </div>
   );
 }
 
 export function OfferCard({ offer, solutionId }: { offer: CommercialOffer; solutionId: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="surface-solid p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-semibold">{MODEL_LABEL[offer.acquisitionModel]}</h3>
+          <h3 className="text-lg font-semibold tracking-tight">{MODEL_LABEL[offer.acquisitionModel]}</h3>
           <Badge tone={OFFER_BASIS[offerBasis(offer)].tone}>{OFFER_BASIS[offerBasis(offer)].label}</Badge>
           <Badge>{PRICE_STATUS_LABEL[offer.priceStatus]}</Badge>
         </div>
-        <div className="flex gap-2 text-sm">
-          <a className="rounded bg-slate-900 px-3 py-1.5 text-white" href={buildAssessUrl(webUrl, { solutionId, offerId: offer.id })}>Evaluate this offer</a>
-          <Link className="rounded border border-slate-300 px-3 py-1.5" href={`/rfq?solutionId=${solutionId}&offerId=${offer.id}`}>Request quote</Link>
+        <div className="flex flex-wrap gap-2">
+          <LiquidAnchor variant="primary" size="sm" href={buildAssessUrl(webUrl, { solutionId, offerId: offer.id })}>Evaluate this offer</LiquidAnchor>
+          <LiquidLink variant="secondary" size="sm" href={`/rfq?solutionId=${solutionId}&offerId=${offer.id}`}>Request quote</LiquidLink>
         </div>
       </div>
-      <p className="mt-2 text-xs text-slate-500">{OFFER_BASIS[offerBasis(offer)].hint}{offerSource(offer) ? <> Source: <a className="underline" href={offerSource(offer)} target="_blank" rel="noreferrer">{new URL(offerSource(offer) as string).host}</a>.</> : null}{offerMeta[offer.id]?.note ? ` ${offerMeta[offer.id]?.note}` : ""}</p>
+      <p className="mt-2 text-xs text-fg-muted">{OFFER_BASIS[offerBasis(offer)].hint}{offerSource(offer) ? <> Source: <a className="underline" href={offerSource(offer)} target="_blank" rel="noreferrer">{new URL(offerSource(offer) as string).host}</a>.</> : null}{offerMeta[offer.id]?.note ? ` ${offerMeta[offer.id]?.note}` : ""}</p>
       {offer.charges.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-600">No price published. Request a quote. The financial assessment will report insufficient data rather than guess.</p>
+        <p className="mt-3 text-sm text-fg-secondary">No price published. Request a quote. The financial assessment will report insufficient data rather than guess.</p>
       ) : (
-        <table className="mt-3 w-full text-sm">
+        <table className="data-table mt-4">
           <tbody>
             {offer.charges.map((c, i) => (
-              <tr key={i} className="border-b border-slate-100">
-                <td className="py-1 pr-2"><span className="text-xs uppercase text-slate-400">{label(c.category)}</span><br />{c.label}{c.refundable ? " (refundable)" : ""}</td>
-                <td className="whitespace-nowrap py-1 text-right">
-                  {chargeMoney(c)} <span className="text-xs text-slate-500">{TIMING_SUFFIX[c.timing]}</span>
-                  {c.startMonth !== undefined || c.endMonth !== undefined ? <div className="text-xs text-slate-400">{c.startMonth !== undefined ? `from month ${c.startMonth}` : ""}{c.endMonth !== undefined ? ` to ${c.endMonth}` : ""}</div> : null}
-                  {c.includedQuantityPerMonth ? <div className="text-xs text-slate-400">{c.includedQuantityPerMonth.toLocaleString("en-GB")} included / month</div> : null}
+              <tr key={i}>
+                <td><span className="type-eyebrow">{label(c.category)}</span><br /><span className="text-fg">{c.label}</span>{c.refundable ? " (refundable)" : ""}</td>
+                <td className="num whitespace-nowrap text-right font-medium text-fg">
+                  {chargeMoney(c)} <span className="text-xs text-fg-muted">{TIMING_SUFFIX[c.timing]}</span>
+                  {c.startMonth !== undefined || c.endMonth !== undefined ? <div className="text-xs text-fg-muted">{c.startMonth !== undefined ? `from month ${c.startMonth}` : ""}{c.endMonth !== undefined ? ` to ${c.endMonth}` : ""}</div> : null}
+                  {c.includedQuantityPerMonth ? <div className="text-xs text-fg-muted">{c.includedQuantityPerMonth.toLocaleString("en-GB")} included / month</div> : null}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      <dl className="mt-3 grid gap-x-6 text-sm sm:grid-cols-2">
-        <div><dt className="inline text-slate-500">Term: </dt><dd className="inline">{offer.terms.termMonths ? `${offer.terms.termMonths} months` : "n/a"}</dd></div>
-        <div><dt className="inline text-slate-500">Minimum commitment: </dt><dd className="inline">{offer.terms.minCommitmentMonths} months</dd></div>
-        {offer.terms.noticePeriodMonths !== undefined ? <div><dt className="inline text-slate-500">Notice: </dt><dd className="inline">{offer.terms.noticePeriodMonths} months</dd></div> : null}
-        {offer.terms.earlyTerminationFee ? <div><dt className="inline text-slate-500">Early termination: </dt><dd className="inline">{money(offer.terms.earlyTerminationFee.amount, offer.currency)}</dd></div> : null}
-        {offer.terms.buyoutOption ? <div><dt className="inline text-slate-500">Purchase option: </dt><dd className="inline">{money(offer.terms.buyoutOption.price.amount, offer.currency)} from month {offer.terms.buyoutOption.availableFromMonth}{offer.terms.buyoutOption.feeCreditFraction ? `, ${Math.round(offer.terms.buyoutOption.feeCreditFraction * 100)}% of fees credited` : ""}</dd></div> : null}
+      <dl className="num mt-4 grid gap-x-6 gap-y-1 text-sm text-fg-secondary sm:grid-cols-2">
+        <div><dt className="inline text-fg-muted">Term: </dt><dd className="inline">{offer.terms.termMonths ? `${offer.terms.termMonths} months` : "n/a"}</dd></div>
+        <div><dt className="inline text-fg-muted">Minimum commitment: </dt><dd className="inline">{offer.terms.minCommitmentMonths} months</dd></div>
+        {offer.terms.noticePeriodMonths !== undefined ? <div><dt className="inline text-fg-muted">Notice: </dt><dd className="inline">{offer.terms.noticePeriodMonths} months</dd></div> : null}
+        {offer.terms.earlyTerminationFee ? <div><dt className="inline text-fg-muted">Early termination: </dt><dd className="inline">{money(offer.terms.earlyTerminationFee.amount, offer.currency)}</dd></div> : null}
+        {offer.terms.buyoutOption ? <div><dt className="inline text-fg-muted">Purchase option: </dt><dd className="inline">{money(offer.terms.buyoutOption.price.amount, offer.currency)} from month {offer.terms.buyoutOption.availableFromMonth}{offer.terms.buyoutOption.feeCreditFraction ? `, ${Math.round(offer.terms.buyoutOption.feeCreditFraction * 100)}% of fees credited` : ""}</dd></div> : null}
       </dl>
-      <p className="mt-2 text-sm"><span className="text-slate-500">Included: </span>{offer.includedServices.length ? offer.includedServices.map(label).join(", ") : "nothing beyond the listed charges"}</p>
-      {offer.exclusions.length ? <p className="text-sm"><span className="text-slate-500">Not included: </span>{offer.exclusions.join(", ")}</p> : null}
-      {offer.validUntil ? <p className="mt-1 text-xs text-slate-400">Valid until {offer.validUntil} · Regions {offer.region.join(", ")}</p> : null}
+      <p className="mt-2 text-sm"><span className="text-fg-muted">Included: </span>{offer.includedServices.length ? offer.includedServices.map(label).join(", ") : "nothing beyond the listed charges"}</p>
+      {offer.exclusions.length ? <p className="text-sm"><span className="text-fg-muted">Not included: </span>{offer.exclusions.join(", ")}</p> : null}
+      {offer.validUntil ? <p className="mt-1 text-xs text-fg-muted">Valid until {offer.validUntil} · Regions {offer.region.join(", ")}</p> : null}
     </div>
   );
 }
