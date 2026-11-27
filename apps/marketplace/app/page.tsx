@@ -3,16 +3,14 @@ import Link from "next/link";
 import { Application } from "@robo/contracts";
 import { catalogue } from "../src/catalogue";
 import { discover, parseFilters, type Row, type SearchParams } from "../src/discovery";
-import { MODEL_LABEL, label, money, summarizeOffer } from "../src/format";
-import { Badge, ConfigBadge, DataStatusBadge, RobotGlyph, SpecSummary } from "../src/ui";
+import { MODEL_LABEL, label, offerLine } from "../src/format";
+import { ConfigBadge, DataStatusBadge, RobotGlyph, SpecSummary } from "../src/ui";
 
 const input = "w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm";
 
 function Card({ row }: { row: Row }) {
   const { solution, supplier, offers } = row.match;
-  const priced = offers.filter((o) => o.priceStatus !== "on_request");
-  const models = [...new Set(offers.map((o) => o.acquisitionModel))];
-  const cheapestUpfront = priced.length ? Math.min(...priced.map((o) => summarizeOffer(o).upfront)) : undefined;
+  const priced = offers.filter((o) => o.charges.length > 0);
   return (
     <li className="flex flex-col rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
       <div className="mb-2 flex items-start justify-between gap-2">
@@ -28,13 +26,14 @@ function Card({ row }: { row: Row }) {
       <div className="mt-3"><SpecSummary s={solution} /></div>
       <p className="mt-3 text-xs text-slate-500">{solution.applications.map(label).join(" · ")}</p>
       {row.unknown.length ? <p className="mt-2 text-xs text-amber-700">Unpublished, cannot be checked: {row.unknown.join(", ")}</p> : null}
-      <div className="mt-3 flex flex-wrap gap-1">
-        {models.map((m) => <Badge key={m}>{MODEL_LABEL[m]}</Badge>)}
+      <ul className="mt-3 space-y-0.5 text-xs text-slate-700">
+        {offers.length ? offers.map((o) => <li key={o.id}>{offerLine(o)}</li>) : <li className="text-slate-500">No offers listed</li>}
+      </ul>
+      {priced.length ? <p className="mt-1 text-xs text-slate-500">Illustrative prices. Upfront is not total cost.</p> : null}
+      <div className="mt-3 flex items-center justify-between">
+        <DataStatusBadge solution={solution} />
+        <Link href={`/solutions/${solution.id}`} className="text-sm font-medium underline">View details</Link>
       </div>
-      <p className="mt-2 text-sm">
-        {cheapestUpfront !== undefined ? <>From <b>{money(cheapestUpfront, "EUR")}</b> upfront <span className="text-xs text-slate-500">(illustrative)</span></> : <span className="text-slate-500">Price on request</span>}
-      </p>
-      <div className="mt-3"><DataStatusBadge solution={solution} /></div>
     </li>
   );
 }

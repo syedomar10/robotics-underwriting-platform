@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Robotics Marketplace" };
 
 const webUrl = process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000";
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default function Layout({ children, modal }: { children: React.ReactNode; modal: React.ReactNode }) {
   return (
     <html lang="en">
       <body className="bg-slate-50 text-slate-900">
@@ -21,6 +21,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <div className="mx-auto max-w-7xl px-6 py-6">{children}</div>
+        {modal}
         <footer className="mx-auto max-w-7xl px-6 pb-10 text-xs text-slate-500">
           Specifications are transcribed from public manufacturer material and pending verification. All prices, offers, integration partners and cell packages are illustrative demonstration data, not supplier offers.
         </footer>

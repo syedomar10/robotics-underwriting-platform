@@ -2,6 +2,7 @@ import { SCHEMA_VERSION, SolutionSearchRequest, type SolutionSearchRequest as Re
 import { describe, expect, it } from "vitest";
 import { catalogue, search, sources } from "../src/catalogue";
 import { discover, parseFilters } from "../src/discovery";
+import { offerLine } from "../src/format";
 import { createRfq } from "../src/rfq";
 
 const req = (over: Partial<Req> & { constraints?: Req["constraints"] }): Req =>
@@ -68,6 +69,15 @@ describe("ui discovery", () => {
     const loose = discover(parseFilters({ minThroughput: "300" })).length;
     const strict = discover(parseFilters({ minThroughput: "300", strict: "1" })).length;
     expect(strict).toBeLessThan(loose);
+  });
+});
+
+describe("card offer lines", () => {
+  it("never presents a lease upfront as the product price", () => {
+    const lines = catalogue.offers.filter((o) => o.solutionId === "sol-demo-pal-cobot").map(offerLine);
+    expect(lines.some((l) => l.startsWith("Purchase:"))).toBe(true);
+    expect(lines.some((l) => l.startsWith("Lease:") && l.includes("/month"))).toBe(true);
+    expect(offerLine(catalogue.offers.find((o) => o.id === "off-ur20-buy")!)).toBe("Purchase: price on request");
   });
 });
 

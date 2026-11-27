@@ -55,3 +55,29 @@ export const PRICE_STATUS_LABEL: Record<CommercialOffer["priceStatus"], string> 
   indicative: "Indicative",
   on_request: "Price on request",
 };
+
+/** Typical tasks per application category (editorial, not a claim about a specific product). */
+export const APPLICATION_INFO: Record<string, string> = {
+  palletizing: "Stacking cases, bags or trays onto pallets in a defined pattern at the end of a line.",
+  depalletizing: "Unstacking layers or cases from pallets onto conveyors or into machines.",
+  pick_and_place: "Moving parts or products between fixed positions, for example from a conveyor into a tray.",
+  packaging: "Loading products into cartons, trays or crates, and case packing.",
+  machine_tending: "Loading and unloading workpieces for CNC machines, presses or injection moulding.",
+  welding: "Arc or spot welding of fixtured parts along programmed or taught paths.",
+  assembly: "Joining, inserting or fastening components in a repeatable sequence.",
+  dispensing: "Applying adhesive, sealant or fluid along a path.",
+  surface_finishing: "Grinding, polishing, sanding or deburring.",
+  quality_inspection: "Presenting parts to cameras or sensors for measurement and defect detection.",
+  intralogistics: "Moving materials between stations or storage inside a facility.",
+};
+
+/** One line per offer for catalogue cards, so a low lease upfront is never shown as the product's price. */
+export function offerLine(o: CommercialOffer): string {
+  const name = MODEL_LABEL[o.acquisitionModel] ?? o.acquisitionModel;
+  if (o.charges.length === 0) return `${name}: price on request`;
+  const s = summarizeOffer(o);
+  const parts = [`${money(s.upfront, o.currency)} upfront`];
+  if (s.monthly) parts.push(`${money(s.monthly, o.currency)}/month`);
+  if (s.usage.length) parts.push("usage fee");
+  return `${name}: ${parts.join(" + ")}`;
+}
