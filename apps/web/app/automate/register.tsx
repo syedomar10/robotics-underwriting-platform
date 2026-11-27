@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Fact, Profile } from "../../src/discovery/profile";
+import { formatValue } from "../../src/discovery/fields";
 import { coerce } from "../../src/discovery/verify";
 import { fieldDef, type Register, type RegisterItem } from "../../src/domain/register";
 import { Badge, Button, Card, Eyebrow, pretty } from "./ui";
@@ -70,7 +71,7 @@ export function UncertaintyRegister({ register, profile, onAnswer, busy }: { reg
         <ul className="mt-1 list-disc pl-5 text-sm text-slate-700">{assumptions.map((i) => <li key={i.id}><b>{i.label}</b>: {i.value}. {i.effects[0]}</li>)}</ul>
       </details>
       <details className="mt-2"><summary className="cursor-pointer text-sm font-semibold">What we know ({known.length} facts)</summary>
-        <ul className="mt-1 grid gap-x-6 text-sm sm:grid-cols-2">{known.map((k) => <li key={k.key} className="flex justify-between gap-2 border-b border-slate-100 py-0.5"><span className="text-slate-500">{k.step && `${k.step}: `}{words(k.label)}</span><span title={k.f.quote}>{pretty(k.f.value)} <span className="text-xs text-slate-400">({k.f.origin === "demo" ? "example" : k.f.origin})</span></span></li>)}</ul>
+        <ul className="mt-1 grid gap-x-6 text-sm sm:grid-cols-2">{known.map((k) => <li key={k.key} className="flex justify-between gap-2 border-b border-slate-100 py-0.5"><span className="text-slate-500">{k.step && `${k.step}: `}{words(k.label)}</span><span title={k.f.quote}>{formatValue(k.label, k.f.value)} <span className="text-xs text-slate-400">({k.f.origin === "demo" ? "example" : k.f.origin})</span></span></li>)}</ul>
       </details>
     </Card>
   );

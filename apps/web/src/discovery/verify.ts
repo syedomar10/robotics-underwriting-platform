@@ -44,14 +44,20 @@ const COUNTRIES: Record<string, string[]> = {
   DK: ["denmark", "danish"], CZ: ["czech"], GB: ["united kingdom", "britain", "england", "uk"], US: ["united states", "usa", "america"],
 };
 
+const DECLINE = /declin|shrink|fall|drop|decreas|down|less|minus|rückgang|sinkt/i;
+
 /** Turns raw text into the field's type, or undefined when it does not fit. */
 export function coerce(def: FieldDef, raw: string): Fact["value"] | undefined {
   const text = raw.trim();
   if (!text) return undefined;
   if (def.type === "number" || def.type === "fraction") {
-    const direct = /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : numbersIn(text)[0];
+    const signed = (def.min ?? 0) < 0;
+    if (signed && /^(flat|stable|none|no change|unchanged)\b/i.test(text)) return 0;
+    let direct = /^[+-]?\d+(\.\d+)?$/.test(text) ? Number(text) : numbersIn(text)[0];
     if (direct === undefined) return undefined;
-    const value = def.type === "fraction" && direct > 1 ? direct / 100 : direct;
+    // "-5 %" or "shrinking 5 %" must not silently become growth.
+    if (signed && direct > 0 && (/(^|\s)[-−]\s?\d/.test(text) || DECLINE.test(text))) direct = -direct;
+    const value = def.type === "fraction" && Math.abs(direct) > 1 ? direct / 100 : direct;
     if ((def.min !== undefined && value < def.min) || (def.max !== undefined && value > def.max)) return undefined;
     return value;
   }
@@ -86,6 +92,7 @@ const EVIDENCE: Record<string, RegExp | Record<string, RegExp>> = {
     cost: /cost|expensive|cheaper|saving|margin/i,
   },
   "finance.riskTolerance": /risk|cautious|conservative|aggressive|careful|bold/i,
+  "finance.savingsType": /overtime|agency|hire|cash|cost|redeploy|capacity|keep|lay ?off|temp|saving/i,
   necessary: /requir|necessary|needed|must|mandatory|essential|remove|eliminat|skip|pointless|law|regulat|customer/i,
   improvementTried: /tried|improv|optimi[sz]|lean|kaizen|layout|changeover|fixture|standardi[sz]|already|nothing|never/i,
   safetyConcern: /safety|injur|ergonom|lift|heavy|accident|pain|strain|danger|hazard/i,
@@ -99,20 +106,32 @@ const EVIDENCE: Record<string, RegExp | Record<string, RegExp>> = {
 export function verify(def: FieldDef, value: Fact["value"], quote: string, message: string, answering = false): Verdict {
   if (!quoteIsFrom(quote, message)) return "reject";
   if (typeof value === "number") {
+    if ((def.min ?? 0) < 0 && value !== 0) {
+      // The direction of change must be readable from the quote as well as its size.
+      const falling = DECLINE.test(quote) || /(^|\s)[-−]\s?\d/.test(quote);
+      if (falling !== value < 0) return "confirm";
+      return numbersIn(quote).some((n) => close(n, Math.abs(value)) || close(n / 100, Math.abs(value))) ? "accept" : "confirm";
+    }
     return numbersIn(quote).some((n) => close(n, value) || (def.type === "fraction" && close(n / 100, value))) ? "accept" : "confirm";
   }
   const q = normalise(quote);
   const rule = EVIDENCE[def.key];
-  if (rule && !answering) {
+  if (rule) {
     const pattern = rule instanceof RegExp ? rule : rule[String(value)];
-    if (!pattern?.test(q)) return "confirm";
+    // A direct reply such as "yes" counts only when it really reads as that value.
+    if (!pattern?.test(q) && !(answering && coerce(def, message) === value)) return "confirm";
   }
   if (def.key === "company.country") {
     const names = [String(value).toLowerCase(), ...(COUNTRIES[String(value)] ?? [])];
     return names.some((n) => new RegExp(`\\b${n}\\b`).test(q)) ? "accept" : "confirm";
   }
   if (def.key === "company.name" || def.key === "requirementOwner") return q.includes(normalise(String(value))) ? "accept" : "confirm";
+  if (def.type === "text") {
+    // Wording may vary in its endings, but every meaningful word must come from the quote.
+    const words = normalise(String(value)).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 3);
+    return words.every((w) => q.includes(w.slice(0, 4))) ? "accept" : "confirm";
+  }
   return "accept";
 }
 
-export const saysUnknown = (message: string) => /\b(don'?t know|do not know|no idea|not sure|unknown|can'?t say|skip|weiß nicht|keine ahnung)\b/i.test(message);
+export const saysUnknown = (message: string) => /\b(don'?t know|do not know|dunno|idk|no idea|not sure|unsure|unknown|can'?t say|weiß nicht|keine ahnung)\b|^\s*skip\b/i.test(normalise(message));

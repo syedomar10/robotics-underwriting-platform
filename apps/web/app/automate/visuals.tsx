@@ -1,7 +1,9 @@
 "use client";
 
 import type { SolutionMatch } from "@robo/contracts";
+import { useState } from "react";
 import type { Decision, Gate, GateStatus } from "../../src/domain/gates";
+import { rate, type Scenario } from "../../src/domain/demand";
 import type { Intervention } from "../../src/domain/interventions";
 import { MODEL_NAME } from "../../src/domain/labels";
 import type { StageKind } from "../../src/domain/plan";
@@ -77,53 +79,71 @@ export function GateStrip({ gates }: { gates: Gate[] }) {
   );
 }
 
-const DEMAND: Record<Intervention["meetsDemand"], { text: string; tone: "good" | "warn" | "bad" | "mute" }> = {
-  yes: { text: "✓ Meets peak demand", tone: "good" },
-  typical_only: { text: "! Typical demand only", tone: "warn" },
-  no: { text: "✕ Falls short", tone: "bad" },
-  unknown: { text: "? Effect unknown", tone: "mute" },
+function fit(i: Intervention): { text: string; tone: "good" | "warn" | "bad" | "mute" } {
+  // Longer days leave the hourly bar where it is, so the badge must say what the hours buy.
+  if (i.type === "extra_hours") {
+    if (i.meetsDemand === "all") return { text: "! Extra hours could cover every scenario", tone: "warn" };
+    if (i.meetsDemand === "until_month") return { text: `! Extra hours suffice only before month ${i.exceededFromMonth}`, tone: "warn" };
+    if (i.meetsDemand === "today" || i.meetsDemand === "typical_unverified") return { text: "! Extra hours could cover the demand given", tone: "warn" };
+    return { text: "✕ Even a 24 h day falls short", tone: "bad" };
+  }
+  switch (i.meetsDemand) {
+    case "all": return { text: "✓ Covers typical, peak and projected", tone: "good" };
+    case "until_month": return { text: `! Covers today, short from month ${i.exceededFromMonth}`, tone: "warn" };
+    case "today": return { text: "! Covers today's peak; growth not given", tone: "warn" };
+    case "typical_unverified": return { text: "! Typical only; peak not given", tone: "warn" };
+    case "typical_only": return { text: "✕ Misses peak demand", tone: "bad" };
+    case "no": return { text: "✕ Falls short", tone: "bad" };
+    default: return { text: "? Effect unknown", tone: "mute" };
+  }
+}
+
+const MARKER: Record<Scenario["id"], string> = {
+  typical: "border-solid border-rose-600",
+  peak: "border-dashed border-rose-600",
+  future: "border-solid border-violet-700",
+  future_peak: "border-dashed border-violet-700",
 };
 
-/** Line output per option against the pace demand requires. One measure, one axis. */
-export function InterventionChart({ interventions, required, peak, unit, recommended }: { interventions: Intervention[]; required?: number; peak?: number; unit: string; recommended?: string }) {
+/** Line output per option against the pace each demand scenario requires. One measure, one axis. */
+export function InterventionChart({ interventions, scenarios, unit, recommended }: { interventions: Intervention[]; scenarios: Scenario[]; unit: string; recommended?: string }) {
   const shown = interventions.filter((i) => i.evidence !== "ruled_out");
   const ruledOut = interventions.filter((i) => i.evidence === "ruled_out");
-  const max = Math.max(peak ?? 0, required ?? 0, ...shown.map((i) => i.lineCapacity ?? 0)) * 1.08 || 1;
+  const max = Math.max(0, ...scenarios.map((s) => s.requiredPerHour), ...shown.map((i) => i.lineCapacity ?? 0)) * 1.08 || 1;
   const at = (v: number) => `${Math.min(100, (100 * v) / max)}%`;
   return (
     <div>
-      {required !== undefined && (
-        <p className="mb-2 flex flex-wrap gap-4 text-xs text-slate-600">
-          <span><span className="mr-1 inline-block h-3 w-0 border-l-2 border-rose-600 align-middle" />Typical demand {required} {unit}/h</span>
-          {peak !== undefined && peak !== required && <span><span className="mr-1 inline-block h-3 w-0 border-l-2 border-dashed border-rose-600 align-middle" />Peak {peak} {unit}/h</span>}
-          <span>Bars show good output of the whole line</span>
+      {scenarios.length > 0 && (
+        <p className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+          {scenarios.map((s) => <span key={s.id}><span className={`mr-1 inline-block h-3 w-0 border-l-2 align-middle ${MARKER[s.id]}`} />{s.label}: {rate(s.requiredPerHour)} {unit}/h</span>)}
+          <span>Bars show good output of the whole line per scheduled hour</span>
         </p>
       )}
       <ul className="divide-y divide-slate-100">
         {shown.map((i) => {
           const pick = i.id === recommended;
+          const badge = fit(i);
           return (
             <li key={i.id} className={`grid gap-2 py-3 lg:grid-cols-[18rem_1fr] ${pick ? "-mx-3 rounded-xl bg-signal/25 px-3" : ""}`}>
               <div>
                 <p className="text-sm font-semibold">{i.title}</p>
                 <div className="mt-1 flex flex-wrap gap-1">
                   {pick && <Badge tone="good">★ Recommended</Badge>}
-                  <Badge tone={DEMAND[i.meetsDemand].tone}>{DEMAND[i.meetsDemand].text}</Badge>
+                  <Badge tone={badge.tone}>{badge.text}</Badge>
                   {i.evidence === "ceiling" && <Badge>Best case</Badge>}
                   {i.underwrite && <Badge>→ Finance engine</Badge>}
                 </div>
               </div>
               <div>
-                <div className="relative h-6" title={i.lineCapacity !== undefined ? `${i.title}: ${i.lineCapacity} ${unit}/h` : `${i.title}: not yet quantifiable`}>
+                <div className="relative h-6" title={i.lineCapacity !== undefined ? `${i.title}: ${rate(i.lineCapacity)} ${unit}/h` : `${i.title}: not yet quantifiable`}>
                   {i.lineCapacity !== undefined ? (
                     <div className={`absolute inset-y-1 left-0 rounded-r ${pick ? "bg-ink" : "bg-slate-400"} ${i.evidence === "ceiling" ? "opacity-60" : ""}`} style={{ width: at(i.lineCapacity) }} />
                   ) : (
                     <div className="absolute inset-y-1 left-0 w-full rounded border border-dashed border-slate-300" />
                   )}
-                  {i.lineCapacity !== undefined && required !== undefined && <span className="absolute inset-y-0 border-l-2 border-rose-600" style={{ left: at(required) }} />}
-                  {i.lineCapacity !== undefined && peak !== undefined && peak !== required && <span className="absolute inset-y-0 border-l-2 border-dashed border-rose-600" style={{ left: at(peak) }} />}
+                  {i.lineCapacity !== undefined && scenarios.map((s) => <span key={s.id} className={`absolute inset-y-0 border-l-2 ${MARKER[s.id]}`} style={{ left: at(s.requiredPerHour) }} />)}
                 </div>
-                <p className="text-xs text-slate-600">{i.lineCapacity !== undefined && <b className="text-ink">{i.lineCapacity} {unit}/h. </b>}{i.detail}</p>
+                <p className="text-xs text-slate-600">{i.lineCapacity !== undefined && <b className="text-ink">{rate(i.lineCapacity)} {unit}/h. </b>}{i.detail}</p>
                 {i.needs.length > 0 && <p className="text-xs text-amber-800">Needs: {i.needs.join("; ")}</p>}
               </div>
             </li>
@@ -154,6 +174,28 @@ function Glyph({ cell }: { cell: boolean }) {
 
 interface CardProps { match: SolutionMatch; role?: "selected" | "alternative" | "later"; notes?: string[]; /** Chosen by the customer in the marketplace. */ selectedOfferId?: string; /** Ranked first by the finance engine. */ preferredOfferId?: string }
 
+/** The marketplace publishes one picture per solution under this path. */
+export const productImage = (solutionId: string) => `/marketplace/images/products/${encodeURIComponent(solutionId)}.webp`;
+
+/** The schematic stays until a picture has actually loaded. Credits live on the listing. */
+function Picture({ id, name, cell }: { id: string; name: string; cell: boolean }) {
+  const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
+  // A cached or already failed image may settle before React attaches the handlers.
+  const settle = (img: HTMLImageElement | null) => {
+    if (img?.complete && state === "loading") setState(img.naturalWidth ? "ready" : "missing");
+  };
+  const ready = state === "ready";
+  return (
+    <figure>
+      <div className="relative flex h-44 items-center">
+        {!ready && <Glyph cell={cell} />}
+        {state !== "missing" && <img ref={settle} src={productImage(id)} alt={name} loading="lazy" onLoad={() => setState("ready")} onError={() => setState("missing")} className={`absolute inset-0 size-full object-contain pt-2 ${ready ? "" : "opacity-0"}`} />}
+      </div>
+      {ready && <figcaption className="pb-1 text-center text-[10px] text-slate-500">Marketplace picture, may be an illustration · credits on the listing</figcaption>}
+    </figure>
+  );
+}
+
 export function ProductCard({ match, role, notes = [], selectedOfferId, preferredOfferId }: CardProps) {
   const own = (id?: string) => (offers.some((o) => o.id === id) ? id : undefined);
   const { solution: s, supplier, offers } = match;
@@ -170,8 +212,8 @@ export function ProductCard({ match, role, notes = [], selectedOfferId, preferre
   return (
     <article className={`flex flex-col overflow-hidden rounded-2xl border-2 bg-white ${role === "selected" ? "border-ink shadow-lg" : "border-slate-200"}`}>
       <div className={`relative px-4 pt-3 ${role === "selected" ? "bg-signal/30" : "bg-slate-100"}`}>
-        {role && <span className="absolute left-3 top-3"><Badge tone={role === "selected" ? "good" : "mute"}>{{ selected: "★ Selected", alternative: "Alternative", later: "Not recommended yet" }[role]}</Badge></span>}
-        <Glyph cell={s.isCompleteCell} />
+        {role && <span className="absolute left-3 top-3 z-10"><Badge tone={role === "selected" ? "good" : "mute"}>{{ selected: "★ Selected", alternative: "Alternative", later: "Not recommended yet" }[role]}</Badge></span>}
+        <Picture id={s.id} name={s.name} cell={s.isCompleteCell} />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>

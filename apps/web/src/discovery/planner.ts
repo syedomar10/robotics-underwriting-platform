@@ -59,7 +59,7 @@ export function nextQuestion(profile: Profile, pool?: SolutionMatch[]): Question
     global("site.itemWeightKg", "site.availableAreaM2", "company.country", "line.labourCostPerHour"),
     global("finance.currency", "finance.availableCapital", "finance.horizonMonths", "finance.riskTolerance", "finance.currentCash", "finance.minCashReserve", "finance.monthlyOperatingBudget"),
     global("site.consistentProduct", "site.internalOwner", "site.powerAvailable", "site.staffInformed"),
-    global("site.existingMachinery", "line.monthlyDemandHigh", "line.monthlyDemandLow", "company.industry", "company.name", "finance.maxUpfrontSpend", "finance.maxPaybackMonths", "line.demandSecuredMonths"),
+    global("line.monthlyDemandHigh", "line.annualDemandGrowth", "site.existingMachinery", "line.monthlyDemandLow", "company.industry", "company.name", "finance.maxUpfrontSpend", "finance.maxPaybackMonths", "line.demandSecuredMonths"),
   ];
   for (const stage of sequence) {
     const question = stage();
@@ -76,7 +76,7 @@ export function coverage(profile: Profile): Coverage[] {
   const count = (label: string, flags: boolean[]) => ({ label, known: flags.filter(Boolean).length, total: flags.length });
   const g = (k: string) => Boolean(profile.facts[k]);
   return [
-    count("Diagnosis", [profile.steps.length > 0, g("goal.primary"), g("line.monthlyDemand"), g("line.shiftsPerDay"), g("line.hoursPerShift"), g("line.operatingDaysPerYear"), ...profile.steps.map((s) => Boolean(s.facts.capacityPerHour || s.facts.cycleTimeSec))]),
+    count("Diagnosis", [profile.steps.length > 0, g("goal.primary"), g("line.monthlyDemand"), g("line.shiftsPerDay"), g("line.hoursPerShift"), g("line.operatingDaysPerYear"), g("line.monthlyDemandHigh"), g("line.annualDemandGrowth"), ...profile.steps.map((s) => Boolean(s.facts.capacityPerHour || s.facts.cycleTimeSec))]),
     count("Technical fit", [Boolean(focus?.facts.application), g("site.itemWeightKg"), g("site.availableAreaM2"), g("company.country")]),
     count("Underwriting", [Boolean(focus?.facts.operatorsPerShift), g("line.labourCostPerHour"), g("finance.currency"), g("finance.horizonMonths"), g("finance.riskTolerance"), g("finance.availableCapital")]),
     count("Readiness", [g("site.consistentProduct"), g("site.internalOwner"), g("site.powerAvailable"), g("site.staffInformed")]),

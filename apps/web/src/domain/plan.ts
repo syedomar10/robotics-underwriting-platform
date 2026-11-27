@@ -2,6 +2,8 @@
 import type { Charge } from "@robo/contracts";
 import { num, str, type Profile } from "../discovery/profile";
 import type { Analysis } from "./analysis";
+import { CONTROL_RULE, isControlStep } from "./controls";
+import { atLeast, percent, rate, share } from "./demand";
 import type { Decision, Gate, Selection } from "./gates";
 import { MODEL_NAME } from "./labels";
 import type { Matching } from "./filtering";
@@ -20,8 +22,12 @@ const conditionsOf = (gates: Gate[], ...ids: Gate["id"][]) => unique(gates.filte
 export function acceptanceCriteria({ analysis, profile, matching }: Pick<Context, "analysis" | "profile" | "matching">): string[] {
   const unit = str(profile.facts, "line.unitName") ?? "units";
   const criteria: string[] = [];
-  if (analysis.peakPerHour) criteria.push(`Sustains at least ${Math.ceil(analysis.peakPerHour)} ${unit}/h over a full shift, including changeovers`);
+  const design = analysis.designPerHour;
+  if (design) criteria.push(`Sustains at least ${atLeast(design)} ${unit}/h over a full shift, including changeovers${analysis.peakPerHour === undefined ? " (typical demand; peak to be confirmed)" : ""}`);
   else criteria.push("Throughput target: to be fixed once demand is confirmed");
+  if (analysis.highestPerHour && design && atLeast(analysis.highestPerHour) > atLeast(design)) criteria.push(`States how ${atLeast(analysis.highestPerHour)} ${unit}/h (projected demand) can be reached`);
+  const focus = profile.steps.find((s) => s.id === analysis.focusStepId);
+  if (focus && isControlStep(focus)) criteria.push("Demonstrably meets the same control requirement as today, validated in parallel before replacing it");
   if (matching.requirements.payloadKg) criteria.push(`Handles the heaviest item (${num(profile.facts, "site.itemWeightKg")} kg) with the supplied gripper`);
   if (matching.requirements.areaM2) criteria.push(`Fits within ${matching.requirements.areaM2} m², including safety clearances`);
   criteria.push("Availability and defect thresholds agreed in writing before order", "Machinery safety assessment completed and signed off", "Operators trained and able to recover common faults unaided");
@@ -29,11 +35,13 @@ export function acceptanceCriteria({ analysis, profile, matching }: Pick<Context
 }
 
 export function buildRoadmap(ctx: Context): Stage[] {
-  const { decision, gates, analysis, selection, finance, profile } = ctx;
+  const { decision, gates, analysis, selection, profile } = ctx;
   const step = analysis.steps.find((s) => s.id === analysis.focusStepId)?.name ?? "the process";
   const owner = str(profile.facts, "site.internalOwner") ?? "Internal project owner";
   const stage = (kind: StageKind, title: string, who: string, actions: string[], exitCriteria: string[], extra: Partial<Stage> = {}): Stage => ({ kind, title, owner: who, actions, exitCriteria, stopIf: [], solutionIds: [], ...extra });
   const reassess = stage("decide", "Reassess", owner, ["Re-run this assessment with measured data"], ["A new decision on current evidence"]);
+  const exceeded = analysis.outlook.status === "short_future" ? `Projected demand exceeds today's capacity from about month ${analysis.outlook.shortFromMonth}` : undefined;
+  if (exceeded) reassess.timing = exceeded;
   const shortlist = [...new Set([selection?.candidate, ...ctx.matching.candidates].filter((c) => c !== undefined).map((c) => c.match.solution.id))].slice(0, 3);
 
   if (decision === "redesign") {
@@ -60,17 +68,19 @@ export function buildRoadmap(ctx: Context): Stage[] {
 
   const solution = selection?.candidate.match.solution;
   const lead = solution?.deploymentLeadTimeWeeks;
-  const strategy = finance.status === "completed" ? finance.result.strategies.find((s) => selection?.evaluation && s.candidateId === selection.evaluation.candidateId) : undefined;
+  const strategy = selection?.strategy;
   const first = strategy?.stages[0];
   const accept = acceptanceCriteria(ctx);
+  const focus = profile.steps.find((s) => s.id === analysis.focusStepId);
+  const control = focus ? isControlStep(focus) : false;
   const stages: Stage[] = [
     stage("quote", "Request quotations", owner, ["Send the project brief to the matched supplier and at least one alternative or integrator", "Ask for every acquisition model with exit terms", "Replace indicative prices with binding quotes and re-run underwriting"], ["Comparable written quotes received", "Underwriting repeated on quoted prices"], { stopIf: ["Quoted terms fail the finance engine's risk gates"], solutionIds: shortlist }),
-    stage("validate", "Engineering validation", "Supplier and industrial engineer", unique([`Time study at “${step}”`, "Test heaviest and most awkward items", ...conditionsOf(gates, "necessity", "value", "technical")]), ["All technical conditions confirmed in writing"], { stopIf: ["A mandatory requirement cannot be met"], solutionIds: shortlist.slice(0, 1) }),
+    stage("validate", "Engineering validation", "Supplier and industrial engineer", unique([`Time study at “${step}”`, "Test heaviest and most awkward items", ...(control ? [CONTROL_RULE] : []), ...conditionsOf(gates, "necessity", "value", "technical")]), ["All technical conditions confirmed in writing"], { stopIf: ["A mandatory requirement cannot be met"], solutionIds: shortlist.slice(0, 1) }),
     stage("integrate", "Integration planning", "Supplier or system integrator", unique(["Layout, interfaces, safety concept and fallback to manual operation", ...conditionsOf(gates, "readiness")]), ["Signed layout and safety concept", "Site prerequisites complete"], { timing: lead ? `Supplier lead time ${lead.min}–${lead.max} weeks from order` : undefined }),
   ];
   if (decision === "pilot") {
     stages.push(
-      stage("pilot", "Pilot", owner, [first ? `Start on ${MODEL_NAME[first.acquisitionModel]}: commit only to this stage` : "Pilot on the most reversible offer available", "Measure throughput, utilisation, stoppages and labour hours weekly"], first?.advanceConditions.map((c) => `${c.metric} ${c.operator} ${c.value} (${c.description})`) ?? accept.slice(0, 2), {
+      stage("pilot", "Pilot", owner, [first ? `Start on ${MODEL_NAME[first.acquisitionModel]}: commit only to this stage` : "Pilot on the most reversible offer available", ...(control ? ["Run in parallel: the existing control stays authoritative until sign-off"] : []), "Measure throughput, utilisation, stoppages and labour hours weekly"], first?.advanceConditions.map((c) => `${c.metric} ${c.operator} ${c.value} (${c.description})`) ?? accept.slice(0, 2), {
         timing: first?.durationMonths ? `${first.durationMonths} months${first.reunderwriteAtMonth !== null ? `, re-underwrite in month ${first.reunderwriteAtMonth}` : ""}` : undefined,
         stopIf: first?.exitConditions.map((c) => `${c.metric} ${c.operator} ${c.value} (${c.description})`) ?? ["Acceptance criteria not met at the end of the pilot"],
       }),
@@ -94,7 +104,7 @@ export function buildBrief(ctx: Context): Brief {
   const company = str(g, "company.name") ?? "Company name withheld";
   const flow = profile.steps.map((s) => {
     const a = analysis.steps.find((x) => x.id === s.id);
-    return `${s.id === analysis.focusStepId ? "**" : ""}${s.name}${s.id === analysis.focusStepId ? "**" : ""} (${a?.capacityPerHour ? `${a.capacityPerHour} ${unit}/h` : "capacity TBC"})`;
+    return `${s.id === analysis.focusStepId ? "**" : ""}${s.name}${s.id === analysis.focusStepId ? "**" : ""} (${a?.capacityPerHour ? `${rate(a.capacityPerHour)} ${unit}/h` : "capacity TBC"})`;
   }).join(" → ");
 
   const context = `## Company and process
@@ -107,7 +117,8 @@ export function buildBrief(ctx: Context): Brief {
 
 ## Problem at “${step?.name ?? "to be determined"}”
 ${list(step?.signals ?? [])}
-${step?.load ? `- Current load against demand: ${Math.round(step.load * 100)} %` : ""}`;
+${step?.load ? `- Load against demand: ${percent(step.load)} typical${step.peakLoad !== undefined ? `, ${percent(step.peakLoad)} peak` : ", peak not given"}${step.futureLoad !== undefined ? `, ${percent(step.futureLoad)} projected` : ""}` : ""}
+- Expected demand change per year: ${analysis.demand.growth === undefined ? "To be confirmed" : share(analysis.demand.growth)}`;
 
   if (decision === "redesign" || decision === "reject") {
     return {

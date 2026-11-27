@@ -2,6 +2,7 @@
 import { Application, type SolutionMatch, type TechnicalAssessment } from "@robo/contracts";
 import { bool, num, str, type Profile } from "../discovery/profile";
 import type { Analysis } from "./analysis";
+import { atLeast } from "./demand";
 import { assessFeasibility } from "./feasibility";
 
 /** Allowance for gripper weight on top of the item. An engineering default, shown to the customer. */
@@ -47,7 +48,7 @@ export function toRequirements(profile: Profile, analysis: Analysis, stepId = an
     stepName: step?.name,
     application,
     payloadKg: weight ? weight * GRIPPER_PAYLOAD_FACTOR : undefined,
-    throughputPerHour: analysis.peakPerHour,
+    throughputPerHour: analysis.designPerHour,
     areaM2: num(profile.facts, "site.availableAreaM2"),
     region: region && /^[A-Z]{2}$/.test(region) ? region : undefined,
     needsPayload: application ? HANDLING.includes(application) : false,
@@ -56,7 +57,7 @@ export function toRequirements(profile: Profile, analysis: Analysis, stepId = an
   const add = (label: string, value: string | undefined, mandatory: boolean, basis: string) => r.items.push({ label, value: value ?? "To be confirmed", mandatory, basis });
   add("Application", application?.replace(/_/g, " ") ?? (raw === "other" ? "No standard robot category" : undefined), true, `Task at “${step?.name ?? "?"}”`);
   if (r.needsPayload) add("Payload", r.payloadKg ? `at least ${r.payloadKg} kg` : undefined, true, weight ? `${weight} kg item × ${GRIPPER_PAYLOAD_FACTOR} gripper allowance (our engineering default)` : "Item weight not given");
-  add("Throughput", r.throughputPerHour ? `at least ${Math.ceil(r.throughputPerHour)} ${unit}/h` : undefined, true, "Peak monthly demand spread over scheduled hours");
+  add("Throughput", r.throughputPerHour ? `at least ${atLeast(r.throughputPerHour)} ${unit}/h` : undefined, true, analysis.peakPerHour === undefined ? "Typical monthly demand only: peak not given" : "Peak monthly demand spread over scheduled hours");
   add("Footprint", r.areaM2 ? `at most ${r.areaM2} m²` : undefined, Boolean(r.areaM2), "Free floor area");
   add("Region", r.region, Boolean(r.region), "Supplier must serve the site");
   const constraints = str(profile.facts, "site.constraints");

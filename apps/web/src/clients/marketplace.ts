@@ -1,4 +1,4 @@
-import { SolutionMatch, SolutionSearchResponse, type SolutionSearchRequest } from "@robo/contracts";
+import { SolutionListResponse, SolutionMatch, SolutionSearchResponse, type SolutionSearchRequest } from "@robo/contracts";
 import { demoCatalogue, searchCatalogue } from "@robo/contracts/mocks";
 import { getJson, mode, postJson } from "./config";
 
@@ -17,4 +17,10 @@ export async function getSolution(id: string): Promise<SolutionMatch | undefined
   }
   const { status, body } = await getJson("Marketplace", `${base()}/solutions/${encodeURIComponent(id)}`);
   return status === 404 ? undefined : SolutionMatch.parse(body);
+}
+
+export async function listSolutionIds(): Promise<string[]> {
+  if (mode("MARKETPLACE_MODE") === "mock") return demoCatalogue.solutions.map((s) => s.id);
+  const { body } = await getJson("Marketplace", `${base()}/solutions`);
+  return SolutionListResponse.parse(body).solutions.map((s) => s.id);
 }

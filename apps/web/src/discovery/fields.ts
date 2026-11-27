@@ -30,6 +30,7 @@ export const GLOBAL_FIELDS: FieldDef[] = [
   f("Production", "line.monthlyDemand", "number", "Monthly demand", "How many units per month do you need to deliver, typically?", "Sets the pace the line must hold."),
   f("Production", "line.monthlyDemandLow", "number", "Demand, weak month", "What is demand in a weak month?", "Downside risk depends on it."),
   f("Production", "line.monthlyDemandHigh", "number", "Demand, peak month", "What is demand in a peak month?", "Equipment must survive the peak."),
+  f("Production", "line.annualDemandGrowth", "fraction", "Demand growth per year", "How do you expect demand to change per year, for example +5 % or -3 % (0 if flat)?", "A line that copes today may not cope within the planning horizon.", { min: -0.9, max: 2 }),
   f("Production", "line.shiftsPerDay", "number", "Shifts per day", "How many shifts do you run per day?", "Defines available time.", { max: 4 }),
   f("Production", "line.hoursPerShift", "number", "Hours per shift", "How many hours is a shift?", "Defines available time.", { max: 12 }),
   f("Production", "line.operatingDaysPerYear", "number", "Operating days per year", "How many days per year does the line run?", "Defines available time.", { min: 1, max: 366 }),
@@ -52,6 +53,12 @@ export const GLOBAL_FIELDS: FieldDef[] = [
   f("Finance", "finance.monthlyOperatingBudget", "number", "Monthly operating budget", "What monthly operating budget could cover fees and service?", "Limits rental and RaaS."),
   f("Finance", "finance.horizonMonths", "number", "Planning horizon (months)", "Over how many months should the investment be judged?", "The evaluation period.", { min: 1, max: 240 }),
   f("Finance", "finance.maxPaybackMonths", "number", "Maximum payback (months)", "Within how many months must it pay back?", "Your own risk limit.", { min: 1 }),
+  f("Finance", "finance.maxDownsideLoss", "number", "Largest acceptable bad-case loss", "In a bad case, what is the largest loss you could accept?", "Decides which contracts are permissible."),
+  f("Finance", "finance.maxCommitmentMonths", "number", "Longest contract you would sign (months)", "What is the longest contract commitment you would accept, in months?", "A hard limit on lock-in."),
+  f("Finance", "finance.annualDiscountRate", "fraction", "Discount rate (per year)", "What annual return must money earn in your business (your discount rate)?", "Prices the cost of tying up money over time.", { max: 1 }),
+  f("Finance", "finance.savingsType", "enum", "What saved labour hours do", "If a robot saves operator hours: does that remove cash cost (overtime, agency, hires avoided), only free capacity, or partly both?", "Only removed cost is a financial saving.", { options: ["removes_cost", "partly", "capacity_only"] }),
+  f("Finance", "finance.cashSavingsShare", "fraction", "Share of saved hours that is cash", "Roughly what share of saved hours would remove real cash cost?", "Used when savings are only partly cash.", { max: 1 }),
+  f("Production", "line.orderRenewalProbability", "fraction", "Chance orders continue afterwards", "After your secured orders end, how likely is it that they continue?", "Long commitments depend on it.", { max: 1 }),
   f("Finance", "finance.riskTolerance", "enum", "Risk tolerance", "How much risk can you accept: low, medium or high?", "Sets how cautious the underwriting is.", { options: ["low", "medium", "high"] }),
 ];
 
@@ -78,3 +85,11 @@ export const STEP_FIELDS: FieldDef[] = [
 
 export const globalField = (key: string) => GLOBAL_FIELDS.find((d) => d.key === key);
 export const stepField = (key: string) => STEP_FIELDS.find((d) => d.key === key);
+
+/** A recorded value as shown to the customer: fractions as percentages. */
+export function formatValue(key: string, value: unknown): string {
+  const def = globalField(key) ?? stepField(key);
+  if (typeof value === "boolean") return value ? "yes" : "no";
+  if (typeof value === "number") return def?.type === "fraction" ? `${Math.round(value * 1000) / 10} %` : value.toLocaleString("en-GB");
+  return String(value).replace(/_/g, " ");
+}

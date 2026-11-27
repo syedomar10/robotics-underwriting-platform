@@ -3,6 +3,10 @@
 import type { Outcome } from "../../src/domain/pipeline";
 import { ProductCard } from "./visuals";
 
+/** Cards shown on request beyond the first three, and exclusions listed. */
+const MORE = 9;
+const EXCLUDED = 15;
+
 /** Marketplace listings for the evaluated step, and for the original request if it differs. */
 export function Products({ outcome, selectedOfferId }: { outcome: Outcome; selectedOfferId?: string }) {
   const { matching, matchings, analysis, recommendation: r } = outcome;
@@ -31,7 +35,8 @@ export function Products({ outcome, selectedOfferId }: { outcome: Outcome; selec
               </div>
               {g.items.length > 3 && (
                 <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium">{g.items.length - 3} more from the marketplace</summary>
-                  <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{g.items.slice(3).map((c) => <ProductCard key={c.match.solution.id} match={c.match} notes={c.supplierNotes} role={goAhead && g.key === "focus" ? "alternative" : "later"} />)}</div>
+                  <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{g.items.slice(3, 3 + MORE).map((c) => <ProductCard key={c.match.solution.id} match={c.match} notes={c.supplierNotes} role={goAhead && g.key === "focus" ? "alternative" : "later"} />)}</div>
+                  {g.items.length > 3 + MORE && <p className="mt-3">{g.items.length - 3 - MORE} further options pass the checks. <a className="underline" href="/marketplace" target="_blank" rel="noreferrer">Browse them in the marketplace ↗</a></p>}
                 </details>
               )}
             </>
@@ -40,7 +45,8 @@ export function Products({ outcome, selectedOfferId }: { outcome: Outcome; selec
       ))}
       {matching.excluded.length > 0 && (
         <details className="text-sm text-slate-600"><summary className="cursor-pointer font-medium">Excluded by mandatory requirements ({matching.excluded.length})</summary>
-          <ul className="mt-2 list-disc pl-5">{matching.excluded.map((e) => <li key={e.solutionName}><b>{e.solutionName}</b> ({e.supplierName}): {e.reasons.join("; ")}</li>)}</ul>
+          <ul className="mt-2 list-disc pl-5">{matching.excluded.slice(0, EXCLUDED).map((e, i) => <li key={i}><b>{e.solutionName}</b> ({e.supplierName}): {e.reasons.join("; ")}</li>)}
+            {matching.excluded.length > EXCLUDED && <li>and {matching.excluded.length - EXCLUDED} more</li>}</ul>
         </details>
       )}
     </div>
