@@ -1,12 +1,96 @@
 {
   "supplierId": "sup-fanuc",
   "site": "https://www.fanuc.eu",
+  "accessed": "2026-11-27",
   "products": [
-    { "id": "sol-fanuc-crx5ia", "name": "FANUC CRX-5iA collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Light collaborative arm for assembly, inspection and small-part handling. Arm only.", "applications": ["assembly", "quality_inspection", "pick_and_place", "machine_tending"], "specs": { "payloadKg": 5, "reachMm": 994, "repeatabilityMm": 0.03, "axes": 6, "collaborative": true }, "datasheet": "CRX-5iA product data" },
-    { "id": "sol-fanuc-crx10ia", "name": "FANUC CRX-10iA collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Collaborative arm for machine tending, assembly and light palletising. Arm only.", "applications": ["machine_tending", "assembly", "pick_and_place", "packaging", "welding"], "specs": { "payloadKg": 10, "reachMm": 1249, "repeatabilityMm": 0.04, "axes": 6, "ipRating": "IP67", "collaborative": true }, "datasheet": "CRX-10iA product data" },
-    { "id": "sol-fanuc-crx25ia", "name": "FANUC CRX-25iA collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "High-payload, long-reach collaborative arm for palletising, machine tending and welding. Arm only.", "applications": ["palletizing", "machine_tending", "welding", "pick_and_place", "assembly"], "specs": { "payloadKg": 25, "reachMm": 1889, "repeatabilityMm": 0.04, "axes": 6, "ipRating": "IP67", "collaborative": true }, "maturity": "early_adopter", "datasheet": "CRX-25iA product data" },
-    { "id": "sol-fanuc-m10id12", "name": "FANUC M-10iD/12 industrial robot", "category": "industrial_robot", "listingClass": "component", "summary": "Compact six-axis industrial robot for handling, machine tending and assembly. Needs safeguarding.", "applications": ["machine_tending", "pick_and_place", "assembly", "packaging", "material_handling"], "specs": { "payloadKg": 12, "reachMm": 1441, "repeatabilityMm": 0.02, "axes": 6, "collaborative": false }, "datasheet": "M-10iD/12 product data" },
-    { "id": "sol-fanuc-m20id25", "name": "FANUC M-20iD/25 industrial robot", "category": "industrial_robot", "listingClass": "component", "summary": "Mid-payload six-axis industrial robot for handling, machine tending and welding. Needs safeguarding.", "applications": ["machine_tending", "material_handling", "welding", "packaging", "palletizing"], "specs": { "payloadKg": 25, "reachMm": 1831, "repeatabilityMm": 0.02, "axes": 6, "ipRating": "IP67", "collaborative": false }, "datasheet": "M-20iD/25 product data" },
-    { "id": "sol-fanuc-m410ic185", "name": "FANUC M-410iC/185 palletising robot", "category": "industrial_robot", "listingClass": "component", "summary": "Four-axis heavy-payload palletising robot. Gripper, safeguarding and line integration are separate.", "applications": ["palletizing", "depalletizing", "packaging"], "specs": { "payloadKg": 185, "reachMm": 3143, "axes": 4, "collaborative": false }, "datasheet": "M-410iC/185 product data" }
+    {
+      "id": "sol-fanuc-crx5ia", "name": "FANUC CRX-5iA collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Light collaborative arm for assembly, inspection and small-part handling. Arm only.",
+      "applications": ["assembly", "quality_inspection", "pick_and_place", "machine_tending"],
+      "specs": {
+        "payloadKg": 5, "reachMm": 994, "repeatabilityMm": 0.03, "axes": 6,
+        "tcpSpeedMs": { "v": 2, "note": "2 m/s in high-speed mode; 1 m/s in collaborative mode" }, "wristTorqueNm": { "v": 19, "note": "Allowable load moment at wrist, J4 axis" },
+        "robotMassKg": { "v": 25, "note": "Without controller" }, "ipRating": "IP67", "collaborative": true,
+        "operatingTempC": "0–45 °C", "noiseDb": { "v": 70, "note": "70 dB or less" }, "mountingOptions": ["Floor", "Ceiling", "Angled"],
+        "cleanroomClass": { "v": "ISO 4", "note": "Catalogue row 'Cleanliness'" }
+      },
+      "verified": "all", "datasheet": "FANUC robot CRX series catalogue RCRALL(E)-08", "datasheetUrl": "https://www.fanuc.co.jp/en/product/catalog/pdf/robot/RCRALL(E)-08.pdf", "revision": "RCRALL(E)-08, 2026.5"
+    },
+    {
+      "id": "sol-fanuc-crx10ia", "name": "FANUC CRX-10iA collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Collaborative arm for machine tending, assembly and light palletising. Arm only.",
+      "applications": ["machine_tending", "assembly", "pick_and_place", "packaging", "welding"],
+      "specs": {
+        "payloadKg": 10, "reachMm": 1249, "repeatabilityMm": 0.04, "axes": 6,
+        "tcpSpeedMs": { "v": 2, "note": "2 m/s in high-speed mode; 1 m/s in collaborative mode" }, "wristTorqueNm": { "v": 34.8, "note": "Allowable load moment at wrist, J4 axis" },
+        "ipRating": "IP67", "collaborative": true, "operatingTempC": "0–45 °C", "noiseDb": { "v": 70, "note": "70 dB or less" }, "mountingOptions": ["Floor", "Ceiling", "Angled"]
+      },
+      "verified": "all", "datasheet": "FANUC robot CRX series catalogue RCRALL(E)-08", "datasheetUrl": "https://www.fanuc.co.jp/en/product/catalog/pdf/robot/RCRALL(E)-08.pdf", "revision": "RCRALL(E)-08, 2026.5"
+    },
+    {
+      "id": "sol-fanuc-crx10ial", "name": "FANUC CRX-10iA/L collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Long-reach variant of the CRX-10iA for machine tending and palletising at 10 kg. Arm only.",
+      "applications": ["machine_tending", "palletizing", "packaging", "pick_and_place", "welding"],
+      "specs": {
+        "payloadKg": 10, "reachMm": 1418, "repeatabilityMm": 0.04, "axes": 6,
+        "tcpSpeedMs": { "v": 2, "note": "2 m/s in high-speed mode; 1 m/s in collaborative mode" }, "wristTorqueNm": { "v": 34.8, "note": "Allowable load moment at wrist, J4 axis" },
+        "ipRating": "IP67", "collaborative": true, "operatingTempC": "0–45 °C", "noiseDb": { "v": 70, "note": "70 dB or less" }, "mountingOptions": ["Floor", "Ceiling", "Angled"]
+      },
+      "verified": "all", "datasheet": "FANUC robot CRX series catalogue RCRALL(E)-08", "datasheetUrl": "https://www.fanuc.co.jp/en/product/catalog/pdf/robot/RCRALL(E)-08.pdf", "revision": "RCRALL(E)-08, 2026.5"
+    },
+    {
+      "id": "sol-fanuc-crx20ial", "name": "FANUC CRX-20iA/L collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Long-reach 20 kg collaborative arm for palletising, machine tending and welding. Arm only.",
+      "applications": ["palletizing", "machine_tending", "welding", "packaging", "material_handling"],
+      "specs": {
+        "payloadKg": 20, "reachMm": 1418, "repeatabilityMm": 0.04, "axes": 6,
+        "tcpSpeedMs": { "v": 1, "note": "1 m/s; the catalogue gives 1000 mm/s for both modes of this model" }, "wristTorqueNm": { "v": 70, "note": "Allowable load moment at wrist, J4 axis" },
+        "robotMassKg": { "v": 41, "note": "Without controller" }, "ipRating": "IP67", "collaborative": true, "operatingTempC": "0–45 °C", "noiseDb": { "v": 70, "note": "70 dB or less" },
+        "mountingOptions": ["Floor", "Ceiling", "Angled"], "cleanroomClass": { "v": "ISO 3", "note": "Catalogue row 'Cleanliness'" }
+      },
+      "verified": "all", "datasheet": "FANUC robot CRX series catalogue RCRALL(E)-08", "datasheetUrl": "https://www.fanuc.co.jp/en/product/catalog/pdf/robot/RCRALL(E)-08.pdf", "revision": "RCRALL(E)-08, 2026.5"
+    },
+    {
+      "id": "sol-fanuc-crx30ia", "name": "FANUC CRX-30iA collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Highest-payload CRX arm for palletising and heavy handling. Reach and payload trade off by mode (25 kg mode: 1889 mm). Arm only.",
+      "applications": ["palletizing", "depalletizing", "material_handling", "machine_tending", "welding"],
+      "specs": {
+        "payloadKg": { "v": 30, "note": "25 kg mode gives 1889 mm reach; a 40 kg mode exists with downward-facing wrist and limited space" },
+        "reachMm": { "v": 1756, "note": "1889 mm in the 25 kg payload mode" }, "repeatabilityMm": 0.05, "axes": 6,
+        "tcpSpeedMs": { "v": 2, "note": "2 m/s in high-speed mode; 1 m/s in collaborative mode" }, "wristTorqueNm": { "v": 115, "note": "Allowable load moment at wrist, J4 axis; 100 Nm in 25 kg mode" },
+        "robotMassKg": { "v": 135, "note": "Without controller" }, "ipRating": "IP67", "collaborative": true, "operatingTempC": "0–45 °C", "noiseDb": { "v": 70, "note": "70 dB or less" },
+        "mountingOptions": ["Floor", "Ceiling", "Angled"], "cleanroomClass": { "v": "ISO 2", "note": "Catalogue row 'Cleanliness'" }
+      },
+      "verified": "all", "maturity": "early_adopter", "datasheet": "FANUC robot CRX series catalogue RCRALL(E)-08", "datasheetUrl": "https://www.fanuc.co.jp/en/product/catalog/pdf/robot/RCRALL(E)-08.pdf", "revision": "RCRALL(E)-08, 2026.5"
+    },
+    {
+      "id": "sol-fanuc-crx25ia", "name": "FANUC CRX-25iA collaborative robot arm (discontinued)", "category": "cobot", "listingClass": "component",
+      "summary": "Former high-payload CRX arm. FANUC America states it is no longer offered and has been succeeded by the CRX-30iA. Listed for reference and for existing installations. Arm only.",
+      "applications": ["palletizing", "machine_tending", "welding", "pick_and_place", "assembly"],
+      "specs": { "payloadKg": 25, "reachMm": 1889, "repeatabilityMm": 0.04, "axes": 6, "ipRating": "IP67", "collaborative": true },
+      "lifecycle": "discontinued", "successor": "sol-fanuc-crx30ia", "maturity": "proven",
+      "sources": [
+        { "kind": "manufacturer_page", "title": "FANUC America CRX-25iA page: no longer offered, succeeded by CRX-30iA", "url": "https://crx.fanucamerica.com/crx-25ia", "accessed": "2026-11-27" },
+        { "kind": "manufacturer_datasheet", "title": "CRX-25iA datasheet (FANUC Europe), values not re-read", "site": "https://www.fanuc.eu" }
+      ]
+    },
+    {
+      "id": "sol-fanuc-m10id12", "name": "FANUC M-10iD/12 industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Compact six-axis industrial robot for handling, machine tending and assembly. Needs safeguarding.",
+      "applications": ["machine_tending", "pick_and_place", "assembly", "packaging", "material_handling"],
+      "specs": { "payloadKg": 12, "reachMm": 1441, "repeatabilityMm": 0.02, "axes": 6, "collaborative": false }, "datasheet": "M-10iD/12 product data"
+    },
+    {
+      "id": "sol-fanuc-m20id25", "name": "FANUC M-20iD/25 industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Mid-payload six-axis industrial robot for handling, machine tending and welding. Needs safeguarding.",
+      "applications": ["machine_tending", "material_handling", "welding", "packaging", "palletizing"],
+      "specs": { "payloadKg": 25, "reachMm": 1831, "repeatabilityMm": 0.02, "axes": 6, "ipRating": "IP67", "collaborative": false }, "datasheet": "M-20iD/25 product data"
+    },
+    {
+      "id": "sol-fanuc-m410ic185", "name": "FANUC M-410iC/185 palletising robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Four-axis heavy-payload palletising robot. Gripper, safeguarding and line integration are separate.",
+      "applications": ["palletizing", "depalletizing", "packaging"],
+      "specs": { "payloadKg": 185, "reachMm": 3143, "axes": 4, "collaborative": false }, "datasheet": "M-410iC/185 product data"
+    }
   ]
 }

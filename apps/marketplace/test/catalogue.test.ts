@@ -1,4 +1,6 @@
 import { CommercialOffer, RobotSolution, SCHEMA_VERSION, SolutionSearchRequest, type SolutionSearchRequest as Req } from "@robo/contracts";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { catalogue, getView, offers, products, search, views } from "../src/catalogue";
 import { offerLine } from "../src/format";
@@ -17,8 +19,8 @@ describe("catalogue integrity", () => {
   it("keeps the reference-scenario ids stable", () => {
     for (const id of ["sol-demo-pal-cobot", "sol-demo-pal-industrial", "sol-demo-amr", "sol-demo-tending", "sol-ur20", "sol-cell-ur20-palletizing"]) expect(getView(id)).toBeDefined();
   });
-  it("has at least 40 listings with unique ids", () => {
-    expect(products.length).toBeGreaterThanOrEqual(40);
+  it("has at least 60 listings with unique ids", () => {
+    expect(products.length).toBeGreaterThanOrEqual(60);
     expect(new Set(products.map((p) => p.id)).size).toBe(products.length);
   });
   it("derives valid contract records for every product and offer", () => {
@@ -60,6 +62,56 @@ describe("catalogue integrity", () => {
   it("lists manufacturers named in the brief", () => {
     const names = catalogue.suppliers.map((s) => s.name).join(" ");
     for (const n of ["Universal Robots", "ABB", "FANUC", "KUKA", "Yaskawa", "Doosan", "Kawasaki", "OMRON", "MiR"]) expect(names).toContain(n);
+  });
+});
+
+describe("robot arm coverage and research quality", () => {
+  const arms = views.filter((v) => !v.demo && (v.category === "industrial_robot" || v.category === "cobot"));
+  it("lists at least 50 real robot arms", () => {
+    expect(arms.length).toBeGreaterThanOrEqual(50);
+  });
+  it("cites an official datasheet URL and access date for every manufacturer-declared spec", () => {
+    for (const v of arms) {
+      const declared = Object.values(v.specs).filter((s) => s.status === "manufacturer_declared");
+      if (!declared.length) continue;
+      const src = v.sources.find((s) => s.kind === "manufacturer_datasheet");
+      expect(src?.url, v.id).toBeTruthy();
+      expect(src?.accessed, v.id).toBeTruthy();
+    }
+  });
+  it("matches values read from the official datasheets", () => {
+    const val = (id: string, key: string) => getView(id)?.specs[key]?.value;
+    expect(val("sol-ur10e", "robotMassKg")).toBe(33.3);
+    expect(val("sol-ur10e", "tcpSpeedMs")).toBe(4);
+    expect(val("sol-ur20", "ipRating")).toBe("IP65");
+    expect(val("sol-ur20", "repeatabilityMm")).toBe(0.1);
+    expect(val("sol-ur30", "toolFlange")).toBe("EN ISO 9409-1-80-6-M8");
+    expect(val("sol-staubli-tx2-60", "robotMassKg")).toBe(52.2);
+    expect(val("sol-staubli-tx2-90xl", "reachMm")).toBe(1450);
+    expect(val("sol-fanuc-crx30ia", "wristTorqueNm")).toBe(115);
+    expect(val("sol-abb-irb1200-5", "repeatabilityMm")).toBe(0.025);
+    expect(val("sol-yaskawa-gp8", "robotMassKg")).toBe(35);
+    expect(val("sol-doosan-h2017", "reachMm")).toBe(1700);
+  });
+  it("flags the discontinued CRX-25iA and points to a listed successor", () => {
+    const v = getView("sol-fanuc-crx25ia")!;
+    expect(v.lifecycle).toBe("discontinued");
+    expect(getView(v.successor!)).toBeDefined();
+    expect(applyFilters(parseFilterState({ cat: "cobot", app: "palletizing" })).slice(-1)[0]?.view.lifecycle).toBe("discontinued");
+  });
+  it("assigns only existing, licensed images and labels family images as representative", () => {
+    for (const v of views.filter((x) => x.image)) {
+      const img = v.image!;
+      expect(img.license.length).toBeGreaterThan(0);
+      expect(img.credit.length).toBeGreaterThan(0);
+      expect(existsSync(join(__dirname, "..", "public", "images", "robots", img.file)), img.file).toBe(true);
+      if (img.scope === "family") expect(img.caption, v.id).toBeTruthy();
+    }
+    expect(views.filter((v) => v.image).length).toBeGreaterThan(20);
+  });
+  it("covers extended technical parameters for verified arms", () => {
+    const ur = getView("sol-ur5e")!;
+    for (const k of ["tcpSpeedMs", "maxPowerKw", "noiseDb", "mountingOptions", "baseFootprint", "protocols", "operatingTempC"]) expect(ur.specs[k], k).toBeDefined();
   });
 });
 
@@ -105,15 +157,18 @@ describe("filters adapt to category and treat unknown honestly", () => {
     expect(keys).not.toContain("repeatabilityMm");
   });
   it("only offers filters that have data in scope", () => {
-    expect(facetsFor(parseFilterState({ cat: "cobot" })).map((f) => f.def.key)).not.toContain("wristTorqueNm");
+    expect(facetsFor(parseFilterState({ cat: "cobot" })).map((f) => f.def.key)).toContain("wristTorqueNm");
+    expect(facetsFor(parseFilterState({ cat: "amr" })).map((f) => f.def.key)).not.toContain("wristTorqueNm");
+    expect(facetsFor(parseFilterState({ cat: "cobot" })).map((f) => f.def.key)).toEqual(expect.arrayContaining(["tcpSpeedMs", "noiseDb", "mountingOptions", "cleanroomClass", "toolFlange"]));
   });
   it("applies registry filters generically and flags unknowns", () => {
     const rows = applyFilters(parseFilterState({ f_payloadKg: "20", cat: "cobot" }));
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((r) => (r.view.specs.payloadKg?.value as number) >= 20)).toBe(true);
-    const tight = applyFilters(parseFilterState({ f_repeatabilityMm: "0.05", cat: "cobot" }));
+    const tight = applyFilters(parseFilterState({ f_wristTorqueNm: "30", cat: "cobot" }));
     expect(tight.some((r) => r.unknown.length > 0)).toBe(true);
-    expect(applyFilters(parseFilterState({ f_repeatabilityMm: "0.05", cat: "cobot", strict: "1" })).every((r) => r.unknown.length === 0)).toBe(true);
+    expect(tight.some((r) => r.view.id === "sol-fanuc-crx30ia")).toBe(true);
+    expect(applyFilters(parseFilterState({ f_wristTorqueNm: "30", cat: "cobot", strict: "1" })).every((r) => r.unknown.length === 0)).toBe(true);
   });
   it("excludes products where a parameter does not apply", () => {
     expect(applyFilters(parseFilterState({ f_wristTorqueNm: "1" })).every((r) => r.view.category !== "amr")).toBe(true);
@@ -222,7 +277,13 @@ describe("documentation passport", () => {
       expect(p.score).toBeLessThanOrEqual(100);
       expect(p.verified).toBeLessThanOrEqual(p.provided);
     }
-    expect(buildPassport(getView("sol-ur20")!).score).toBe(0);
+    expect(buildPassport(getView("sol-fanuc-m10id12")!).score).toBe(0);
+  });
+  it("rewards specs confirmed against a cited datasheet, but never reaches 100% without declarations", () => {
+    const p = buildPassport(getView("sol-ur10e")!);
+    expect(p.score).toBeGreaterThan(0);
+    expect(p.score).toBeLessThan(100);
+    expect(p.fields.find((f) => f.id === "declaration")?.verified).toBe(false);
   });
   it("excludes non-applicable parameters from the denominator", () => {
     const amr = buildPassport(getView("sol-mir250")!);

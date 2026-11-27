@@ -10,6 +10,7 @@
     "sup-kawasaki-robotics": "manufacturer",
     "sup-omron": "manufacturer",
     "sup-mir": "manufacturer",
+    "sup-staubli": "manufacturer",
     "sup-demo-a": "system_integrator",
     "sup-demo-b": "system_integrator",
     "sup-demo-c": "system_integrator"

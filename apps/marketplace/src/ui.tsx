@@ -6,6 +6,7 @@ import { formatValue } from "./lib/specs";
 import { ACQ_LABEL, type Tone } from "./model/labels";
 import { applicationLabel, categoryLabel, getParameter, listingClassLabel } from "./model/registry";
 import { offerLine } from "./format";
+import { robotImage } from "./lib/assets";
 
 const TONES: Record<Tone, string> = {
   slate: "bg-slate-100 text-slate-700 border-slate-200",
@@ -23,8 +24,12 @@ export function ClassBadge({ v }: { v: Pick<ProductView, "listingClass"> }) {
   return <Badge tone={tone}>{listingClassLabel(v.listingClass)}</Badge>;
 }
 
-export function DataBadge({ v }: { v: Pick<ProductView, "demo"> }) {
-  return v.demo ? <Badge tone="amber">Illustrative demo data</Badge> : <Badge tone="blue">Public specs, pending verification</Badge>;
+export function DataBadge({ v }: { v: Pick<ProductView, "demo" | "specs"> }) {
+  if (v.demo) return <Badge tone="amber">Illustrative demo data</Badge>;
+  const all = Object.values(v.specs);
+  const checked = all.filter((s) => s.status === "manufacturer_declared" || s.status === "independently_verified").length;
+  if (checked === 0) return <Badge tone="blue">Public specs, pending verification</Badge>;
+  return checked === all.length ? <Badge tone="green">Checked against datasheet</Badge> : <Badge tone="blue">{checked} of {all.length} specs checked</Badge>;
 }
 
 /** Schematic icon, not a product image: avoids reusing manufacturer artwork. */
@@ -50,6 +55,39 @@ export function RobotGlyph({ category, className = "h-24 w-full" }: { category: 
       <circle cx="82" cy="26" r="4" />
       <path d="M100 34 v10 M94 44 h12" />
     </svg>
+  );
+}
+
+export function LifecycleBadge({ v }: { v: Pick<ProductView, "lifecycle"> }) {
+  return v.lifecycle === "discontinued" ? <Badge tone="amber">Discontinued</Badge> : null;
+}
+
+/**
+ * Product picture with its licence. Only freely licensed images are stored. Family images are labelled as
+ * representative and never presented as the exact model. Products without an image show a schematic.
+ */
+export function ProductMedia({ v, large = false }: { v: Pick<ProductView, "image" | "category" | "name">; large?: boolean }) {
+  const img = v.image;
+  if (!img) {
+    return (
+      <figure className="m-0">
+        <RobotGlyph category={v.category} className={large ? "h-44 w-full" : "h-28 w-full"} />
+        <figcaption className="text-center text-[10px] text-slate-400">Schematic. No licensed photo available.</figcaption>
+      </figure>
+    );
+  }
+  return (
+    <figure className="m-0">
+      <div className={`flex items-center justify-center overflow-hidden rounded bg-white ${large ? "h-56" : "h-32"}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={robotImage(img.file)} alt={img.scope === "model" ? img.alt : `${img.alt} (representative image)`} loading="lazy" className="max-h-full max-w-full object-contain" />
+      </div>
+      <figcaption className="mt-1 text-[10px] leading-tight text-slate-400">
+        {img.scope === "family" ? <span className="text-amber-700">Representative image. </span> : null}
+        {large && img.caption ? <>{img.caption} </> : null}
+        <a href={img.sourceUrl} target="_blank" rel="noreferrer" className="underline">{img.credit}, {img.license}</a>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -105,7 +143,7 @@ export function ProductCard({ v, unknown = [], selectable = false }: { v: Produc
         ) : <span />}
         <ClassBadge v={v} />
       </div>
-      <RobotGlyph category={v.category} />
+      <ProductMedia v={v} />
       <p className="mt-1 text-xs uppercase tracking-wide text-slate-500">{v.supplier.name}</p>
       <Link href={`/solutions/${v.id}`} className="font-semibold leading-snug hover:underline">{v.name}</Link>
       <p className="mt-0.5 text-xs text-slate-500">{categoryLabel(v.category)}</p>
@@ -118,6 +156,7 @@ export function ProductCard({ v, unknown = [], selectable = false }: { v: Produc
       <ul className="space-y-0.5 text-xs text-slate-700">{v.offers.map((o) => <li key={o.id}>{offerLine(o)}</li>)}</ul>
       {v.offers.some((o) => o.charges.length > 0) ? <p className="mt-1 text-xs text-slate-500">Illustrative prices, excl. VAT. Upfront is not total cost.</p> : null}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <LifecycleBadge v={v} />
         <DataBadge v={v} />
         <Badge tone={dcsOf(v) >= 70 ? "green" : "slate"}>Documentation {dcsOf(v)}%</Badge>
       </div>

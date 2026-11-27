@@ -1,11 +1,94 @@
 {
   "supplierId": "sup-universal-robots",
   "site": "https://www.universal-robots.com",
+  "accessed": "2026-11-27",
   "products": [
-    { "id": "sol-ur5e", "name": "UR5e collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Compact collaborative arm for light assembly, machine tending and inspection. Arm only.", "applications": ["assembly", "machine_tending", "pick_and_place", "quality_inspection", "dispensing", "packaging"], "specs": { "payloadKg": 5, "reachMm": 850, "repeatabilityMm": 0.03, "axes": 6, "robotMassKg": 20.6, "ipRating": "IP54", "collaborative": true }, "datasheet": "UR5e technical specifications" },
-    { "id": "sol-ur10e", "name": "UR10e collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Mid-size collaborative arm for machine tending, packaging and light palletising. Arm only: tooling, safety and integration are separate.", "applications": ["machine_tending", "pick_and_place", "packaging", "palletizing", "assembly", "quality_inspection"], "specs": { "payloadKg": 12.5, "reachMm": 1300, "repeatabilityMm": 0.05, "axes": 6, "robotMassKg": 33.5, "ipRating": "IP54", "collaborative": true }, "datasheet": "UR10e technical specifications" },
-    { "id": "sol-ur16e", "name": "UR16e collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Higher-payload collaborative arm for heavier parts and material handling. Arm only.", "applications": ["machine_tending", "material_handling", "packaging", "pick_and_place", "palletizing"], "specs": { "payloadKg": 16, "reachMm": 900, "repeatabilityMm": 0.05, "axes": 6, "robotMassKg": 33.1, "ipRating": "IP54", "collaborative": true }, "datasheet": "UR16e technical specifications" },
-    { "id": "sol-ur20", "name": "UR20 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Long-reach, high-payload collaborative arm aimed at palletising, machine tending and welding. Arm only.", "applications": ["palletizing", "depalletizing", "machine_tending", "welding", "pick_and_place"], "specs": { "payloadKg": 20, "reachMm": 1750, "repeatabilityMm": 0.05, "axes": 6, "robotMassKg": 64, "ipRating": "IP54", "collaborative": true }, "datasheet": "UR20 technical specifications" },
-    { "id": "sol-ur30", "name": "UR30 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Highest-payload arm in the UR range for heavy handling and palletising within a compact reach. Arm only.", "applications": ["palletizing", "material_handling", "machine_tending", "packaging"], "specs": { "payloadKg": 30, "reachMm": 1300, "repeatabilityMm": 0.05, "axes": 6, "robotMassKg": 63.5, "ipRating": "IP54", "collaborative": true }, "datasheet": "UR30 technical specifications" }
+    {
+      "id": "sol-ur3e", "name": "UR3e collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Smallest UR arm for tight workspaces: light assembly, inspection and small-part handling. Arm only.",
+      "applications": ["assembly", "quality_inspection", "pick_and_place", "dispensing", "machine_tending"],
+      "specs": {
+        "payloadKg": 3, "reachMm": 540, "repeatabilityMm": 0.03, "axes": 6,
+        "tcpSpeedMs": 3, "robotMassKg": { "v": 11.2, "note": "Including cable" }, "ipRating": "IP54", "collaborative": true,
+        "protocols": ["Modbus TCP", "EtherNet/IP", "PROFINET"], "operatingTempC": "0–50 °C", "maxPowerKw": { "v": 0.3, "note": "Maximum power" },
+        "noiseDb": { "v": 60, "note": "Datasheet: below 60 dB(A)" }, "mountingOptions": ["Any angle"], "baseFootprint": "Ø128 mm"
+      },
+      "verified": "all", "datasheet": "UR3e datasheet", "datasheetUrl": "https://www.universal-robots.com/manuals/latest/en/datasheets/ur3e/", "revision": "Updated November 2026"
+    },
+    {
+      "id": "sol-ur5e", "name": "UR5e collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Compact collaborative arm for light assembly, machine tending and inspection. Arm only.",
+      "applications": ["assembly", "machine_tending", "pick_and_place", "quality_inspection", "dispensing", "packaging"],
+      "specs": {
+        "payloadKg": 5, "reachMm": 850, "repeatabilityMm": 0.03, "axes": 6,
+        "tcpSpeedMs": 4, "robotMassKg": { "v": 20.7, "note": "Including cable" }, "ipRating": "IP54", "collaborative": true,
+        "protocols": ["Modbus TCP", "EtherNet/IP", "PROFINET"], "operatingTempC": "0–50 °C", "maxPowerKw": { "v": 0.57, "note": "Maximum power" },
+        "noiseDb": { "v": 67, "note": "Datasheet: below 67 dB(A)" }, "mountingOptions": ["Any angle"], "baseFootprint": "Ø151 mm", "toolFlange": "EN ISO 9409-1-50-4-M6"
+      },
+      "verified": "all", "datasheet": "UR5e datasheet", "datasheetUrl": "https://www.universal-robots.com/manuals/latest/en/datasheets/ur5e/", "revision": "Updated November 2026"
+    },
+    {
+      "id": "sol-ur10e", "name": "UR10e collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Mid-size collaborative arm for machine tending, packaging and light palletising. Arm only: tooling, safety and integration are separate.",
+      "applications": ["machine_tending", "pick_and_place", "packaging", "palletizing", "assembly", "quality_inspection"],
+      "specs": {
+        "payloadKg": 12.5, "reachMm": 1300, "repeatabilityMm": 0.05, "axes": 6,
+        "tcpSpeedMs": 4, "robotMassKg": { "v": 33.3, "note": "Including cable" }, "ipRating": "IP54", "collaborative": true,
+        "protocols": ["Modbus TCP", "EtherNet/IP", "PROFINET"], "operatingTempC": "0–50 °C", "maxPowerKw": { "v": 0.615, "note": "Maximum power" },
+        "noiseDb": { "v": 65, "note": "Datasheet: below 65 dB(A)" }, "mountingOptions": ["Any angle"], "baseFootprint": "Ø190 mm", "toolFlange": "EN ISO 9409-1-50-4-M6"
+      },
+      "verified": "all", "datasheet": "UR10e datasheet", "datasheetUrl": "https://www.universal-robots.com/manuals/latest/en/datasheets/ur10e/", "revision": "Updated November 2026"
+    },
+    {
+      "id": "sol-ur16e", "name": "UR16e collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Higher-payload collaborative arm for heavier parts and material handling. Arm only.",
+      "applications": ["machine_tending", "material_handling", "packaging", "pick_and_place", "palletizing"],
+      "specs": {
+        "payloadKg": 16, "reachMm": 900, "repeatabilityMm": 0.05, "axes": 6,
+        "tcpSpeedMs": 3, "robotMassKg": { "v": 33.1, "note": "Including cable" }, "ipRating": "IP54", "collaborative": true,
+        "protocols": ["Modbus TCP", "EtherNet/IP", "PROFINET"], "operatingTempC": "0–50 °C", "maxPowerKw": { "v": 0.585, "note": "Maximum power" },
+        "noiseDb": { "v": 65, "note": "Datasheet: below 65 dB(A)" }, "mountingOptions": ["Any angle"], "baseFootprint": "Ø190 mm", "toolFlange": "EN ISO 9409-1-50-4-M6"
+      },
+      "verified": "all", "datasheet": "UR16e datasheet", "datasheetUrl": "https://www.universal-robots.com/manuals/latest/en/datasheets/ur16e/", "revision": "Updated November 2026"
+    },
+    {
+      "id": "sol-ur15", "name": "UR15 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Fast, lightweight UR Series arm for machine tending, handling and packaging at 15 kg. Arm only.",
+      "applications": ["machine_tending", "material_handling", "packaging", "pick_and_place", "assembly"],
+      "specs": {
+        "payloadKg": { "v": 15, "note": "17.5 kg with boundary conditions according to the manual" }, "reachMm": 1300, "repeatabilityMm": 0.05, "axes": 6,
+        "tcpSpeedMs": 5, "ipRating": "IP65", "collaborative": true,
+        "protocols": ["Modbus TCP", "EtherNet/IP", "PROFINET"], "operatingTempC": "0–50 °C", "maxPowerKw": { "v": 0.55, "note": "Maximum power" },
+        "noiseDb": { "v": 67, "note": "Datasheet: below 67 dB(A)" }, "mountingOptions": ["Any angle"], "baseFootprint": "Ø204 mm", "toolFlange": "EN ISO 9409-1-50-4-M6",
+        "cleanroomClass": { "v": "ISO 4", "note": "At up to 80% of velocity and payload" }
+      },
+      "verified": "all", "maturity": "early_adopter", "datasheet": "UR15 datasheet", "datasheetUrl": "https://www.universal-robots.com/manuals/latest/en/datasheets/ur15/", "revision": "Updated November 2026"
+    },
+    {
+      "id": "sol-ur20", "name": "UR20 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Long-reach, high-payload collaborative arm aimed at palletising, machine tending and welding. Arm only.",
+      "applications": ["palletizing", "depalletizing", "machine_tending", "welding", "pick_and_place"],
+      "specs": {
+        "payloadKg": { "v": 20, "note": "25 kg with boundary conditions according to the manual" }, "reachMm": 1750, "repeatabilityMm": 0.1, "axes": 6,
+        "tcpSpeedMs": 5, "robotMassKg": { "v": 64, "note": "Without cable" }, "ipRating": "IP65", "collaborative": true,
+        "protocols": ["Modbus TCP", "EtherNet/IP", "PROFINET"], "operatingTempC": "0–50 °C", "maxPowerKw": { "v": 0.75, "note": "Maximum power" },
+        "noiseDb": { "v": 65, "note": "Datasheet: below 65 dB(A)" }, "mountingOptions": ["Any angle"], "baseFootprint": "Ø245 mm", "toolFlange": "EN ISO 9409-1-80-6-M8",
+        "cleanroomClass": { "v": "ISO 4", "note": "At up to 80% of velocity and payload" }
+      },
+      "verified": "all", "datasheet": "UR20 datasheet", "datasheetUrl": "https://www.universal-robots.com/manuals/latest/en/datasheets/ur20/", "revision": "Updated November 2026"
+    },
+    {
+      "id": "sol-ur30", "name": "UR30 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Highest-payload arm in the UR range for heavy handling and palletising within a compact reach. Arm only.",
+      "applications": ["palletizing", "material_handling", "machine_tending", "packaging"],
+      "specs": {
+        "payloadKg": { "v": 30, "note": "35 kg with boundary conditions according to the manual" }, "reachMm": 1300, "repeatabilityMm": 0.1, "axes": 6,
+        "tcpSpeedMs": 4, "robotMassKg": { "v": 63.5, "note": "Without cable" }, "ipRating": "IP65", "collaborative": true,
+        "protocols": ["Modbus TCP", "EtherNet/IP", "PROFINET"], "operatingTempC": "0–50 °C", "maxPowerKw": { "v": 0.75, "note": "Maximum power" },
+        "noiseDb": { "v": 67, "note": "Datasheet: below 67 dB(A)" }, "mountingOptions": ["Any angle"], "baseFootprint": "Ø245 mm", "toolFlange": "EN ISO 9409-1-80-6-M8",
+        "cleanroomClass": { "v": "ISO 4", "note": "At up to 80% of velocity and payload" }
+      },
+      "verified": "all", "datasheet": "UR30 datasheet", "datasheetUrl": "https://www.universal-robots.com/manuals/latest/en/datasheets/ur30/", "revision": "Updated November 2026"
+    }
   ]
 }

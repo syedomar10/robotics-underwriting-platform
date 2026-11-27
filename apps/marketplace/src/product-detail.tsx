@@ -10,7 +10,7 @@ import { GROUP_LABEL, specGroups } from "./lib/specs";
 import { DOC_STATUS, SPEC_STATUS, SUPPLIER_TYPE_LABEL } from "./model/labels";
 import { applicationLabel, categoryLabel, getApplication, listingClassLabel, regulation, standardsNote } from "./model/registry";
 import { OfferCard, OfferComparison } from "./offers";
-import { Badge, ClassBadge, DataBadge, ProductCard, RobotGlyph, Section } from "./ui";
+import { Badge, ClassBadge, DataBadge, LifecycleBadge, ProductCard, ProductMedia, Section } from "./ui";
 
 const webUrl = process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000";
 
@@ -51,12 +51,12 @@ export function ProductDetail({ id, searchParams = {} }: { id: string; searchPar
         </nav>
 
         <section id="overview" className="scroll-mt-16 flex gap-5 rounded-lg border border-slate-200 bg-white p-5">
-          <div className="hidden w-40 shrink-0 sm:block"><RobotGlyph category={v.category} /></div>
+          <div className="hidden w-60 shrink-0 sm:block"><ProductMedia v={v} large /></div>
           <div>
             <p className="text-xs uppercase tracking-wide text-slate-500">{v.supplier.name}{v.supplier.isDemoData ? " · fictitious" : ""}</p>
             <h1 className="text-2xl font-semibold tracking-tight">{v.name}</h1>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              <ClassBadge v={v} /> <Badge>{categoryLabel(v.category)}</Badge> <Badge>{label(v.maturity)}</Badge> <DataBadge v={v} />
+              <ClassBadge v={v} /> <LifecycleBadge v={v} /> <Badge>{categoryLabel(v.category)}</Badge> <Badge>{label(v.maturity)}</Badge> <DataBadge v={v} />
               <Badge tone={passport.score >= 70 ? "green" : "slate"}>Documentation {passport.score}%</Badge>
             </div>
             <p className="mt-3 text-sm text-slate-700">{v.summary}</p>
@@ -64,6 +64,12 @@ export function ProductDetail({ id, searchParams = {} }: { id: string; searchPar
             <p className="mt-2 text-xs text-slate-400">Updated {v.updatedAt}</p>
           </div>
         </section>
+
+        {v.lifecycle === "discontinued" ? (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <b>Discontinued.</b> The manufacturer no longer offers this model{v.successor && getView(v.successor) ? <>; it is succeeded by <Link className="underline" href={`/solutions/${v.successor}`}>{getView(v.successor)?.name}</Link></> : ""}. Check availability, spare parts and support before specifying it.
+          </p>
+        ) : null}
 
         {!complete ? (
           <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -85,7 +91,7 @@ export function ProductDetail({ id, searchParams = {} }: { id: string; searchPar
                       <dt className="text-slate-500">{def.label.en}</dt>
                       <dd className="text-right">
                         {text ? <span className="font-medium">{text}</span> : <span className="text-slate-400">Not provided</span>}
-                        {entry ? <span className="block text-[11px] text-slate-400">{SPEC_STATUS[entry.status].label}</span> : null}
+                        {entry ? <span className="block text-[11px] text-slate-400">{SPEC_STATUS[entry.status].label}{entry.note ? ` · ${entry.note}` : ""}</span> : null}
                       </dd>
                     </div>
                   ))}

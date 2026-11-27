@@ -10,6 +10,7 @@ import abb from "../../data/products/abb.json";
 import cells from "../../data/products/illustrative-cells.json";
 import doosan from "../../data/products/doosan.json";
 import fanuc from "../../data/products/fanuc.json";
+import staubli from "../../data/products/staubli.json";
 import kuka from "../../data/products/kuka.json";
 import others from "../../data/products/others.json";
 import universalRobots from "../../data/products/universal-robots.json";
@@ -18,10 +19,18 @@ import solutionsRef from "../../data/solutions.json";
 import suppliersRef from "../../data/suppliers.json";
 import suppliersReal from "../../data/suppliers.real.json";
 import { getApplication, getCategory } from "./registry";
-import { Doc, ProductFile, ProductFiles, SpecStatus, type Product, type RawProduct, type SpecEntry } from "./schema";
+import imagesJson from "../../data/images.json";
+import { Doc, ImageRegistry, ProductFile, ProductFiles, SpecStatus, type Product, type ProductImage, type RawProduct, type SpecEntry } from "./schema";
+
+const imageRegistry = ImageRegistry.parse(imagesJson);
+function imageFor(id: string): ProductImage | undefined {
+  const a = imageRegistry.assignments.find((x) => x.products.includes(id));
+  const img = a && imageRegistry.images.find((i) => i.id === a.image);
+  return a && img ? { ...img, scope: a.scope, caption: a.caption } : undefined;
+}
 
 /** Register new product files here. */
-const PRODUCT_FILES: unknown[] = [universalRobots, fanuc, abb, kuka, yaskawa, doosan, others, cells];
+const PRODUCT_FILES: unknown[] = [universalRobots, fanuc, abb, kuka, yaskawa, doosan, staubli, others, cells];
 
 const ARM_EXCLUDED = ["End-of-arm tooling (gripper)", "Safety equipment and guarding", "Integration and programming", "Installation and commissioning", "Operator training"];
 const ARM_REQUIREMENTS = ["End-of-arm tooling (not included)", "Mounting base or pedestal", "Application programming and peripherals interface", "Risk assessment of the complete application"];
@@ -44,8 +53,11 @@ const SAFETY_DEFAULT: Record<string, string[]> = {
 
 function toSpecs(raw: RawProduct, status: SpecStatus): Record<string, SpecEntry> {
   const out: Record<string, SpecEntry> = {};
+  const verified = (key: string) => raw.verified === "all" || (Array.isArray(raw.verified) && raw.verified.includes(key));
   for (const [key, spec] of Object.entries(raw.specs)) {
-    out[key] = typeof spec === "object" && !Array.isArray(spec) ? { key, value: spec.v, status: spec.status ?? status, note: spec.note } : { key, value: spec, status };
+    const own = typeof spec === "object" && !Array.isArray(spec) ? spec : undefined;
+    const base: SpecStatus = verified(key) ? "manufacturer_declared" : status;
+    out[key] = own ? { key, value: own.v, status: own.status ?? base, note: own.note } : { key, value: spec as SpecEntry["value"], status: base };
   }
   return out;
 }
@@ -64,7 +76,7 @@ function buildProduct(file: ProductFile, raw: RawProduct): Product {
           { kind: "risk_assessment_info", title: "Risk assessment information", status: "illustrative_demo" },
         ]
       : [
-          { kind: "datasheet", title: raw.datasheet ?? "Manufacturer datasheet", status: raw.datasheet ? "public_manufacturer_data" : "not_documented" },
+          { kind: "datasheet", title: raw.datasheet ?? "Manufacturer datasheet", status: raw.datasheet ? "public_manufacturer_data" : "not_documented", url: raw.datasheetUrl },
           { kind: "declaration", title: "Declaration of Conformity or Incorporation", status: "not_documented" },
           { kind: "operating_instructions", title: "Operating instructions (German)", status: "not_documented" },
           { kind: "risk_assessment_info", title: "Risk assessment information", status: "not_documented" },
@@ -85,7 +97,10 @@ function buildProduct(file: ProductFile, raw: RawProduct): Product {
     integrationRequirements: raw.integrationRequirements ?? d.requirements,
     safetyNotes: raw.safetyNotes ?? SAFETY_DEFAULT[raw.category] ?? [],
     leadTimeWeeks: raw.leadTimeWeeks,
-    sources: raw.sources ?? (raw.datasheet ? [{ kind: "manufacturer_datasheet", title: raw.datasheet, site: file.site }] : file.note ? [{ kind: "marketplace_note", title: file.note }] : []),
+    sources: raw.sources ?? (raw.datasheet ? [{ kind: "manufacturer_datasheet", title: raw.datasheet, site: file.site, url: raw.datasheetUrl, revision: raw.revision, accessed: raw.datasheetUrl ? file.accessed : undefined }] : file.note ? [{ kind: "marketplace_note", title: file.note }] : []),
+    lifecycle: raw.lifecycle ?? "active",
+    successor: raw.successor,
+    image: imageFor(raw.id),
     documents,
     standards: raw.standards ?? [],
     basedOn: raw.basedOn,
@@ -123,6 +138,8 @@ function fromContract(s: RobotSolution): Product {
     integrationRequirements: s.integrationRequirements,
     safetyNotes: [],
     leadTimeWeeks: s.deploymentLeadTimeWeeks,
+    lifecycle: "active",
+    image: imageFor(s.id),
     sources: [{ kind: "marketplace_note", title: "Shared fictitious reference scenario used by all three teams." }],
     documents: [demoDoc("datasheet", "Reference scenario description"), demoDoc("declaration", "Declaration (illustrative)"), demoDoc("operating_instructions", "Operating instructions"), demoDoc("risk_assessment_info", "Risk assessment information")],
     standards: [],

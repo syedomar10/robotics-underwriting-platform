@@ -1,10 +1,67 @@
 {
   "supplierId": "sup-abb-robotics",
   "site": "https://new.abb.com/products/robotics",
+  "accessed": "2026-11-27",
   "products": [
-    { "id": "sol-abb-gofa-crb15000", "name": "ABB GoFa CRB 15000 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Small collaborative arm for assembly, machine tending and inspection. Arm only.", "applications": ["assembly", "machine_tending", "pick_and_place", "quality_inspection"], "specs": { "payloadKg": 5, "reachMm": 950, "repeatabilityMm": 0.05, "axes": 6, "ipRating": "IP54", "collaborative": true }, "datasheet": "GoFa CRB 15000 product specification" },
-    { "id": "sol-abb-gofa-crb15000-12", "name": "ABB GoFa CRB 15000-12/1.27 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Higher-payload GoFa variant for machine tending and material handling. Arm only.", "applications": ["machine_tending", "material_handling", "pick_and_place", "assembly"], "specs": { "payloadKg": 12, "reachMm": 1270, "repeatabilityMm": 0.05, "axes": 6, "ipRating": "IP54", "collaborative": true }, "datasheet": "GoFa CRB 15000-12/1.27 product specification" },
-    { "id": "sol-abb-irb2600", "name": "ABB IRB 2600-20/1.65 industrial robot", "category": "industrial_robot", "listingClass": "component", "summary": "Mid-range six-axis industrial robot for material handling, machine tending and arc welding. Needs safeguarding.", "applications": ["material_handling", "machine_tending", "welding", "packaging", "assembly"], "specs": { "payloadKg": 20, "reachMm": 1650, "repeatabilityMm": 0.04, "axes": 6, "ipRating": "IP67", "collaborative": false }, "datasheet": "IRB 2600 product specification" },
-    { "id": "sol-abb-irb460", "name": "ABB IRB 460 palletizing robot", "category": "industrial_robot", "listingClass": "component", "summary": "High-speed four-axis industrial palletiser arm. Requires fencing or safeguarding, gripper and line integration.", "applications": ["palletizing", "depalletizing", "packaging"], "specs": { "payloadKg": 110, "reachMm": 2400, "axes": 4, "collaborative": false }, "datasheet": "IRB 460 product specification" }
+    {
+      "id": "sol-abb-irb120", "name": "ABB IRB 120-3/0.6 industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Compact six-axis robot for small-parts assembly, inspection and cleanroom handling. Needs safeguarding.",
+      "applications": ["assembly", "pick_and_place", "quality_inspection", "packaging", "dispensing"],
+      "specs": {
+        "payloadKg": 3, "reachMm": 580, "repeatabilityMm": 0.01, "axes": 6, "robotMassKg": 25,
+        "ipRating": "IP30", "collaborative": false, "maxPowerKw": { "v": 0.24, "note": "Power consumption per datasheet" },
+        "noiseDb": { "v": 70, "note": "Maximum" }, "mountingOptions": ["Any angle"], "baseFootprint": "180 × 180 mm",
+        "cleanroomClass": { "v": "ISO 5", "note": "Option; ISO class 4 under certain conditions" }
+      },
+      "verified": "all", "datasheet": "IRB 120 product brochure (ROBO149EN, Rev. J)", "datasheetUrl": "https://library.e.abb.com/public/7aa0711a20fa41c49a8fdf3bbc3d5bb0/IRB120-Rev.J-ROBO149EN_D.pdf", "revision": "Rev. J; a newer revision may exist"
+    },
+    {
+      "id": "sol-abb-irb1200-7", "name": "ABB IRB 1200-7/0.7 industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Small, fast six-axis robot for machine tending and material handling in compact cells. Needs safeguarding.",
+      "applications": ["machine_tending", "material_handling", "pick_and_place", "assembly", "quality_inspection"],
+      "specs": {
+        "payloadKg": 7, "reachMm": 703, "repeatabilityMm": { "v": 0.02, "note": "Based on OmniCore C30" }, "axes": 6, "robotMassKg": 52,
+        "ipRating": { "v": "IP40", "note": "Standard; IP67 and Foundry Plus 2 are options" }, "collaborative": false,
+        "operatingTempC": "5–45 °C", "maxPowerKw": { "v": 0.39, "note": "Power consumption per datasheet" }, "noiseDb": { "v": 70, "note": "Below 70 dB" },
+        "mountingOptions": ["Any angle"], "baseFootprint": "210 × 210 mm", "cleanroomClass": { "v": "ISO 3", "note": "Option" }
+      },
+      "verified": "all", "datasheet": "IRB 1200 datasheet", "datasheetUrl": "https://library.e.abb.com/public/a2343909f52f463794af0380c8525df7/IRB1200%20datasheet_220308.pdf", "revision": "datasheet dated 2022-03-08; a newer revision may exist"
+    },
+    {
+      "id": "sol-abb-irb1200-5", "name": "ABB IRB 1200-5/0.9 industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Longer-reach IRB 1200 variant for machine tending and handling. Needs safeguarding.",
+      "applications": ["machine_tending", "material_handling", "pick_and_place", "assembly"],
+      "specs": {
+        "payloadKg": 5, "reachMm": 901, "repeatabilityMm": { "v": 0.025, "note": "Based on OmniCore C30" }, "axes": 6, "robotMassKg": 54,
+        "ipRating": { "v": "IP40", "note": "Standard; IP67 and Foundry Plus 2 are options" }, "collaborative": false,
+        "operatingTempC": "5–45 °C", "maxPowerKw": { "v": 0.39, "note": "Power consumption per datasheet" }, "noiseDb": { "v": 70, "note": "Below 70 dB" },
+        "mountingOptions": ["Any angle"], "baseFootprint": "210 × 210 mm", "cleanroomClass": { "v": "ISO 3", "note": "Option" }
+      },
+      "verified": "all", "datasheet": "IRB 1200 datasheet", "datasheetUrl": "https://library.e.abb.com/public/a2343909f52f463794af0380c8525df7/IRB1200%20datasheet_220308.pdf", "revision": "datasheet dated 2022-03-08; a newer revision may exist"
+    },
+    {
+      "id": "sol-abb-gofa-crb15000", "name": "ABB GoFa CRB 15000 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Small collaborative arm for assembly, machine tending and inspection. Arm only.",
+      "applications": ["assembly", "machine_tending", "pick_and_place", "quality_inspection"],
+      "specs": { "payloadKg": 5, "reachMm": 950, "repeatabilityMm": 0.05, "axes": 6, "ipRating": "IP54", "collaborative": true }, "datasheet": "GoFa CRB 15000 product specification"
+    },
+    {
+      "id": "sol-abb-gofa-crb15000-12", "name": "ABB GoFa CRB 15000-12/1.27 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Higher-payload GoFa variant for machine tending and material handling. Arm only.",
+      "applications": ["machine_tending", "material_handling", "pick_and_place", "assembly"],
+      "specs": { "payloadKg": 12, "reachMm": 1270, "repeatabilityMm": 0.05, "axes": 6, "ipRating": "IP54", "collaborative": true }, "datasheet": "GoFa CRB 15000-12/1.27 product specification"
+    },
+    {
+      "id": "sol-abb-irb2600", "name": "ABB IRB 2600-20/1.65 industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Mid-range six-axis industrial robot for material handling, machine tending and arc welding. Needs safeguarding.",
+      "applications": ["material_handling", "machine_tending", "welding", "packaging", "assembly"],
+      "specs": { "payloadKg": 20, "reachMm": 1650, "repeatabilityMm": 0.04, "axes": 6, "ipRating": "IP67", "collaborative": false }, "datasheet": "IRB 2600 product specification"
+    },
+    {
+      "id": "sol-abb-irb460", "name": "ABB IRB 460 palletizing robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "High-speed four-axis industrial palletiser arm. Requires fencing or safeguarding, gripper and line integration.",
+      "applications": ["palletizing", "depalletizing", "packaging"],
+      "specs": { "payloadKg": 110, "reachMm": 2400, "axes": 4, "collaborative": false }, "datasheet": "IRB 460 product specification"
+    }
   ]
 }

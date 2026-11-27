@@ -1,0 +1,29 @@
+{
+  "images": [
+    { "id": "ur16e", "file": "ur16e.png", "alt": "Universal Robots UR16e collaborative robot arm with controller and teach pendant", "credit": "Auledas", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:UR16e_robot_arm.png" },
+    { "id": "ur5", "file": "ur5-cobot.jpg", "alt": "Universal Robots UR5 collaborative robot arm", "credit": "GrowSkills Robotics", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cobot.jpg" },
+    { "id": "ur-palletizer", "file": "ur-palletizer.jpg", "alt": "Collaborative palletiser using a Universal Robots arm on a mobile base", "credit": "CollaborativePalletizer", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Collaborative-Palletizer-AAA20-RAAS-Universal_Robot.jpg" },
+    { "id": "fanuc-crx5ia", "file": "fanuc-crx5ia.jpg", "alt": "FANUC CRX-5iA collaborative robot", "credit": "Bobjgalindo", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fanuc_robot_CRX-5iA.jpg" },
+    { "id": "fanuc-assembly", "file": "fanuc-assembly.jpg", "alt": "FANUC industrial robot arms in an assembly demonstration", "credit": "Steve Jurvetson", "license": "CC BY 2.0", "licenseUrl": "https://creativecommons.org/licenses/by/2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:FANUC_Robot_Assembly_Demo.jpg" },
+    { "id": "kuka-lbr-iiwa", "file": "kuka-lbr-iiwa.jpg", "alt": "KUKA LBR iiwa collaborative robot arm", "credit": "KUKA Laboratories GmbH", "license": "CC BY-SA 3.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:KUKA_LBR_iiwa.jpg" },
+    { "id": "staubli-line", "file": "staubli-line.jpg", "alt": "Stäubli six-axis industrial robots in a production line", "credit": "Clemenspool", "license": "CC0", "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Staeubli_Robots_line.jpg" },
+    { "id": "motoman-welding", "file": "motoman-welding.jpg", "alt": "Yaskawa MOTOMAN industrial welding robot", "credit": "Michael KR", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Motoman_Industrie-Schweissroboter.jpg" },
+    { "id": "abb-welding", "file": "abb-welding.jpg", "alt": "ABB industrial robot in a welding application", "credit": "Ana 2016", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:ABB_welding_robot.jpg" },
+    { "id": "omron-ld", "file": "omron-ld.png", "alt": "OMRON LD series autonomous mobile robot", "credit": "Auledas", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Omron_LD_Mobile_Robot.png" },
+    { "id": "mir500", "file": "mir500.jpg", "alt": "MiR500 autonomous mobile robot at a trade show", "credit": "Fernando Fandiño Oliver", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:MiR_500_at_automatica_tradeshow_2018.jpg" }
+  ],
+  "assignments": [
+    { "image": "ur16e", "scope": "model", "products": ["sol-ur16e"] },
+    { "image": "ur16e", "scope": "family", "caption": "Representative image of the UR e-Series (shows a UR16e). This listing is a different model.", "products": ["sol-ur3e", "sol-ur5e", "sol-ur10e"] },
+    { "image": "ur-palletizer", "scope": "family", "caption": "Representative image of a collaborative palletiser built on a Universal Robots arm, made by another company. The illustrative package listed here is not that product.", "products": ["sol-cell-ur20-palletizing"] },
+    { "image": "fanuc-crx5ia", "scope": "model", "products": ["sol-fanuc-crx5ia"] },
+    { "image": "fanuc-crx5ia", "scope": "family", "caption": "Representative image of the FANUC CRX range (shows a CRX-5iA). This listing is a different model.", "products": ["sol-fanuc-crx10ia", "sol-fanuc-crx10ial", "sol-fanuc-crx20ial", "sol-fanuc-crx30ia", "sol-fanuc-crx25ia", "sol-cell-crx25-palletizing", "sol-cell-weld-crx10"] },
+    { "image": "fanuc-assembly", "scope": "family", "caption": "Representative image of FANUC industrial robots. This listing is a different model.", "products": ["sol-fanuc-m10id12", "sol-fanuc-m20id25"] },
+    { "image": "kuka-lbr-iiwa", "scope": "model", "products": ["sol-kuka-lbr-iiwa-14"] },
+    { "image": "staubli-line", "scope": "family", "caption": "Representative image of Stäubli TX2 six-axis robots in a line. It does not show this exact variant.", "products": ["sol-staubli-tx2-40", "sol-staubli-tx2-60", "sol-staubli-tx2-60l", "sol-staubli-tx2-90", "sol-staubli-tx2-90l", "sol-staubli-tx2-90xl"] },
+    { "image": "motoman-welding", "scope": "family", "caption": "Representative image of a Yaskawa MOTOMAN industrial robot. This listing is a different model.", "products": ["sol-yaskawa-gp7", "sol-yaskawa-gp8", "sol-yaskawa-gp8l", "sol-yaskawa-gp12", "sol-yaskawa-gp25"] },
+    { "image": "abb-welding", "scope": "family", "caption": "Representative image of an ABB industrial robot. This listing is a different model.", "products": ["sol-abb-irb2600"] },
+    { "image": "omron-ld", "scope": "family", "caption": "Representative image of the OMRON LD series. It may not show this exact variant.", "products": ["sol-omron-ld250"] },
+    { "image": "mir500", "scope": "family", "caption": "Representative image of the MiR range (shows a MiR500). This listing is a different model.", "products": ["sol-mir250", "sol-mir600"] }
+  ]
+}
