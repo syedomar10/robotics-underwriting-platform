@@ -1,10 +1,79 @@
 {
   "supplierId": "sup-doosan-robotics",
   "site": "https://www.doosanrobotics.com",
+  "accessed": "2026-11-27",
   "products": [
-    { "id": "sol-doosan-a0509", "name": "Doosan Robotics A0509 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Light, fast collaborative arm for assembly and small-part handling. Arm only.", "applications": ["assembly", "pick_and_place", "quality_inspection", "machine_tending"], "specs": { "payloadKg": 5, "reachMm": 900, "repeatabilityMm": 0.03, "axes": 6, "robotMassKg": 20, "ipRating": "IP54", "collaborative": true }, "datasheet": "A0509 specifications" },
-    { "id": "sol-doosan-m0609", "name": "Doosan Robotics M0609 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Compact collaborative arm for assembly and machine tending. Arm only.", "applications": ["assembly", "machine_tending", "pick_and_place", "packaging"], "specs": { "payloadKg": 6, "reachMm": 900, "axes": 6, "ipRating": "IP54", "collaborative": true }, "datasheet": "M0609 specifications" },
-    { "id": "sol-doosan-m1013", "name": "Doosan Robotics M1013 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Mid-size collaborative arm for machine tending and packaging. Arm only.", "applications": ["machine_tending", "packaging", "pick_and_place", "palletizing"], "specs": { "payloadKg": 10, "reachMm": 1300, "axes": 6, "robotMassKg": 33, "ipRating": "IP54", "collaborative": true }, "datasheet": "M1013 specifications" },
-    { "id": "sol-doosan-h2515", "name": "Doosan Robotics H2515 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "High-payload collaborative arm for palletising and machine tending. Arm only.", "applications": ["palletizing", "machine_tending", "pick_and_place"], "specs": { "payloadKg": 25, "reachMm": 1500, "repeatabilityMm": 0.1, "axes": 6, "ipRating": "IP66", "collaborative": true }, "datasheet": "H2515 specifications" }
+    {
+      "id": "sol-doosan-a0509", "name": "Doosan Robotics A0509 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Light, fast collaborative arm for assembly and small-part handling. Arm only.",
+      "applications": ["assembly", "pick_and_place", "quality_inspection", "machine_tending"],
+      "specs": { "payloadKg": 5, "reachMm": 900, "repeatabilityMm": 0.03, "axes": 6, "ipRating": "IP54", "collaborative": true }, "datasheet": "A0509 specifications"
+    },
+    {
+      "id": "sol-doosan-m0609", "name": "Doosan Robotics M0609 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Compact collaborative arm for assembly and machine tending. Arm only.",
+      "applications": ["assembly", "machine_tending", "pick_and_place", "packaging"],
+      "specs": {
+        "payloadKg": 6, "reachMm": 900, "repeatabilityMm": { "v": 0.03, "note": "Table cells are merged in the source; mapped left to right" }, "axes": 6, "robotMassKg": 27,
+        "ipRating": "IP54", "collaborative": true, "operatingTempC": "0–45 °C",
+        "noiseDb": { "v": 65, "note": "Below 65 dB" }, "mountingOptions": ["Any angle"]
+      },
+      "verified": "all", "datasheet": "Doosan Robotics user manual, M/H series: robot specifications", "datasheetUrl": "https://manual.doosanrobotics.com/en/user-manual/3.5.0/1-m-h-series/robot-specifications", "revision": "manual 3.5.0"
+    },
+    {
+      "id": "sol-doosan-m0617", "name": "Doosan Robotics M0617 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Long-reach (1700 mm) light collaborative arm for large workspaces and packaging. Arm only.",
+      "applications": ["packaging", "pick_and_place", "machine_tending", "quality_inspection"],
+      "specs": {
+        "payloadKg": 6, "reachMm": 1700, "repeatabilityMm": { "v": 0.1, "note": "Table cells are merged in the source; mapped left to right" }, "axes": 6, "robotMassKg": 34,
+        "ipRating": "IP54", "collaborative": true, "operatingTempC": "0–45 °C",
+        "noiseDb": { "v": 65, "note": "Below 65 dB" }, "mountingOptions": ["Any angle"]
+      },
+      "verified": "all", "datasheet": "Doosan Robotics user manual, M/H series: robot specifications", "datasheetUrl": "https://manual.doosanrobotics.com/en/user-manual/3.5.0/1-m-h-series/robot-specifications", "revision": "manual 3.5.0"
+    },
+    {
+      "id": "sol-doosan-m1013", "name": "Doosan Robotics M1013 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Mid-size collaborative arm for machine tending and packaging. Arm only.",
+      "applications": ["machine_tending", "packaging", "pick_and_place", "palletizing"],
+      "specs": {
+        "payloadKg": 10, "reachMm": 1300, "repeatabilityMm": { "v": 0.05, "note": "Table cells are merged in the source; mapped left to right" }, "axes": 6, "robotMassKg": 33,
+        "ipRating": "IP54", "collaborative": true, "operatingTempC": "0–45 °C",
+        "noiseDb": { "v": 65, "note": "Below 65 dB" }, "mountingOptions": ["Any angle"]
+      },
+      "verified": "all", "datasheet": "Doosan Robotics user manual, M/H series: robot specifications", "datasheetUrl": "https://manual.doosanrobotics.com/en/user-manual/3.5.0/1-m-h-series/robot-specifications", "revision": "manual 3.5.0"
+    },
+    {
+      "id": "sol-doosan-m1509", "name": "Doosan Robotics M1509 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Higher-payload collaborative arm in a compact reach for machine tending and palletising. Arm only.",
+      "applications": ["machine_tending", "palletizing", "material_handling", "packaging", "pick_and_place"],
+      "specs": {
+        "payloadKg": 15, "reachMm": 900, "repeatabilityMm": { "v": 0.03, "note": "Table cells are merged in the source; mapped left to right" }, "axes": 6, "robotMassKg": 32,
+        "ipRating": "IP54", "collaborative": true, "operatingTempC": "0–45 °C",
+        "noiseDb": { "v": 65, "note": "Below 65 dB" }, "mountingOptions": ["Any angle"]
+      },
+      "verified": "all", "datasheet": "Doosan Robotics user manual, M/H series: robot specifications", "datasheetUrl": "https://manual.doosanrobotics.com/en/user-manual/3.5.0/1-m-h-series/robot-specifications", "revision": "manual 3.5.0"
+    },
+    {
+      "id": "sol-doosan-h2017", "name": "Doosan Robotics H2017 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Long-reach (1700 mm) 20 kg collaborative arm for palletising and handling. Arm only.",
+      "applications": ["palletizing", "depalletizing", "material_handling", "machine_tending", "packaging"],
+      "specs": {
+        "payloadKg": 20, "reachMm": 1700, "repeatabilityMm": { "v": 0.1, "note": "Table cells are merged in the source; mapped left to right" }, "axes": 6, "robotMassKg": 79,
+        "ipRating": "IP54", "collaborative": true, "operatingTempC": "0–45 °C",
+        "noiseDb": { "v": 65, "note": "Below 65 dB" }, "mountingOptions": ["Floor"]
+      },
+      "verified": "all", "datasheet": "Doosan Robotics user manual, M/H series: robot specifications", "datasheetUrl": "https://manual.doosanrobotics.com/en/user-manual/3.5.0/1-m-h-series/robot-specifications", "revision": "manual 3.5.0"
+    },
+    {
+      "id": "sol-doosan-h2515", "name": "Doosan Robotics H2515 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "High-payload collaborative arm for palletising and machine tending. Arm only.",
+      "applications": ["palletizing", "machine_tending", "pick_and_place"],
+      "specs": {
+        "payloadKg": 25, "reachMm": 1500, "repeatabilityMm": { "v": 0.1, "note": "Table cells are merged in the source; mapped left to right" }, "axes": 6, "robotMassKg": { "v": 77, "note": "Other manual versions state 72 kg" },
+        "ipRating": "IP54", "collaborative": true, "operatingTempC": "0–45 °C",
+        "noiseDb": { "v": 65, "note": "Below 65 dB" }, "mountingOptions": ["Floor"]
+      },
+      "verified": "all", "datasheet": "Doosan Robotics user manual, M/H series: robot specifications", "datasheetUrl": "https://manual.doosanrobotics.com/en/user-manual/3.5.0/1-m-h-series/robot-specifications", "revision": "manual 3.5.0"
+    }
   ]
 }

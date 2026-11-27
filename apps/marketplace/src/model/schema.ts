@@ -54,6 +54,13 @@ export const RawProduct = z.object({
   maturity: z.enum(["prototype", "early_adopter", "proven"]).optional(),
   /** Title of the manufacturer datasheet the specs were taken from. */
   datasheet: z.string().optional(),
+  /** Direct link to that datasheet and its revision, when the manufacturer publishes one. */
+  datasheetUrl: z.url().optional(),
+  revision: z.string().optional(),
+  /** Spec keys confirmed against the cited datasheet (status becomes manufacturer_declared), or "all". */
+  verified: z.union([z.literal("all"), z.array(z.string())]).optional(),
+  lifecycle: z.enum(["active", "discontinued"]).optional(),
+  successor: z.string().optional(),
   sources: z.array(Source).optional(),
   documents: z.array(Doc).optional(),
   standards: z.array(z.object({ standardId: z.string(), status: DocStatus })).optional(),
@@ -71,10 +78,32 @@ export const ProductFile = z.object({
   note: z.string().optional(),
   /** Status applied to every spec in the file unless a spec overrides it. */
   specStatus: SpecStatus.optional(),
+  /** Date the cited documents were read. Applied to every datasheet source in the file. */
+  accessed: z.iso.date().optional(),
   products: z.array(RawProduct),
 });
 export type ProductFile = z.infer<typeof ProductFile>;
 export const ProductFiles = z.union([ProductFile, z.object({ groups: z.array(ProductFile) })]);
+
+/** Image with its licence. Only freely licensed images are stored; others fall back to a schematic. */
+export const ImageAsset = z.object({
+  id: z.string(),
+  file: z.string(),
+  alt: z.string(),
+  credit: z.string(),
+  license: z.string(),
+  licenseUrl: z.string().optional(),
+  sourceUrl: z.url(),
+});
+export const ImageAssignment = z.object({
+  image: z.string(),
+  /** "model" = shows this exact model. "family" = shows a related product of the same range. */
+  scope: z.enum(["model", "family"]),
+  caption: z.string().optional(),
+  products: z.array(z.string()),
+});
+export const ImageRegistry = z.object({ images: z.array(ImageAsset), assignments: z.array(ImageAssignment) });
+export type ProductImage = z.infer<typeof ImageAsset> & { scope: "model" | "family"; caption?: string };
 
 export interface SpecEntry {
   key: string;
@@ -102,6 +131,9 @@ export interface Product {
   sources: Source[];
   documents: Doc[];
   standards: { standardId: string; status: DocStatus }[];
+  lifecycle: "active" | "discontinued";
+  successor?: string;
+  image?: ProductImage;
   basedOn?: string;
   related: string[];
   updatedAt: string;

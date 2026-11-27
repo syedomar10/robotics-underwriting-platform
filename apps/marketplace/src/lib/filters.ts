@@ -180,7 +180,7 @@ const classRank: Record<string, number> = { complete_solution: 0, configurable_s
 function sortRows(rows: Row[], f: FilterState): Row[] {
   const byName = (a: Row, b: Row) => a.view.name.localeCompare(b.view.name);
   const priceKey = (r: Row, fn: (v: ProductView) => number | undefined) => fn(r.view) ?? Number.POSITIVE_INFINITY;
-  const base = (a: Row, b: Row) => a.unknown.length - b.unknown.length || (classRank[a.view.listingClass] ?? 3) - (classRank[b.view.listingClass] ?? 3) || byName(a, b);
+  const base = (a: Row, b: Row) => Number(a.view.lifecycle === "discontinued") - Number(b.view.lifecycle === "discontinued") || a.unknown.length - b.unknown.length || (classRank[a.view.listingClass] ?? 3) - (classRank[b.view.listingClass] ?? 3) || byName(a, b);
   const sorters: Record<SortId, (a: Row, b: Row) => number> = {
     relevance: (a, b) => b.textScore - a.textScore || base(a, b),
     suitability: base,
