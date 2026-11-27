@@ -1,0 +1,434 @@
+{
+  "schemaVersion": "1.0",
+  "requestId": "req-demo-copacker-001",
+  "projectId": "prj-demo-copacker",
+  "createdAt": "2026-11-27T12:00:00Z",
+  "journey": "guided_assessment",
+  "company": {
+    "name": "Demo Contract Packing GmbH (fictitious)",
+    "industry": "contract_packaging",
+    "country": "DE",
+    "employeeCount": 85
+  },
+  "financialProfile": {
+    "currency": "EUR",
+    "availableCapital": 120000,
+    "currentCash": 380000,
+    "minCashReserve": 250000,
+    "maxUpfrontSpend": 60000,
+    "monthlyOperatingBudget": 6000,
+    "annualDiscountRate": 0.09,
+    "investmentHorizonMonths": 48,
+    "maxPaybackMonths": 30,
+    "riskTolerance": "medium",
+    "maxDownsideLoss": 40000
+  },
+  "processes": [
+    {
+      "processId": "p-eol-pal",
+      "name": "End-of-line case palletizing, line 2",
+      "application": "palletizing",
+      "unitName": "cases",
+      "monthlyDemandUnits": {
+        "low": 52000,
+        "mode": 60000,
+        "high": 66000,
+        "unit": "cases/month",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "annualDemandGrowth": {
+        "low": -0.05,
+        "mode": 0.0,
+        "high": 0.04,
+        "unit": "fraction/year",
+        "source": "customer_provided",
+        "confidence": "low"
+      },
+      "demandSecuredMonths": 9,
+      "shiftsPerDay": 2,
+      "hoursPerShift": 8,
+      "operatingDaysPerYear": 250,
+      "operatorsPerShift": {
+        "low": 2,
+        "mode": 2,
+        "high": 2,
+        "unit": "FTE",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "loadedLabourCostPerHour": {
+        "low": 28,
+        "mode": 30,
+        "high": 31,
+        "unit": "EUR/h",
+        "source": "customer_provided",
+        "confidence": "high"
+      },
+      "annualLabourCostGrowth": {
+        "low": 0.02,
+        "mode": 0.03,
+        "high": 0.045,
+        "unit": "fraction/year",
+        "source": "benchmark",
+        "confidence": "low"
+      },
+      "orderRenewalProbability": 0.65,
+      "productiveLineHoursPerShift": 7
+    }
+  ],
+  "candidates": [
+    {
+      "candidateId": "cand-pal-cell",
+      "processId": "p-eol-pal",
+      "solution": {
+        "id": "sol-demo-pal-cell",
+        "supplierId": "sup-demo-a",
+        "name": "Demo Palletizing Cell (fictitious)",
+        "kind": "robotic_cell",
+        "isCompleteCell": true,
+        "summary": "Fenceless palletizing cell for light cases.",
+        "applications": [
+          "palletizing",
+          "depalletizing"
+        ],
+        "capabilities": {
+          "payloadKg": 20,
+          "reachMm": 1700,
+          "throughputPerHour": {
+            "palletizing": 480
+          },
+          "footprintM2": 6,
+          "collaborative": true,
+          "ipRating": "IP54"
+        },
+        "integrationRequirements": [
+          "400 V supply",
+          "Stable case infeed conveyor",
+          "Site risk assessment"
+        ],
+        "includedComponents": [
+          "arm",
+          "gripper",
+          "pallet sensors",
+          "controls"
+        ],
+        "deploymentLeadTimeWeeks": {
+          "min": 6,
+          "max": 10
+        },
+        "maturity": "proven",
+        "isDemoData": true,
+        "updatedAt": "2026-11-27"
+      },
+      "offers": [
+        {
+          "solutionId": "sol-demo-pal-cell",
+          "supplierId": "sup-demo-a",
+          "currency": "EUR",
+          "priceStatus": "indicative",
+          "exclusions": [],
+          "region": [
+            "DE"
+          ],
+          "validUntil": "2027-02-28",
+          "isDemoData": true,
+          "id": "off-demo-buy",
+          "acquisitionModel": "purchase",
+          "charges": [
+            {
+              "category": "equipment",
+              "label": "Cell",
+              "timing": "one_time",
+              "amount": {
+                "amount": 98000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "integration",
+              "label": "Integration",
+              "timing": "one_time",
+              "amount": {
+                "amount": 22000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "maintenance",
+              "label": "Service contract",
+              "timing": "annual",
+              "amount": {
+                "amount": 4800,
+                "currency": "EUR"
+              },
+              "startMonth": 12
+            }
+          ],
+          "terms": {
+            "minCommitmentMonths": 0,
+            "residualValue": {
+              "afterMonths": 48,
+              "value": {
+                "amount": 32000,
+                "currency": "EUR"
+              }
+            }
+          },
+          "includedServices": [
+            "training"
+          ]
+        },
+        {
+          "solutionId": "sol-demo-pal-cell",
+          "supplierId": "sup-demo-a",
+          "currency": "EUR",
+          "priceStatus": "indicative",
+          "exclusions": [],
+          "region": [
+            "DE"
+          ],
+          "validUntil": "2027-02-28",
+          "isDemoData": true,
+          "id": "off-demo-lease",
+          "acquisitionModel": "lease",
+          "charges": [
+            {
+              "category": "integration",
+              "label": "Integration",
+              "timing": "one_time",
+              "amount": {
+                "amount": 22000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "service_fee",
+              "label": "Lease rate",
+              "timing": "monthly",
+              "amount": {
+                "amount": 3100,
+                "currency": "EUR"
+              },
+              "startMonth": 1,
+              "endMonth": 48
+            },
+            {
+              "category": "maintenance",
+              "label": "Service contract",
+              "timing": "annual",
+              "amount": {
+                "amount": 4800,
+                "currency": "EUR"
+              },
+              "startMonth": 12
+            }
+          ],
+          "terms": {
+            "termMonths": 48,
+            "minCommitmentMonths": 48,
+            "buyoutOption": {
+              "availableFromMonth": 48,
+              "price": {
+                "amount": 12000,
+                "currency": "EUR"
+              }
+            }
+          },
+          "includedServices": [
+            "training"
+          ]
+        },
+        {
+          "solutionId": "sol-demo-pal-cell",
+          "supplierId": "sup-demo-a",
+          "currency": "EUR",
+          "priceStatus": "indicative",
+          "exclusions": [],
+          "region": [
+            "DE"
+          ],
+          "validUntil": "2027-02-28",
+          "isDemoData": true,
+          "id": "off-demo-rental",
+          "acquisitionModel": "rental",
+          "charges": [
+            {
+              "category": "installation",
+              "label": "Delivery and installation",
+              "timing": "one_time",
+              "amount": {
+                "amount": 8000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "service_fee",
+              "label": "Rental",
+              "timing": "monthly",
+              "amount": {
+                "amount": 5300,
+                "currency": "EUR"
+              },
+              "startMonth": 2
+            },
+            {
+              "category": "decommissioning",
+              "label": "Removal",
+              "timing": "end_of_term",
+              "amount": {
+                "amount": 3500,
+                "currency": "EUR"
+              }
+            }
+          ],
+          "terms": {
+            "minCommitmentMonths": 3,
+            "noticePeriodMonths": 1
+          },
+          "includedServices": [
+            "maintenance",
+            "spare_parts",
+            "onsite_support"
+          ]
+        },
+        {
+          "solutionId": "sol-demo-pal-cell",
+          "supplierId": "sup-demo-a",
+          "currency": "EUR",
+          "priceStatus": "indicative",
+          "exclusions": [],
+          "region": [
+            "DE"
+          ],
+          "validUntil": "2027-02-28",
+          "isDemoData": true,
+          "id": "off-demo-raas",
+          "acquisitionModel": "raas",
+          "charges": [
+            {
+              "category": "installation",
+              "label": "Set-up",
+              "timing": "one_time",
+              "amount": {
+                "amount": 9500,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "service_fee",
+              "label": "RaaS subscription",
+              "timing": "monthly",
+              "amount": {
+                "amount": 4400,
+                "currency": "EUR"
+              },
+              "startMonth": 2
+            }
+          ],
+          "terms": {
+            "termMonths": 12,
+            "minCommitmentMonths": 12,
+            "noticePeriodMonths": 3,
+            "renewable": true
+          },
+          "includedServices": [
+            "maintenance",
+            "spare_parts",
+            "software_updates",
+            "remote_support",
+            "integration",
+            "training"
+          ]
+        }
+      ],
+      "assumptions": {
+        "labourHoursSavedPerMonth": {
+          "low": 230,
+          "mode": 290,
+          "high": 320,
+          "unit": "h/month",
+          "source": "model_estimate",
+          "confidence": "medium"
+        },
+        "utilisation": {
+          "low": 0.55,
+          "mode": 0.7,
+          "high": 0.8,
+          "unit": "fraction",
+          "source": "model_estimate",
+          "confidence": "medium"
+        },
+        "rampUpMonths": {
+          "low": 1,
+          "mode": 2,
+          "high": 4,
+          "unit": "months",
+          "source": "default_assumption",
+          "confidence": "low"
+        },
+        "monthsToGoLive": {
+          "low": 2,
+          "mode": 3,
+          "high": 4,
+          "unit": "months",
+          "source": "supplier_datasheet",
+          "confidence": "medium"
+        },
+        "technicalAvailability": {
+          "low": 0.92,
+          "mode": 0.96,
+          "high": 0.98,
+          "unit": "fraction",
+          "source": "supplier_datasheet",
+          "confidence": "medium"
+        },
+        "customerOneTimeCost": {
+          "low": 4000,
+          "mode": 7000,
+          "high": 12000,
+          "unit": "EUR",
+          "source": "model_estimate",
+          "confidence": "low"
+        },
+        "customerMonthlyCost": {
+          "low": 150,
+          "mode": 250,
+          "high": 400,
+          "unit": "EUR/month",
+          "source": "model_estimate",
+          "confidence": "low"
+        },
+        "deploymentFailureProbability": {
+          "low": 0.0,
+          "mode": 0.02,
+          "high": 0.05,
+          "unit": "probability",
+          "source": "default_assumption",
+          "confidence": "low"
+        }
+      },
+      "technicalAssessment": {
+        "verdict": "feasible_with_conditions",
+        "confidence": "medium",
+        "conditions": [
+          "Confirm heaviest case (18 kg) with gripper supplier"
+        ],
+        "risks": [
+          {
+            "category": "integration",
+            "description": "Infeed may need an accumulation zone",
+            "severity": "medium"
+          }
+        ]
+      }
+    }
+  ],
+  "dataGaps": [],
+  "options": {
+    "monteCarloRuns": 10000,
+    "seed": 7,
+    "includeSwitchingStrategies": true,
+    "includeReverseDcf": true
+  }
+}
