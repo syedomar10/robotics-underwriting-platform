@@ -1,19 +1,23 @@
-export const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => <section className={`rounded-2xl border border-slate-200 bg-white p-5 ${className}`}>{children}</section>;
+import { BUTTON_CLASS, SIZE_CLASS, StatusBadge, cn, type Status } from "../../src/design";
 
-export const Eyebrow = ({ children }: { children: React.ReactNode }) => <h3 className="text-xs font-semibold uppercase tracking-widest text-slate-500">{children}</h3>;
+/** Journey card: dense glass so chat, facts and tables stay readable. Same props as before. */
+export const Card = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => <section className={cn("surface-glass-dense pad-comfortable", className)}>{children}</section>;
 
+export const Eyebrow = ({ children }: { children: React.ReactNode }) => <h3 className="type-eyebrow">{children}</h3>;
+
+/** Button keeps its default type="button" and every native attribute; only the look comes from the design system. */
 export function Button({ variant = "primary", className = "", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" }) {
-  const style = variant === "primary" ? "bg-ink text-white hover:bg-slate-700 px-5 py-2.5" : "border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-sm";
-  return <button type="button" {...props} className={`rounded-lg font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${style} ${className}`} />;
+  const style = variant === "primary" ? cn(BUTTON_CLASS.primary, SIZE_CLASS.md) : cn(BUTTON_CLASS.secondary, SIZE_CLASS.sm);
+  return <button type="button" {...props} className={cn(style, className)} />;
 }
 
-const TONES = { good: "bg-emerald-100 text-emerald-900", warn: "bg-amber-100 text-amber-900", bad: "bg-rose-100 text-rose-900", mute: "bg-slate-100 text-slate-600" };
-export const Badge = ({ tone = "mute", children }: { tone?: keyof typeof TONES; children: React.ReactNode }) => <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${TONES[tone]}`}>{children}</span>;
+const TONES: Record<"good" | "warn" | "bad" | "mute", Status> = { good: "verified", warn: "warning", bad: "error", mute: "unavailable" };
+export const Badge = ({ tone = "mute", children }: { tone?: keyof typeof TONES; children: React.ReactNode }) => <StatusBadge status={TONES[tone]}>{children}</StatusBadge>;
 
 export const pretty = (value: unknown) => (typeof value === "boolean" ? (value ? "Yes" : "No") : typeof value === "number" ? value.toLocaleString("en-GB") : String(value).replace(/_/g, " "));
 
 export const List = ({ items, empty }: { items: string[]; empty?: string }) =>
-  items.length ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{items.map((i, n) => <li key={n}>{i}</li>)}</ul> : empty ? <p className="mt-2 text-sm text-slate-500">{empty}</p> : null;
+  items.length ? <ul className="prose-list mt-2 text-sm">{items.map((i, n) => <li key={n}>{i}</li>)}</ul> : empty ? <p className="mt-2 text-sm text-fg-muted">{empty}</p> : null;
 
 export async function postJson<T>(url: string, body: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });

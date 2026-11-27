@@ -45,11 +45,11 @@ export function ScenarioControls({ base, vars, shownUtilisation, currency, onCha
   const set = (key: Key, value: number | null) => onChange({ ...vars, [key]: value });
   return (
     <div className="space-y-1">
-      <p className="text-xs text-slate-400">Operating hours per day: <b className="text-white tabular-nums">{Math.round(vars.shiftsPerDay * vars.hoursPerShift * 10) / 10}</b>{vars.shiftsPerDay * vars.hoursPerShift > 24 && <span className="text-rose-300"> exceeds 24 h</span>}</p>
+      <p className="text-xs text-fg-muted">Operating hours per day: <b className="text-fg tabular-nums">{Math.round(vars.shiftsPerDay * vars.hoursPerShift * 10) / 10}</b>{vars.shiftsPerDay * vars.hoursPerShift > 24 && <span className="text-critical"> exceeds 24 h</span>}</p>
       {controls(base, currency).map((g, i) => (
-        <details key={g.group} open={i < 3} className="border-t border-slate-800 pt-2">
-          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-widest text-slate-400">{g.group}</summary>
-          {g.note && <p className="mt-1 text-[11px] text-amber-300">{g.note}</p>}
+        <details key={g.group} open={i < 3} className="border-t border-line pt-2">
+          <summary className="cursor-pointer type-eyebrow text-fg-muted">{g.group}</summary>
+          {g.note && <p className="mt-1 text-[11px] text-warning">{g.note}</p>}
           <div className="space-y-3 py-2">
             {g.items.map((c) => {
               const raw = c.key === "utilisation" && vars.utilisation === base.utilisation ? shownUtilisation : vars[c.key];
@@ -66,15 +66,15 @@ export function ScenarioControls({ base, vars, shownUtilisation, currency, onCha
               return (
                 <div key={c.key}>
                   <div className="flex items-baseline justify-between gap-2">
-                    <label htmlFor={`v-${c.key}`} className="text-xs text-slate-200" title={c.help}>{changed && <span className="mr-1 inline-block size-1.5 rounded-full bg-signal align-middle" />}{c.label}</label>
+                    <label htmlFor={`v-${c.key}`} className="text-xs text-fg" title={c.help}>{changed && <span className="mr-1 inline-block size-1.5 rounded-full bg-accent align-middle" />}{c.label}</label>
                     <span className="flex items-baseline gap-1">
                       <input id={`v-${c.key}`} type="number" value={value ?? ""} placeholder="?" step="any" onChange={(e) => e.target.value !== "" && Number.isFinite(Number(e.target.value)) && commit(Number(e.target.value))}
-                        className={`w-24 rounded-md border bg-slate-950 px-2 py-0.5 text-right text-sm tabular-nums text-white ${changed ? "border-signal" : "border-slate-700"}`} />
-                      <span className="w-10 text-[11px] text-slate-500">{c.unit}</span>
+                        className={`w-24 rounded-md border bg-sunken px-2 py-0.5 text-right text-sm tabular-nums text-fg ${changed ? "border-accent" : "border-line"}`} />
+                      <span className="w-10 text-[11px] text-fg-muted">{c.unit}</span>
                     </span>
                   </div>
-                  <input type="range" aria-label={c.label} min={c.min} max={c.max} step={c.step} value={value ?? c.min} onChange={(e) => commit(Number(e.target.value))} className="w-full accent-[#c6f432]" />
-                  <p className="text-[10px] text-slate-500">{value === null ? "Unknown: the engine applies its own default until you move this" : changed ? `Original: ${was}` : c.help}</p>
+                  <input type="range" aria-label={c.label} min={c.min} max={c.max} step={c.step} value={value ?? c.min} onChange={(e) => commit(Number(e.target.value))} className="w-full accent-accent" />
+                  <p className="text-[10px] text-fg-muted">{value === null ? "Unknown: the engine applies its own default until you move this" : changed ? `Original: ${was}` : c.help}</p>
                 </div>
               );
             })}

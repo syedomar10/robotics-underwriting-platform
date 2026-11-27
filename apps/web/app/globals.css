@@ -1,9 +1,5 @@
 @import "tailwindcss";
-
-@theme {
-  --color-ink: #0b1220;
-  --color-paper: #f6f5f1;
-  --color-signal: #c6f432;
-}
-
-body { background: var(--color-paper); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+@import "../styles/tokens.css";
+@import "../styles/surfaces.css";
+@import "../styles/effects.css";
+@import "../styles/motion.css";

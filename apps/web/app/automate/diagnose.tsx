@@ -12,7 +12,7 @@ import { InterventionChart } from "./visuals";
 const TONE: Record<PrincipleStatus, "good" | "warn" | "bad" | "mute"> = { passed: "good", action: "bad", open: "warn", blocked: "bad" };
 const LABEL: Record<PrincipleStatus, string> = { passed: "Passed", action: "Act first", open: "Open question", blocked: "Blocked" };
 
-const BAR = { short_now: "bg-rose-500", short_peak: "bg-rose-500", short_future: "bg-amber-400", covered: "bg-emerald-500", unverified: "bg-slate-400", unknown: "bg-slate-300" } as const;
+const BAR = { short_now: "bg-critical", short_peak: "bg-critical", short_future: "bg-warning", covered: "bg-positive", unverified: "bg-fg-muted", unknown: "bg-fg-faint" } as const;
 
 interface Props { pool?: SolutionMatch[]; profile: Profile; focus?: string; setFocus: (id?: string) => void; busy: boolean; onNext: () => void; onBack: () => void }
 
@@ -40,7 +40,7 @@ export function Diagnose({ pool, profile, focus, setFocus, busy, onNext, onBack 
     <div className="space-y-5">
       <div>
         <h1 className="text-3xl font-bold">{headline}</h1>
-        <p className="mt-1 text-slate-600">
+        <p className="mt-1 text-fg-secondary">
           {a.requiredPerHour ? `A typical month needs ${rate(a.requiredPerHour)} ${unit}/h${a.peakPerHour !== undefined ? `, a peak month ${rate(a.peakPerHour)}` : ""}.` : "Add monthly demand and your shift pattern to see the required pace."}
           {a.requiredPerHour && missingDemand(a.demand).length > 0 && ` Not given: ${missingDemand(a.demand).join(" and ")}.`}
           {a.constraint && !a.constraint.certain && " Provisional: not every step has a measured capacity."}
@@ -52,13 +52,13 @@ export function Diagnose({ pool, profile, focus, setFocus, busy, onNext, onBack 
           <Eyebrow>Headroom at “{limit.name}” · {rate(limit.capacityPerHour)} {unit}/h</Eyebrow>
           <div className="mt-2 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-slate-500 [&_th]:pr-3"><tr><th className="py-1">Demand scenario</th><th>Needs</th><th>Load</th><th>Headroom</th><th>Status</th></tr></thead>
+              <thead className="text-fg-muted [&_th]:pr-3"><tr><th className="py-1">Demand scenario</th><th>Needs</th><th>Load</th><th>Headroom</th><th>Status</th></tr></thead>
               <tbody>
                 {a.scenarios.map((s) => {
                   const ok = meets(limit.capacityPerHour!, s.requiredPerHour);
                   const room = limit.capacityPerHour! - s.requiredPerHour;
                   return (
-                    <tr key={s.id} className="border-t border-slate-100 [&_td]:pr-3">
+                    <tr key={s.id} className="border-t border-line [&_td]:pr-3">
                       <td className="py-1 font-medium">{s.label}</td><td>{rate(s.requiredPerHour)} {unit}/h</td><td>{percent(s.requiredPerHour / limit.capacityPerHour!)}</td>
                       <td>{room >= 0 ? "+" : "−"}{rate(Math.abs(room))} {unit}/h</td>
                       <td><Badge tone={ok ? "good" : "bad"}>{ok ? "✓ Covered" : "✕ Short"}</Badge></td>
@@ -68,7 +68,7 @@ export function Diagnose({ pool, profile, focus, setFocus, busy, onNext, onBack 
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-sm text-slate-700">
+          <p className="mt-2 text-sm text-fg-secondary">
             {a.outlook.status === "short_future" && `Headroom runs out in about month ${from}. Our default planning lead is ${PLANNING_LEAD_MONTHS} months.`}
             {a.demand.growth === undefined && (a.outlook.breakEvenGrowth !== undefined
               ? `Growth not given. Headroom is used up within ${a.demand.horizonMonths} months if demand grows more than ${(Math.floor(a.outlook.breakEvenGrowth * 1000) / 10).toFixed(1)} % a year.`
@@ -79,7 +79,7 @@ export function Diagnose({ pool, profile, focus, setFocus, busy, onNext, onBack 
       )}
 
       {a.challenge && (
-        <div className="rounded-2xl border-2 border-ink bg-signal p-5">
+        <div className="surface-editorial p-5 sm:p-6">
           <h2 className="text-lg font-bold">{a.challenge.title}</h2>
           {a.challenge.reasons.map((r) => <p key={r} className="text-sm">{r}</p>)}
           {a.requestedStepId && (
@@ -95,11 +95,11 @@ export function Diagnose({ pool, profile, focus, setFocus, busy, onNext, onBack 
         <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
           {a.steps.map((s, i) => (
             <button type="button" key={s.id} onClick={() => setFocus(s.id)} aria-pressed={a.focusStepId === s.id}
-              className={`min-w-44 flex-1 rounded-xl border-2 p-3 text-left ${a.focusStepId === s.id ? "border-ink" : "border-slate-200"}`}>
-              <span className="text-xs text-slate-400">Step {i + 1}</span>
+              className={`min-w-44 flex-1 rounded-xl border-2 p-3 text-left ${a.focusStepId === s.id ? "border-accent" : "border-line"}`}>
+              <span className="text-xs text-fg-muted">Step {i + 1}</span>
               <p className="font-semibold">{s.name}</p>
-              <p className="text-sm text-slate-600">{s.capacityPerHour ? `${rate(s.capacityPerHour)} ${unit}/h` : "Capacity unknown"}</p>
-              <div className="mt-2 h-2 rounded bg-slate-100">
+              <p className="text-sm text-fg-secondary">{s.capacityPerHour ? `${rate(s.capacityPerHour)} ${unit}/h` : "Capacity unknown"}</p>
+              <div className="mt-2 h-2 rounded bg-raised">
                 {s.load !== undefined && <div className={`h-2 rounded ${BAR[assessCapacity(s.capacityPerHour, a.demand).status]}`} style={{ width: `${Math.min(100, (s.peakLoad ?? s.load) * 100)}%` }} />}
               </div>
               <p className="mt-1 text-xs">{s.load !== undefined ? `Load ${percent(s.load)} typical${s.peakLoad !== undefined ? ` · ${percent(s.peakLoad)} peak` : ""}${s.futureLoad !== undefined ? ` · ${percent(s.futureLoad)} projected` : ""}` : "Load unknown"}</p>
@@ -110,11 +110,11 @@ export function Diagnose({ pool, profile, focus, setFocus, busy, onNext, onBack 
             </button>
           ))}
         </div>
-        {a.steps.find((s) => s.id === a.focusStepId)?.assumptions.map((x) => <p key={x} className="mt-2 text-xs text-amber-700">Assumption: {x}.</p>)}
+        {a.steps.find((s) => s.id === a.focusStepId)?.assumptions.map((x) => <p key={x} className="mt-2 text-xs text-warning">Assumption: {x}.</p>)}
       </Card>
 
       {a.validation && (
-        <div className="rounded-2xl border-2 border-emerald-700 bg-emerald-50 p-5">
+        <div className="callout tone-positive p-5">
           <h2 className="text-lg font-bold">✓ {a.validation.title}</h2>
           {a.validation.reasons.map((x) => <p key={x} className="text-sm">{x}</p>)}
         </div>
@@ -122,7 +122,7 @@ export function Diagnose({ pool, profile, focus, setFocus, busy, onNext, onBack 
 
       <Card>
         <Eyebrow>Counterfactuals · what each intervention would do to the line</Eyebrow>
-        {!pool && <p className="mt-2 text-sm text-amber-800">Marketplace not loaded: robot options are not shown yet.</p>}
+        {!pool && <p className="mt-2 text-sm text-warning">Marketplace not loaded: robot options are not shown yet.</p>}
         <div className="mt-3"><InterventionChart interventions={interventions} scenarios={a.scenarios} unit={unit} /></div>
       </Card>
 
@@ -132,7 +132,7 @@ export function Diagnose({ pool, profile, focus, setFocus, busy, onNext, onBack 
           {a.principles.map((p) => (
             <li key={p.number} className="grid gap-1 py-3 sm:grid-cols-[14rem_1fr_auto] sm:gap-4">
               <b>{p.number}. {p.title}</b>
-              <div className="text-sm"><p>{p.finding}</p>{p.ask && p.status !== "passed" && <p className="text-slate-500">→ {p.ask}</p>}</div>
+              <div className="text-sm"><p>{p.finding}</p>{p.ask && p.status !== "passed" && <p className="text-fg-muted">→ {p.ask}</p>}</div>
               <div><Badge tone={TONE[p.status]}>{LABEL[p.status]}</Badge></div>
             </li>
           ))}

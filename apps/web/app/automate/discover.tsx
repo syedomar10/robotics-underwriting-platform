@@ -74,9 +74,9 @@ export function Discover({ pool, session, update, restart, onNext }: Props) {
     <div className="grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-slate-500">Try an example (fictitious):</span>
+          <span className="text-sm text-fg-muted">Try an example (fictitious):</span>
           {DEMOS.map((d) => (
-            <Button key={d.id} variant="ghost" title={d.story} className={d.id === "schweinfurt" ? "!border-ink !bg-signal font-bold" : ""} onClick={() => {
+            <Button key={d.id} variant="ghost" title={d.story} className={d.id === "schweinfurt" ? "!border-accent-line !bg-accent-subtle font-bold text-fg" : ""} onClick={() => {
               const p = structuredClone(d.profile);
               const q = nextQuestion(p, pool);
               restart({ profile: p, question: q, messages: [{ from: "advisor", text: `Loaded example: ${d.story} Review the facts, add your own, or run the diagnosis.` }, ...(q ? [{ from: "advisor" as const, text: q.question }] : [])] });
@@ -86,47 +86,47 @@ export function Discover({ pool, session, update, restart, onNext }: Props) {
         </div>
 
         <Card className="flex h-[34rem] flex-col !p-0">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+          <div className="flex items-center justify-between border-b border-line px-5 py-3">
             <Eyebrow>Discovery</Eyebrow>
             {ai !== undefined && <Badge tone={ai ? "good" : "warn"}>{ai ? `AI: ${ai}` : "No AI model: basic mode"}</Badge>}
           </div>
           <div ref={log} className="flex-1 space-y-3 overflow-y-auto p-5" aria-live="polite">
             {messages.map((m, i) => (
               <div key={i} className={m.from === "you" ? "ml-10 text-right" : "mr-10"}>
-                <p className={`inline-block whitespace-pre-line rounded-2xl px-4 py-2 text-left text-sm ${m.from === "you" ? "bg-ink text-white" : "bg-slate-100"}`}>{m.text}</p>
+                <p className={`inline-block whitespace-pre-line rounded-2xl px-4 py-2 text-left text-sm ${m.from === "you" ? "border border-accent-line bg-accent-subtle text-fg" : "border border-line bg-raised text-fg"}`}>{m.text}</p>
                 {m.captured && m.captured.length > 0 && (
                   <div className="mt-1 flex flex-wrap gap-1">{m.captured.map((c, n) => <span key={n} title={`From your words: “${c.quote}”`}><Badge tone="good">✓ {c.stepName ? `${c.stepName} · ` : ""}{c.label}: {formatValue(c.key, c.value)}</Badge></span>)}</div>
                 )}
                 {m.suggestions?.map((s, n) => (
-                  <div key={n} className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-sm">
+                  <div key={n} className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-warning-line bg-warning-subtle p-2 text-sm">
                     <span>I inferred <b>{s.stepName ? `${s.stepName} · ` : ""}{s.label} = {formatValue(s.key, s.value)}</b> from “{s.quote}”. Correct?</span>
                     <Button variant="ghost" onClick={() => resolve(i, s, true)}>Confirm</Button>
                     <Button variant="ghost" onClick={() => resolve(i, s, false)}>Discard</Button>
                   </div>
                 ))}
-                {m.notice && <p className="mt-1 text-xs text-amber-700">{m.notice}</p>}
+                {m.notice && <p className="mt-1 text-xs text-warning">{m.notice}</p>}
               </div>
             ))}
-            {busy && <p className="text-sm text-slate-400">Reading your answer…</p>}
+            {busy && <p className="text-sm text-fg-muted">Reading your answer…</p>}
           </div>
-          <form className="space-y-2 border-t border-slate-100 p-4" onSubmit={(e) => { e.preventDefault(); void send(draft); }}>
+          <form className="space-y-2 border-t border-line p-4" onSubmit={(e) => { e.preventDefault(); void send(draft); }}>
             {question && (
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
                 {question.impact && <Badge tone={question.impact === "blocking" ? "bad" : "warn"}>{question.impact === "blocking" ? "Blocks the decision" : "Could change the decision"}</Badge>}
                 <span>Why we ask: {question.why}</span>
                 {quick?.map((o) => <Button key={o} variant="ghost" disabled={busy} onClick={() => void send(o)}>{pretty(o)}</Button>)}
                 <Button variant="ghost" disabled={busy} onClick={() => void send("I don't know")}>I don&rsquo;t know</Button>
               </div>
             )}
-            {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+            {error && <p role="alert" className="text-sm text-critical">{error}</p>}
             <div className="flex gap-2">
               <textarea aria-label="Your answer" value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={4000} rows={3}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(draft); } }}
                 placeholder="e.g. We fill sauce jars, pack them by hand into cases and stack them on pallets. Packing can't keep up…"
-                className="flex-1 resize-none rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                className="field flex-1 resize-none" />
               <Button type="submit" disabled={busy || !draft.trim()}>Send</Button>
             </div>
-            <p className="text-xs text-slate-400">With AI connected, your messages are processed by an external model provider. Leave out personal names.</p>
+            <p className="text-xs text-fg-muted">With AI connected, your messages are processed by an external model provider. Leave out personal names.</p>
           </form>
         </Card>
       </div>
@@ -137,8 +137,8 @@ export function Discover({ pool, session, update, restart, onNext }: Props) {
           <div className="mt-3 space-y-2">
             {coverage(profile).map((c) => (
               <div key={c.label} className="text-sm">
-                <div className="flex justify-between"><span>{c.label}</span><span className="text-slate-500">{c.known}/{c.total}</span></div>
-                <div className="h-1.5 rounded bg-slate-100"><div className="h-1.5 rounded bg-ink transition-all" style={{ width: `${(100 * c.known) / Math.max(1, c.total)}%` }} /></div>
+                <div className="flex justify-between"><span>{c.label}</span><span className="text-fg-muted">{c.known}/{c.total}</span></div>
+                <div className="h-1.5 rounded bg-raised"><div className="h-1.5 rounded bg-accent transition-all" style={{ width: `${(100 * c.known) / Math.max(1, c.total)}%` }} /></div>
               </div>
             ))}
           </div>
@@ -146,12 +146,12 @@ export function Discover({ pool, session, update, restart, onNext }: Props) {
         </Card>
         <Card>
           <Eyebrow>What we understand</Eyebrow>
-          {profile.steps.length === 0 && Object.keys(profile.facts).length === 0 && <p className="mt-2 text-sm text-slate-500">Nothing yet. Unknown stays unknown: we never fill gaps with guesses.</p>}
+          {profile.steps.length === 0 && Object.keys(profile.facts).length === 0 && <p className="mt-2 text-sm text-fg-muted">Nothing yet. Unknown stays unknown: we never fill gaps with guesses.</p>}
           {profile.steps.map((step, i) => (
-            <div key={step.id} className="mt-3 rounded-lg bg-slate-50 p-3">
+            <div key={step.id} className="mt-3 rounded-lg bg-raised p-3">
               <div className="flex justify-between text-sm font-semibold">
                 <span>{i + 1}. {step.name}</span>
-                <span className="flex gap-2 text-xs text-slate-400">
+                <span className="flex gap-2 text-xs text-fg-muted">
                   {i > 0 && <button type="button" title="Move earlier" onClick={() => change((p) => { [p.steps[i - 1], p.steps[i]] = [p.steps[i]!, p.steps[i - 1]!]; })}>↑</button>}
                   <button type="button" title="Remove step" onClick={() => change((p) => { p.steps.splice(i, 1); })}>Remove</button>
                 </span>
@@ -189,27 +189,27 @@ function Facts({ facts, defs, set }: { facts: Record<string, Fact>; defs: FieldD
     <div className="mt-1 space-y-1 text-sm">
       {defs.filter((d) => facts[d.key] && d.key !== editing).map((d) => (
         <div key={d.key} className="flex justify-between gap-3" title={`${ORIGIN[facts[d.key]!.origin]}${facts[d.key]!.quote ? `: “${facts[d.key]!.quote}”` : ""}`}>
-          <span className="text-slate-500">{d.label}</span>
+          <span className="text-fg-muted">{d.label}</span>
           <button type="button" onClick={() => open(d.key)} className="text-right font-medium underline decoration-dotted underline-offset-4">{formatValue(d.key, facts[d.key]!.value)}</button>
         </div>
       ))}
       {def ? (
         <div className="flex flex-wrap items-center gap-1 pt-1">
-          <label className="text-slate-500" htmlFor={`edit-${def.key}`}>{def.label}</label>
+          <label className="text-fg-muted" htmlFor={`edit-${def.key}`}>{def.label}</label>
           {def.type === "enum" || def.type === "bool" ? (
-            <select id={`edit-${def.key}`} value={value} onChange={(e) => setValue(e.target.value)} className="rounded border border-slate-300 px-2 py-1">
+            <select id={`edit-${def.key}`} value={value} onChange={(e) => setValue(e.target.value)} className="field w-auto min-h-9 py-1">
               <option value="">Choose…</option>
               {(def.options ?? ["true", "false"]).map((o) => <option key={o} value={o}>{o === "true" ? "Yes" : o === "false" ? "No" : pretty(o)}</option>)}
             </select>
           ) : (
-            <input id={`edit-${def.key}`} autoFocus value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} className="w-32 flex-1 rounded border border-slate-300 px-2 py-1" />
+            <input id={`edit-${def.key}`} autoFocus value={value} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} className="field min-h-9 w-32 flex-1 py-1" />
           )}
           <Button variant="ghost" onClick={save}>Save</Button>
           <Button variant="ghost" onClick={() => { set(def.key); setEditing(undefined); }}>Clear</Button>
-          {invalid && <span className="text-xs text-rose-700">Not a valid value</span>}
+          {invalid && <span className="text-xs text-critical">Not a valid value</span>}
         </div>
       ) : (
-        <select aria-label="Add a detail" value="" onChange={(e) => open(e.target.value)} className="w-full rounded border border-dashed border-slate-300 bg-transparent px-2 py-1 text-slate-500">
+        <select aria-label="Add a detail" value="" onChange={(e) => open(e.target.value)} className="field min-h-9 border-dashed bg-transparent py-1 text-fg-muted shadow-none">
           <option value="">+ Add a detail</option>
           {defs.filter((d) => !facts[d.key]).map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}
         </select>
