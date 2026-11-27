@@ -1,0 +1,88 @@
+[
+  { "id": "off-ur10e-buy", "solutionId": "sol-ur10e", "supplierId": "sup-universal-robots", "acquisitionModel": "purchase", "priceStatus": "on_request", "currency": "EUR", "charges": [], "terms": { "minCommitmentMonths": 0 }, "includedServices": [], "exclusions": ["Tooling", "Safety equipment", "Integration", "Installation", "Training"], "region": ["DE", "AT", "CH"], "isDemoData": true },
+  { "id": "off-ur20-buy", "solutionId": "sol-ur20", "supplierId": "sup-universal-robots", "acquisitionModel": "purchase", "priceStatus": "on_request", "currency": "EUR", "charges": [], "terms": { "minCommitmentMonths": 0 }, "includedServices": [], "exclusions": ["Tooling", "Safety equipment", "Integration", "Installation", "Training"], "region": ["DE", "AT", "CH"], "isDemoData": true },
+  { "id": "off-fanuc-crx25ia-buy", "solutionId": "sol-fanuc-crx25ia", "supplierId": "sup-fanuc", "acquisitionModel": "purchase", "priceStatus": "on_request", "currency": "EUR", "charges": [], "terms": { "minCommitmentMonths": 0 }, "includedServices": [], "exclusions": ["Tooling", "Safety equipment", "Integration", "Installation", "Training"], "region": ["DE", "AT", "CH"], "isDemoData": true },
+  { "id": "off-abb-gofa-buy", "solutionId": "sol-abb-gofa-crb15000", "supplierId": "sup-abb-robotics", "acquisitionModel": "purchase", "priceStatus": "on_request", "currency": "EUR", "charges": [], "terms": { "minCommitmentMonths": 0 }, "includedServices": [], "exclusions": ["Tooling", "Safety equipment", "Integration", "Installation", "Training"], "region": ["DE", "AT", "CH"], "isDemoData": true },
+  { "id": "off-abb-irb460-buy", "solutionId": "sol-abb-irb460", "supplierId": "sup-abb-robotics", "acquisitionModel": "purchase", "priceStatus": "on_request", "currency": "EUR", "charges": [], "terms": { "minCommitmentMonths": 0 }, "includedServices": [], "exclusions": ["Gripper", "Safety fencing", "Integration", "Installation", "Training"], "region": ["DE", "AT", "CH"], "isDemoData": true },
+  { "id": "off-kuka-iisy11-buy", "solutionId": "sol-kuka-lbr-iisy-11", "supplierId": "sup-kuka", "acquisitionModel": "purchase", "priceStatus": "on_request", "currency": "EUR", "charges": [], "terms": { "minCommitmentMonths": 0 }, "includedServices": [], "exclusions": ["Tooling", "Safety equipment", "Integration", "Installation", "Training"], "region": ["DE", "AT", "CH"], "isDemoData": true },
+  { "id": "off-yaskawa-hc10dtp-buy", "solutionId": "sol-yaskawa-hc10dtp", "supplierId": "sup-yaskawa", "acquisitionModel": "purchase", "priceStatus": "on_request", "currency": "EUR", "charges": [], "terms": { "minCommitmentMonths": 0 }, "includedServices": [], "exclusions": ["Tooling", "Safety equipment", "Integration", "Installation", "Training"], "region": ["DE", "AT", "CH"], "isDemoData": true },
+  { "id": "off-doosan-h2515-buy", "solutionId": "sol-doosan-h2515", "supplierId": "sup-doosan-robotics", "acquisitionModel": "purchase", "priceStatus": "on_request", "currency": "EUR", "charges": [], "terms": { "minCommitmentMonths": 0 }, "includedServices": [], "exclusions": ["Tooling", "Safety equipment", "Integration", "Installation", "Training"], "region": ["DE", "AT", "CH"], "isDemoData": true },
+
+  {
+    "id": "off-cell-ur20-buy", "solutionId": "sol-cell-ur20-palletizing", "supplierId": "sup-demo-c", "acquisitionModel": "purchase", "priceStatus": "indicative", "currency": "EUR",
+    "charges": [
+      { "category": "equipment", "label": "UR20 robot arm", "timing": "one_time", "amount": { "amount": 46000, "currency": "EUR" } },
+      { "category": "tooling", "label": "Gripper and end-of-arm tooling", "timing": "one_time", "amount": { "amount": 6500, "currency": "EUR" } },
+      { "category": "other", "label": "Safety scanners, guarding, risk assessment", "timing": "one_time", "amount": { "amount": 9500, "currency": "EUR" } },
+      { "category": "software", "label": "Palletizing software licence", "timing": "one_time", "amount": { "amount": 3000, "currency": "EUR" } },
+      { "category": "integration", "label": "Integration, programming, PLC interface", "timing": "one_time", "amount": { "amount": 18000, "currency": "EUR" } },
+      { "category": "installation", "label": "Installation and commissioning", "timing": "one_time", "amount": { "amount": 4000, "currency": "EUR" } },
+      { "category": "training", "label": "Operator and maintenance training", "timing": "one_time", "amount": { "amount": 2500, "currency": "EUR" } },
+      { "category": "maintenance", "label": "Service contract", "timing": "annual", "amount": { "amount": 4800, "currency": "EUR" }, "startMonth": 12 }
+    ],
+    "terms": { "minCommitmentMonths": 0, "residualValue": { "afterMonths": 60, "value": { "amount": 15000, "currency": "EUR" } } },
+    "includedServices": ["integration", "training"], "exclusions": ["Infeed conveyor", "Pallet supply", "Site electrical work"], "region": ["DE", "AT", "CH"], "validUntil": "2027-02-28", "isDemoData": true
+  },
+  {
+    "id": "off-cell-ur20-lease", "solutionId": "sol-cell-ur20-palletizing", "supplierId": "sup-demo-c", "acquisitionModel": "lease", "priceStatus": "indicative", "currency": "EUR",
+    "charges": [
+      { "category": "integration", "label": "Integration, programming, PLC interface", "timing": "one_time", "amount": { "amount": 18000, "currency": "EUR" } },
+      { "category": "installation", "label": "Installation and commissioning", "timing": "one_time", "amount": { "amount": 4000, "currency": "EUR" } },
+      { "category": "training", "label": "Operator and maintenance training", "timing": "one_time", "amount": { "amount": 2500, "currency": "EUR" } },
+      { "category": "service_fee", "label": "Lease rate (arm, tooling, safety, software)", "timing": "monthly", "amount": { "amount": 1980, "currency": "EUR" }, "startMonth": 1, "endMonth": 48 },
+      { "category": "maintenance", "label": "Service contract", "timing": "annual", "amount": { "amount": 4800, "currency": "EUR" }, "startMonth": 12 }
+    ],
+    "terms": { "termMonths": 48, "minCommitmentMonths": 48, "noticePeriodMonths": 3, "earlyTerminationFee": { "amount": 12000, "currency": "EUR" }, "renewable": true, "buyoutOption": { "availableFromMonth": 48, "price": { "amount": 9000, "currency": "EUR" } } },
+    "includedServices": ["integration", "training"], "exclusions": ["Infeed conveyor", "Pallet supply", "Site electrical work"], "region": ["DE", "AT", "CH"], "validUntil": "2027-02-28", "isDemoData": true
+  },
+  {
+    "id": "off-cell-ur20-rental", "solutionId": "sol-cell-ur20-palletizing", "supplierId": "sup-demo-c", "acquisitionModel": "rental", "priceStatus": "indicative", "currency": "EUR",
+    "charges": [
+      { "category": "deposit", "label": "Refundable deposit", "timing": "one_time", "amount": { "amount": 6000, "currency": "EUR" }, "refundable": true },
+      { "category": "integration", "label": "Reduced integration for pre-configured cell", "timing": "one_time", "amount": { "amount": 8000, "currency": "EUR" } },
+      { "category": "installation", "label": "Installation and commissioning", "timing": "one_time", "amount": { "amount": 4000, "currency": "EUR" } },
+      { "category": "training", "label": "Operator training", "timing": "one_time", "amount": { "amount": 2500, "currency": "EUR" } },
+      { "category": "service_fee", "label": "Monthly rental", "timing": "monthly", "amount": { "amount": 3600, "currency": "EUR" }, "startMonth": 1 }
+    ],
+    "terms": { "termMonths": 12, "minCommitmentMonths": 3, "noticePeriodMonths": 1, "renewable": true },
+    "includedServices": ["maintenance", "spare_parts", "remote_support", "training"], "exclusions": ["Infeed conveyor", "Pallet supply", "Site electrical work"], "region": ["DE", "AT", "CH"], "validUntil": "2027-02-28", "isDemoData": true
+  },
+  {
+    "id": "off-cell-ur20-raas", "solutionId": "sol-cell-ur20-palletizing", "supplierId": "sup-demo-c", "acquisitionModel": "raas", "priceStatus": "indicative", "currency": "EUR",
+    "charges": [
+      { "category": "integration", "label": "Setup: integration and installation", "timing": "one_time", "amount": { "amount": 12000, "currency": "EUR" } },
+      { "category": "training", "label": "Operator training", "timing": "one_time", "amount": { "amount": 2500, "currency": "EUR" } },
+      { "category": "service_fee", "label": "Platform fee", "timing": "monthly", "amount": { "amount": 1900, "currency": "EUR" }, "startMonth": 1, "endMonth": 36 },
+      { "category": "usage_fee", "label": "Usage fee per case above included volume", "timing": "per_unit", "amount": { "amount": 0.012, "currency": "EUR" }, "startMonth": 1, "endMonth": 36, "includedQuantityPerMonth": 30000 }
+    ],
+    "terms": { "termMonths": 36, "minCommitmentMonths": 12, "noticePeriodMonths": 3, "earlyTerminationFee": { "amount": 9000, "currency": "EUR" }, "renewable": true, "buyoutOption": { "availableFromMonth": 24, "price": { "amount": 30000, "currency": "EUR" }, "feeCreditFraction": 0.25 } },
+    "includedServices": ["maintenance", "spare_parts", "software_updates", "remote_support", "onsite_support", "training"], "exclusions": ["Infeed conveyor", "Pallet supply", "Site electrical work"], "region": ["DE", "AT", "CH"], "validUntil": "2027-02-28", "isDemoData": true
+  },
+  {
+    "id": "off-cell-crx25-buy", "solutionId": "sol-cell-crx25-palletizing", "supplierId": "sup-demo-c", "acquisitionModel": "purchase", "priceStatus": "indicative", "currency": "EUR",
+    "charges": [
+      { "category": "equipment", "label": "FANUC CRX-25iA robot arm", "timing": "one_time", "amount": { "amount": 49000, "currency": "EUR" } },
+      { "category": "tooling", "label": "Gripper and end-of-arm tooling", "timing": "one_time", "amount": { "amount": 7000, "currency": "EUR" } },
+      { "category": "other", "label": "Safety scanners, guarding, risk assessment", "timing": "one_time", "amount": { "amount": 8500, "currency": "EUR" } },
+      { "category": "software", "label": "Palletizing software licence", "timing": "one_time", "amount": { "amount": 3000, "currency": "EUR" } },
+      { "category": "integration", "label": "Integration, programming, PLC interface", "timing": "one_time", "amount": { "amount": 20000, "currency": "EUR" } },
+      { "category": "installation", "label": "Installation and commissioning", "timing": "one_time", "amount": { "amount": 4500, "currency": "EUR" } },
+      { "category": "training", "label": "Operator and maintenance training", "timing": "one_time", "amount": { "amount": 2500, "currency": "EUR" } },
+      { "category": "maintenance", "label": "Service contract", "timing": "annual", "amount": { "amount": 5200, "currency": "EUR" }, "startMonth": 12 }
+    ],
+    "terms": { "minCommitmentMonths": 0, "residualValue": { "afterMonths": 60, "value": { "amount": 17000, "currency": "EUR" } } },
+    "includedServices": ["integration", "training"], "exclusions": ["Infeed conveyor", "Pallet supply", "Site electrical work"], "region": ["DE", "AT", "CH"], "validUntil": "2027-02-28", "isDemoData": true
+  },
+  {
+    "id": "off-cell-crx25-lease", "solutionId": "sol-cell-crx25-palletizing", "supplierId": "sup-demo-c", "acquisitionModel": "lease", "priceStatus": "indicative", "currency": "EUR",
+    "charges": [
+      { "category": "integration", "label": "Integration, programming, PLC interface", "timing": "one_time", "amount": { "amount": 20000, "currency": "EUR" } },
+      { "category": "installation", "label": "Installation and commissioning", "timing": "one_time", "amount": { "amount": 4500, "currency": "EUR" } },
+      { "category": "training", "label": "Operator and maintenance training", "timing": "one_time", "amount": { "amount": 2500, "currency": "EUR" } },
+      { "category": "service_fee", "label": "Lease rate (arm, tooling, safety, software)", "timing": "monthly", "amount": { "amount": 2050, "currency": "EUR" }, "startMonth": 1, "endMonth": 48 },
+      { "category": "maintenance", "label": "Service contract", "timing": "annual", "amount": { "amount": 5200, "currency": "EUR" }, "startMonth": 12 }
+    ],
+    "terms": { "termMonths": 48, "minCommitmentMonths": 48, "noticePeriodMonths": 3, "earlyTerminationFee": { "amount": 13000, "currency": "EUR" }, "renewable": true, "buyoutOption": { "availableFromMonth": 48, "price": { "amount": 10000, "currency": "EUR" } } },
+    "includedServices": ["integration", "training"], "exclusions": ["Infeed conveyor", "Pallet supply", "Site electrical work"], "region": ["DE", "AT", "CH"], "validUntil": "2027-02-28", "isDemoData": true
+  }
+]
