@@ -1,0 +1,228 @@
+/*
+ * Design tokens: the only place raw colour, radius, shadow, blur, motion and z-index values live.
+ * Components use the semantic names below (through Tailwind utilities such as `bg-elevated`,
+ * `text-fg-muted`, `border-line`) or the recipes in surfaces.css. Changing a theme means changing
+ * this file only. See DESIGN-SYSTEM.md.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Backgrounds */
+  --background-primary: #08090d;
+  --background-elevated: #0e1117;
+  --background-raised: #121620;
+  --background-sunken: #0b0d12;
+
+  /* Text. --text-muted is lifted from the brief's #697180 to #7e8695 to meet WCAG AA (4.5:1) on every surface. */
+  --text-primary: #f5f5f7;
+  --text-secondary: #949ba8;
+  --text-muted: #7e8695;
+  --text-faint: #697180; /* decorative only, never essential text */
+
+  /* Lines */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-emphasis: rgba(255, 255, 255, 0.16);
+  --surface-hover: rgba(255, 255, 255, 0.05);
+
+  /* Accent (exactly one) */
+  --accent-primary: #6ba4ff;
+  --accent-hover: #83b4ff;
+  --accent-subtle: rgba(107, 164, 255, 0.14);
+  --accent-border: rgba(107, 164, 255, 0.34);
+  --accent-contrast: #08090d; /* text on a solid accent fill */
+
+  /* Status. Always paired with a text label or glyph, never colour alone. */
+  --status-success: #7cc9a4;
+  --status-success-subtle: rgba(124, 201, 164, 0.12);
+  --status-success-border: rgba(124, 201, 164, 0.3);
+  --status-warning: #e2c06b;
+  --status-warning-subtle: rgba(226, 192, 107, 0.12);
+  --status-warning-border: rgba(226, 192, 107, 0.3);
+  --status-error: #e58a8a;
+  --status-error-subtle: rgba(229, 138, 138, 0.12);
+  --status-error-border: rgba(229, 138, 138, 0.32);
+  --status-info: var(--accent-primary);
+  --status-info-subtle: var(--accent-subtle);
+  --status-info-border: var(--accent-border);
+  --status-neutral-subtle: rgba(255, 255, 255, 0.06);
+  --status-neutral-border: rgba(255, 255, 255, 0.12);
+
+  /* Editorial (warm alabaster) surfaces. Applied by re-scoping the semantic tokens; see .surface-editorial. */
+  --editorial-surface: #f5f5f7;
+  --editorial-raised: #eceef2;
+  --editorial-ink: #0b0d11;
+  --editorial-ink-secondary: #4d5563;
+  --editorial-ink-muted: #5e6675;
+  --editorial-border: rgba(11, 13, 17, 0.1);
+  --editorial-border-emphasis: rgba(11, 13, 17, 0.18);
+  --editorial-accent: #2b62c4;
+  --editorial-success: #2d7a57;
+  --editorial-warning: #8a6516;
+  --editorial-error: #b4453f;
+
+  /* Glass */
+  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.015) 100%);
+  --glass-fill-dense: rgba(14, 17, 23, 0.88);
+  --glass-edge-lit: rgba(255, 255, 255, 0.24);
+  --glass-edge-shade: rgba(255, 255, 255, 0.05);
+  --glass-inner-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
+  --glass-inner-highlight-soft: inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+  --blur-glass: 24px;
+  --blur-dense: 18px;
+  --saturate-glass: 185%;
+
+  /* Shadows */
+  --shadow-float: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+  --shadow-raised: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+  --shadow-editorial: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+
+  /* Radii */
+  --radius-control: 11px;
+  --radius-card: 18px;
+  --radius-panel: 26px;
+  --radius-pill: 999px;
+
+  /* Typography (system stack: no external font loading) */
+  --font-sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter Display", "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono", "IBM Plex Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --type-display: clamp(2.75rem, 6vw, 6.5rem);
+  --type-h1: clamp(2.25rem, 4vw, 4.5rem);
+  --type-h2: clamp(1.75rem, 3vw, 3.25rem);
+  --type-h3: clamp(1.25rem, 1.6vw, 1.75rem);
+  --tracking-display: -0.045em;
+  --tracking-h1: -0.04em;
+  --tracking-h2: -0.035em;
+  --tracking-h3: -0.02em;
+
+  /* Layout */
+  --container-max: 1440px;
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --nav-height: 4.5rem;
+  --sticky-offset: calc(var(--nav-height) + 0.5rem); /* overridden to ~0 inside the quick-view dialog */
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 700ms;
+  --lift-hover: -1.5px;
+  --press-scale: 0.975;
+
+  /* Effects (set to 0 / none to disable globally) */
+  --ambient-opacity: 1;
+  --grain-opacity: 0.022;
+  --grid-line: rgba(255, 255, 255, 0.04);
+  --spotlight-size: 180px;
+  --spotlight-color: rgba(107, 164, 255, 0.1);
+  --spotlight-edge: rgba(150, 190, 255, 0.35);
+
+  /* Charts */
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --chart-axis: var(--text-muted);
+
+  /* Z-index scale */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-nav: 40;
+  --z-modal: 50;
+  --z-overlay: 60;
+}
+
+/*
+ * Editorial surfaces: semantic tokens are re-pointed, so every utility inside (`text-fg`,
+ * `border-line`, `bg-positive-subtle` ...) renders correctly on alabaster without per-element overrides.
+ * A future light-first theme is the same block applied to :root.
+ */
+.surface-editorial,
+[data-theme="light"] {
+  color-scheme: light;
+  --text-primary: var(--editorial-ink);
+  --text-secondary: var(--editorial-ink-secondary);
+  --text-muted: var(--editorial-ink-muted);
+  --text-faint: var(--editorial-ink-muted);
+  --border-subtle: var(--editorial-border);
+  --border-emphasis: var(--editorial-border-emphasis);
+  --surface-hover: rgba(11, 13, 17, 0.05);
+  --background-elevated: var(--editorial-surface);
+  --background-raised: var(--editorial-raised);
+  --background-sunken: var(--editorial-raised);
+  --accent-primary: var(--editorial-accent);
+  --accent-hover: #1f4fa8;
+  --accent-subtle: rgba(43, 98, 196, 0.1);
+  --accent-border: rgba(43, 98, 196, 0.32);
+  --accent-contrast: #ffffff;
+  --status-success: var(--editorial-success);
+  --status-success-subtle: rgba(45, 122, 87, 0.1);
+  --status-success-border: rgba(45, 122, 87, 0.3);
+  --status-warning: var(--editorial-warning);
+  --status-warning-subtle: rgba(138, 101, 22, 0.1);
+  --status-warning-border: rgba(138, 101, 22, 0.3);
+  --status-error: var(--editorial-error);
+  --status-error-subtle: rgba(180, 69, 63, 0.1);
+  --status-error-border: rgba(180, 69, 63, 0.3);
+  --status-neutral-subtle: rgba(11, 13, 17, 0.05);
+  --status-neutral-border: rgba(11, 13, 17, 0.12);
+  --chart-grid: rgba(11, 13, 17, 0.1);
+}
+
+/* Light-first theme: page-level additions on top of the re-pointed tokens above. */
+[data-theme="light"] {
+  --background-primary: #eceef2;
+  --glass-fill: linear-gradient(145deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.6) 100%);
+  --glass-fill-dense: rgba(255, 255, 255, 0.9);
+  --glass-edge-lit: rgba(255, 255, 255, 0.9);
+  --glass-edge-shade: rgba(11, 13, 17, 0.08);
+  --grid-line: rgba(11, 13, 17, 0.05);
+  --ambient-opacity: 0.35;
+}
+
+/* Tailwind utilities generated from the semantic tokens (`inline` keeps them as live var() references). */
+@theme inline {
+  --color-canvas: var(--background-primary);
+  --color-elevated: var(--background-elevated);
+  --color-raised: var(--background-raised);
+  --color-sunken: var(--background-sunken);
+  --color-hover: var(--surface-hover);
+
+  --color-fg: var(--text-primary);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-muted: var(--text-muted);
+  --color-fg-faint: var(--text-faint);
+
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-emphasis);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-line: var(--accent-border);
+  --color-accent-contrast: var(--accent-contrast);
+
+  --color-positive: var(--status-success);
+  --color-positive-subtle: var(--status-success-subtle);
+  --color-positive-line: var(--status-success-border);
+  --color-warning: var(--status-warning);
+  --color-warning-subtle: var(--status-warning-subtle);
+  --color-warning-line: var(--status-warning-border);
+  --color-critical: var(--status-error);
+  --color-critical-subtle: var(--status-error-subtle);
+  --color-critical-line: var(--status-error-border);
+  --color-info: var(--status-info);
+  --color-info-subtle: var(--status-info-subtle);
+  --color-info-line: var(--status-info-border);
+  --color-neutral-subtle: var(--status-neutral-subtle);
+  --color-neutral-line: var(--status-neutral-border);
+
+  --color-plate: var(--editorial-surface);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-panel: var(--radius-panel);
+
+  --ease-standard: var(--ease-standard);
+}

@@ -15,16 +15,16 @@ export function ProductModal({ fullPageHref, children }: { fullPageHref: string;
   }, [router]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/60 p-3 sm:p-8" onClick={() => router.back()}>
-      <div role="dialog" aria-modal="true" className="flex max-h-full w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-slate-50 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-2.5 text-sm">
-          <span className="text-slate-500">Product quick view</span>
-          <div className="flex items-center gap-4">
-            <Link href={fullPageHref} target="_blank" className="underline">Open in new tab</Link>
-            <button type="button" onClick={() => router.back()} className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-100" aria-label="Close">Close ✕</button>
+    <div className="motion-fade fixed inset-0 z-[var(--z-modal)] flex items-start justify-center bg-[rgba(4,5,8,0.72)] p-3 backdrop-blur-sm sm:p-8" onClick={() => router.back()}>
+      <div role="dialog" aria-modal="true" aria-label="Product quick view" className="motion-dialog surface-glass-dense radius-panel flex max-h-full w-full max-w-6xl flex-col overflow-hidden bg-canvas" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between border-b border-line px-5 py-2.5 text-sm">
+          <span className="type-eyebrow">Product quick view</span>
+          <div className="flex items-center gap-2">
+            <Link href={fullPageHref} target="_blank" className="btn btn-ghost btn-sm">Open in new tab</Link>
+            <button type="button" onClick={() => router.back()} className="btn btn-secondary btn-sm" aria-label="Close">Close ✕</button>
           </div>
         </div>
-        <div className="overflow-y-auto p-5">{children}</div>
+        <div className="overflow-y-auto p-4 [--sticky-offset:0.25rem] sm:p-6 [scrollbar-width:thin]">{children}</div>
       </div>
     </div>
   );

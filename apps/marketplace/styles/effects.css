@@ -1,0 +1,66 @@
+/*
+ * Decorative effects: ambient light fields, architectural grid, film grain, pointer spotlight.
+ * All are pointer-events: none, aria-hidden in markup, and driven by tokens.
+ * Disable every effect with <html data-effects="off"> or by setting the effect tokens to 0 / none.
+ */
+
+@layer components {
+  .ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: var(--ambient-opacity); }
+  .ambient-field {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55;
+    will-change: transform;
+  }
+  .ambient-field--sapphire { width: 60vmax; height: 60vmax; left: -18vmax; top: -28vmax; background: radial-gradient(closest-side, rgba(62, 98, 168, 0.45), transparent 70%); }
+  .ambient-field--slate { width: 55vmax; height: 55vmax; right: -20vmax; top: 10vmax; background: radial-gradient(closest-side, rgba(74, 86, 110, 0.35), transparent 70%); }
+  .ambient-field--silver { width: 40vmax; height: 40vmax; left: 30vw; bottom: -30vmax; background: radial-gradient(closest-side, rgba(170, 182, 204, 0.12), transparent 70%); }
+
+  /* Architectural hairline grid, radially masked so it fades at the edges. Opt-in per region. */
+  .grid-hairline {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+  }
+
+  .grain {
+    position: fixed; inset: -50%; z-index: 1; pointer-events: none; opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Pointer spotlight: --mouse-x/--mouse-y are written directly by SpotlightTracker (no React state). */
+  .spotlight { --mouse-x: 50%; --mouse-y: -200px; }
+  .spotlight::before,
+  .spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--duration-base) var(--ease-standard); }
+  /* interior wash */
+  .spotlight::before { background: radial-gradient(var(--spotlight-size) circle at var(--mouse-x) var(--mouse-y), var(--spotlight-color), transparent 70%); }
+  /* lit border */
+  .spotlight::after {
+    padding: 1px;
+    background: radial-gradient(calc(var(--spotlight-size) * 1.1) circle at var(--mouse-x) var(--mouse-y), var(--spotlight-edge), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .spotlight:hover::before, .spotlight:hover::after { opacity: 1; }
+  }
+}
+
+/* Global off-switches */
+[data-effects="off"] .ambient,
+[data-effects="off"] .grain { display: none; }
+[data-effects="off"] .grid-hairline { background-image: none; }
+[data-effects="off"] .spotlight::before,
+[data-effects="off"] .spotlight::after { display: none; }
+
+@media (prefers-reduced-motion: reduce), (max-width: 640px) {
+  .ambient-field { filter: blur(60px); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .surface-glass, .surface-glass-dense, .btn-secondary { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--background-elevated); }
+}
+
+@layer components {
+  .spotlight > * { position: relative; z-index: 1; }
+}

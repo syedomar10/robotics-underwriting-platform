@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getView } from "../../../src/catalogue";
 import { MODEL_LABEL, money } from "../../../src/format";
 import { getRfq, simulateResponses } from "../../../src/rfq";
+import { Callout, MOTION, SectionHeader } from "../../../src/design";
 
 export const dynamic = "force-dynamic";
 
@@ -9,21 +10,21 @@ export default async function RfqSent({ params }: { params: Promise<{ id: string
   const rfq = getRfq((await params).id);
   const responses = rfq ? simulateResponses(rfq) : [];
   return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Request recorded (simulated)</h1>
-      <p className="rounded bg-amber-50 p-3 text-sm text-amber-900">SIMULATED: stored in the demo only and not sent to any supplier. The responses below are illustrative, generated from catalogue offers. They are not supplier quotations.</p>
+    <main className="space-y-8">
+      <SectionHeader as="h1" size="h1" className={MOTION.enter} eyebrow="Request for quotation" title="Request recorded (simulated)" />
+      <Callout tone="warning" role="note">SIMULATED: stored in the demo only and not sent to any supplier. The responses below are illustrative, generated from catalogue offers. They are not supplier quotations.</Callout>
       {!rfq ? <p>Request not found. Demo requests live in server memory and are lost on restart.</p> : (
         <>
-          <dl className="space-y-1 rounded-lg border border-slate-200 bg-white p-5 text-sm">
-            <div><dt className="inline text-slate-500">Reference: </dt><dd className="inline">{rfq.id}</dd></div>
-            <div><dt className="inline text-slate-500">Products: </dt><dd className="inline">{rfq.solutionIds.map((id) => getView(id)?.name ?? id).join("; ")}</dd></div>
-            <div><dt className="inline text-slate-500">Company: </dt><dd className="inline">{rfq.companyName}, {rfq.contactName}</dd></div>
-            <div><dt className="inline text-slate-500">Quantity: </dt><dd className="inline">{rfq.quantity}</dd></div>
+          <dl className="surface-glass-dense pad-comfortable num space-y-1.5 text-sm text-fg">
+            <div><dt className="inline text-fg-muted">Reference: </dt><dd className="inline">{rfq.id}</dd></div>
+            <div><dt className="inline text-fg-muted">Products: </dt><dd className="inline">{rfq.solutionIds.map((id) => getView(id)?.name ?? id).join("; ")}</dd></div>
+            <div><dt className="inline text-fg-muted">Company: </dt><dd className="inline">{rfq.companyName}, {rfq.contactName}</dd></div>
+            <div><dt className="inline text-fg-muted">Quantity: </dt><dd className="inline">{rfq.quantity}</dd></div>
           </dl>
-          <h2 className="font-semibold">Illustrative supplier responses</h2>
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table className="w-full min-w-[680px] text-sm">
-              <thead><tr className="border-b border-slate-200 text-left align-top"><th className="w-36 p-3" />{responses.map((r) => <th key={r.solutionId} className="p-3"><span className="text-xs font-normal uppercase text-slate-500">{r.supplierName}</span><br />{getView(r.solutionId)?.name}</th>)}</tr></thead>
+          <h2 className="type-h3">Illustrative supplier responses</h2>
+          <div className="surface-glass-dense scroll-x p-0">
+            <table className="data-table min-w-[680px]">
+              <thead><tr><th className="sticky-col w-36"><span className="sr-only">Attribute</span></th>{responses.map((r) => <th scope="col" key={r.solutionId}><span className="type-eyebrow font-normal">{r.supplierName}</span><br />{getView(r.solutionId)?.name}</th>)}</tr></thead>
               <tbody>
                 {([
                   ["Status", (r) => (r.status === "illustrative_quotation" ? "Illustrative quotation" : "Awaiting supplier")],
@@ -38,14 +39,14 @@ export default async function RfqSent({ params }: { params: Promise<{ id: string
                   ["Exclusions", (r) => r.exclusions.join("; ") || "None stated"],
                   ["Note", (r) => r.note],
                 ] as [string, (r: ReturnType<typeof simulateResponses>[number]) => string][]).map(([name, f]) => (
-                  <tr key={name} className="border-b border-slate-100 align-top"><td className="p-3 text-slate-500">{name}</td>{responses.map((r) => <td key={r.solutionId} className="p-3 text-xs">{f(r)}</td>)}</tr>
+                  <tr key={name}><th scope="row" className="sticky-col font-normal text-fg-muted">{name}</th>{responses.map((r) => <td key={r.solutionId} className="text-xs text-fg-secondary">{f(r)}</td>)}</tr>
                 ))}
               </tbody>
             </table>
           </div>
         </>
       )}
-      <Link href="/explore" className="underline">Back to catalogue</Link>
+      <Link href="/explore" className="btn btn-secondary">Back to catalogue</Link>
     </main>
   );
 }
