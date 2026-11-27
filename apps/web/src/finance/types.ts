@@ -44,6 +44,8 @@ export const ProcessSupport = z.object({
     frontier: z.array(z.object({ firmTermMonths: z.number(), maxMonthlyFee: maybe })),
     packages: z.array(z.object({ name: text, rationale: text, changes: z.array(z.object({ term: text, from: text, to: text })), mods: z.record(text, z.number().nullable()), verified: Verified })),
     note: text,
+    /** Each term's limit with everything else held fixed. */
+    currentOfferTable: z.array(z.object({ term: text, offered: maybe, limit: maybe, unit: text, direction: text, consequence: text })),
   })),
   supplierBriefs: z.array(z.object({ offerId: text, subject: text, shareable: z.array(text), optionalDisclosures: z.array(z.object({ label: text })), note: text })),
   unitEconomics: z.array(OptionRef.extend({

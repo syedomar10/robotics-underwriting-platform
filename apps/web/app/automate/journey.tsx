@@ -1,8 +1,10 @@
 "use client";
 
 import type { HandoffParams, SolutionMatch } from "@robo/contracts";
-import { useEffect, useState } from "react";
-import { STEPS_QUESTION, type Question } from "../../src/discovery/planner";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { DEMOS } from "../../src/discovery/demos";
+import { STEPS_QUESTION, nextQuestion, type Question } from "../../src/discovery/planner";
 import { emptyProfile, Profile, type Fact } from "../../src/discovery/profile";
 import type { Outcome } from "../../src/domain/pipeline";
 import { stepForSolution } from "../../src/domain/preselection";
@@ -22,9 +24,13 @@ const GREETING: Message = { from: "advisor", text: STEPS_QUESTION.question };
 const fresh = (): Session => ({ profile: emptyProfile(), messages: [GREETING], question: STEPS_QUESTION });
 const STORE = "advisor-session-v1";
 
-interface Props { preselected?: HandoffParams; selected?: { name: string; applications: string[] } }
+interface Props { preselected?: HandoffParams; selected?: { name: string; applications: string[] }; /** Id of a worked example to load and assess at once. */ example?: string }
 
-export function Journey({ preselected, selected }: Props) {
+export function Journey({ preselected, selected, example }: Props) {
+  const router = useRouter();
+  const ran = useRef(false);
+  /** While the worked example is open, the visitor's own saved session is left untouched. */
+  const viewingExample = useRef(false);
   const [session, setSession] = useState<Session>(fresh);
   const [stage, setStage] = useState<StageName>("Discover");
   const [chosenFocus, setFocus] = useState<string>();
@@ -47,11 +53,30 @@ export function Journey({ preselected, selected }: Props) {
     fetch("/api/pool").then((r) => (r.ok ? r.json() : undefined)).then((b) => setPool(b?.matches)).catch(() => setPool(undefined));
   }, []);
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || viewingExample.current) return;
     try {
       localStorage.setItem(STORE, JSON.stringify(session));
     } catch {}
   }, [session, loaded]);
+
+  // The worked example: load the company, underwrite it and open the results.
+  useEffect(() => {
+    if (!loaded || !example || ran.current) return;
+    const demo = DEMOS.find((d) => d.id === example);
+    if (!demo) return;
+    ran.current = true;
+    viewingExample.current = true;
+    const profile = structuredClone(demo.profile);
+    const question = nextQuestion(profile);
+    setSession({ profile, question, messages: [{ from: "advisor", text: `Loaded: ${demo.story}` }] });
+    setFocus(undefined);
+    setStage("Decide");
+    void assess(profile).then((next) => {
+      if (!next) setStage("Discover");
+      router.replace("/automate", { scroll: false });
+    });
+    // Runs once per visit, when the saved session has been read.
+  }, [loaded, example]);
 
   /** Any change to the facts invalidates the previous decision. */
   const update = (next: Session) => {
@@ -59,6 +84,9 @@ export function Journey({ preselected, selected }: Props) {
     setSession(next);
   };
   const restart = (next: Session = fresh()) => {
+    // A new company must not stay tied to an earlier marketplace selection.
+    if (preselected) router.replace("/automate", { scroll: false });
+    viewingExample.current = false;
     setSession(next);
     setOutcome(undefined);
     setFocus(undefined);
@@ -138,7 +166,8 @@ export function Journey({ preselected, selected }: Props) {
       {stage === "Discover" && <Discover pool={pool} session={session} update={update} restart={restart} onNext={() => setStage("Diagnose")} />}
       {stage === "Diagnose" && <Diagnose pool={pool} profile={session.profile} focus={focus} setFocus={(id) => { setFocus(id); setOutcome(undefined); }} busy={busy} onNext={() => { setStage("Finance"); window.scrollTo({ top: 0 }); }} onBack={() => setStage("Discover")} />}
       {stage === "Finance" && <FinanceIntake profile={session.profile} outcome={outcome} busy={busy} onChange={(profile) => update({ ...session, profile })} onNext={decide} onBack={() => setStage("Diagnose")} />}
-      {stage === "Decide" && outcome && <Decide outcome={outcome} request={{ profile: session.profile, focusStepId: focus, preselected }} change={change} busy={busy} onAnswer={answer} onApproveLimits={approveLimits} onNext={() => setStage("Plan")} onBack={() => setStage("Discover")} />}
+      {stage === "Decide" && !outcome && busy && <p className="animate-pulse py-24 text-center text-slate-600">Matching solutions and underwriting the company…</p>}
+      {stage === "Decide" && outcome && <Decide outcome={outcome} request={{ profile: session.profile, focusStepId: focus, preselected }} change={change} busy={busy} onAnswer={answer} onApproveLimits={approveLimits} onCompleteProfile={() => { setStage("Finance"); window.scrollTo({ top: 0 }); }} onNext={() => setStage("Plan")} onBack={() => setStage("Discover")} />}
       {stage === "Plan" && outcome && <Plan outcome={outcome} selectedOfferId={preselected?.offerId} />}
     </main>
   );

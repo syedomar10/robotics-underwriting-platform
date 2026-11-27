@@ -4,7 +4,7 @@ import type { CommercialOffer } from "@robo/contracts";
 import { useState } from "react";
 import { MODEL_NAME } from "../../../src/domain/labels";
 import type { ProcessSupport } from "../../../src/finance/types";
-import { compact, money, niceTicks, percentage } from "./format";
+import { byUnit, compact, money, niceTicks, percentage } from "./format";
 import { useWidth } from "./use-size";
 
 export interface Terms { offerId: string; minCommitmentMonths: number; monthlyFee: number }
@@ -48,6 +48,9 @@ export function FrontierChart({ support, offers, original, currency, tested, pas
   const y = (v: number) => HEIGHT - PAD.bottom - (v / top) * (HEIGHT - PAD.top - PAD.bottom);
   const path = points.map((p, i) => `${i ? "L" : "M"}${x(p.firmTermMonths)},${y(p.maxMonthlyFee)}`).join("");
   const value = draft ?? { term, fee: Math.round(fee) };
+  // Terms for which the engine found no permissible fee at all.
+  const lastPermissible = points.at(-1)?.firmTermMonths;
+  const barred = co.frontier.find((p) => p.maxMonthlyFee === null && lastPermissible !== undefined && p.firmTermMonths > lastPermissible);
 
   return (
     <div className="space-y-4">
@@ -64,6 +67,13 @@ export function FrontierChart({ support, offers, original, currency, tested, pas
               <text x={width - PAD.right} y={HEIGHT - 3} textAnchor="end" className="fill-slate-500 text-[10px]">firm term, months</text>
               <path d={`${path}L${x(points.at(-1)!.firmTermMonths)},${y(0)}L${x(points[0]!.firmTermMonths)},${y(0)}Z`} fill="#c6f432" opacity="0.12" />
               <path d={path} fill="none" stroke="#c6f432" strokeWidth="2.5" />
+              {barred && lastPermissible !== undefined && (
+                <g>
+                  <rect x={x(lastPermissible)} y={PAD.top} width={Math.max(0, x(maxTerm) - x(lastPermissible))} height={y(0) - PAD.top} fill="#f43f5e" opacity="0.12" />
+                  <line x1={x(lastPermissible)} x2={x(lastPermissible)} y1={PAD.top} y2={y(0)} stroke="#fb7185" strokeDasharray="5 4" />
+                  <text x={x(maxTerm) - 6} y={PAD.top + 16} textAnchor="end" className="fill-rose-300 text-[11px] font-semibold">No fee passes beyond {lastPermissible} months</text>
+                </g>
+              )}
               {points.map((p) => <circle key={p.firmTermMonths} cx={x(p.firmTermMonths)} cy={y(p.maxMonthlyFee)} r="4.5" fill="#c6f432" stroke="#0f172a" strokeWidth="2"><title>{`${p.firmTermMonths} months: up to ${money(p.maxMonthlyFee, currency)} per month`}</title></circle>)}
               <g><circle cx={x(term)} cy={y(fee)} r="7" fill="#f43f5e" stroke="#f8fafc" strokeWidth="2" /><text x={x(term) - 10} y={y(fee) - 12} textAnchor="end" className="fill-white text-[11px] font-bold">✕ Supplier offer</text></g>
               {tested?.offerId === co.offerId && <g><circle cx={x(Math.min(maxTerm, tested.minCommitmentMonths))} cy={y(Math.min(top, tested.monthlyFee))} r="6" fill={passes ? "#c6f432" : "#0f172a"} stroke="#fbbf24" strokeWidth="3" /><text x={x(Math.min(maxTerm, tested.minCommitmentMonths)) + 10} y={y(Math.min(top, tested.monthlyFee)) + 4} className="text-[11px] font-bold" fill="#fbbf24">Your test{passes === undefined ? "" : passes ? " ✓" : " ✕"}</text></g>}
@@ -97,6 +107,15 @@ export function FrontierChart({ support, offers, original, currency, tested, pas
           <p className="text-[11px] text-slate-500">{co.note}</p>
         </div>
       </div>
+      {co.currentOfferTable.length > 0 && (
+        <div className="overflow-x-auto">
+          <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">How far each term alone would have to move</p>
+          <table className="mt-2 w-full min-w-[560px] text-left text-xs text-slate-300">
+            <thead className="text-slate-500"><tr><th className="py-1 pr-3">Term</th><th className="pr-3">Offered</th><th className="pr-3">Limit</th><th>Consequence</th></tr></thead>
+            <tbody>{co.currentOfferTable.map((r) => <tr key={r.term} className="border-t border-slate-800 align-top"><td className="py-1.5 pr-3 font-medium text-white">{r.term}</td><td className="pr-3 tabular-nums">{byUnit(r.offered, r.unit, currency)}</td><td className="pr-3 tabular-nums">{r.limit === null ? "none alone" : `${r.direction === "at_most" ? "≤" : "≥"} ${byUnit(r.limit, r.unit, currency)}`}</td><td className="text-slate-400">{r.consequence}</td></tr>)}</tbody>
+          </table>
+        </div>
+      )}
       {brief && (
         <details className="rounded-xl border border-slate-700 p-3 text-xs text-slate-300">
           <summary className="cursor-pointer font-semibold text-white">Supplier negotiation brief</summary>

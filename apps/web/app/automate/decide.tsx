@@ -22,9 +22,10 @@ interface Props {
   onApproveLimits: (changes: Record<string, Fact["value"] | undefined>) => void;
   onNext: () => void;
   onBack: () => void;
+  onCompleteProfile: () => void;
 }
 
-export function Decide({ outcome, request, change, busy, onAnswer, onApproveLimits, onNext, onBack }: Props) {
+export function Decide({ outcome, request, change, busy, onAnswer, onApproveLimits, onNext, onBack, onCompleteProfile }: Props) {
   const { recommendation: r, gates, analysis, interventions, register } = outcome;
   const unit = String(request.profile.facts["line.unitName"]?.value ?? "units");
   const asked = analysis.steps.find((s) => s.id === analysis.requestedStepId)?.name;
@@ -51,7 +52,7 @@ export function Decide({ outcome, request, change, busy, onAnswer, onApproveLimi
 
       {/* Wider than the page column: the terminal is the centrepiece. */}
       <div className="relative left-1/2 w-[min(96vw,90rem)] -translate-x-1/2">
-        <Terminal outcome={outcome} profile={request.profile} busy={busy} selectedOfferId={request.preselected?.offerId} onApproveLimits={onApproveLimits} />
+        <Terminal outcome={outcome} profile={request.profile} busy={busy} selectedOfferId={request.preselected?.offerId} onApproveLimits={onApproveLimits} onCompleteProfile={onCompleteProfile} />
       </div>
 
       <Card>

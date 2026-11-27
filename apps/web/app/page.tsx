@@ -18,6 +18,9 @@ export default function Landing() {
           <p className="mt-2 text-slate-600">Know what you need? Browse robots, compare specifications and acquisition offers.</p>
         </a>
       </div>
+      <Link href="/automate?example=schweinfurt" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-signal p-5 transition hover:-translate-y-0.5 hover:shadow-xl">
+        <span><span className="block text-lg font-bold">See a complete worked example →</span><span className="text-sm">A fictitious bearing-parts maker in Schweinfurt: diagnosis, financial graphs, decision and plan in one click.</span></span>
+      </Link>
       <ol className="grid gap-4 text-sm sm:grid-cols-5">
         {["Question every requirement", "Eliminate", "Simplify and optimise", "Accelerate", "Automate last"].map((s, i) => (
           <li key={s} className="border-t-2 border-ink pt-3"><span className="text-slate-400">0{i + 1}</span><br /><b>{s}</b></li>

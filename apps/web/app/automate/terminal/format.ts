@@ -4,7 +4,7 @@ import type { AcquisitionModel } from "@robo/contracts";
 export const MODEL_COLOR: Record<AcquisitionModel, string> = { purchase: "#3987e5", lease: "#d95926", rental: "#199e70", raas: "#9085e9" };
 
 export const money = (v: number, currency: string) => new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(v);
-export const compact = (v: number, currency: string) => new Intl.NumberFormat("en-GB", { style: "currency", currency, notation: "compact", maximumFractionDigits: 1 }).format(v);
+export const compact = (v: number, currency: string) => new Intl.NumberFormat("en-GB", { style: "currency", currency, notation: "compact", maximumFractionDigits: Math.abs(v) < 1000 ? 0 : 1 }).format(v);
 export const percentage = (v: number) => `${Math.round(v * 1000) / 10} %`;
 export const months = (v: number | null) => (v === null ? "Beyond horizon" : `${Math.round(v * 10) / 10} mo`);
 

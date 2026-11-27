@@ -77,6 +77,7 @@ export function FinanceIntake({ profile, outcome, busy, onChange, onNext, onBack
   }
 
   const rows = GROUPS.flatMap((g) => g.rows);
+  const missing = rows.filter((r) => r.required && !profile.facts[r.key]);
   const known = rows.filter((r) => profile.facts[r.key]).length;
 
   return (
@@ -108,6 +109,9 @@ export function FinanceIntake({ profile, outcome, busy, onChange, onNext, onBack
           </Card>
         ))}
       </div>
+      {missing.length > 0 && (
+        <p role="alert" className="rounded-lg bg-amber-100 px-4 py-3 text-sm"><b>No graphs yet without:</b> {missing.map((r) => globalField(r.key)!.label).join(", ")}. Fill these in above, otherwise the finance engine cannot run.</p>
+      )}
       <div className="flex flex-wrap justify-between gap-3">
         <Button variant="ghost" onClick={onBack}>← Back to diagnosis</Button>
         <Button onClick={onNext} disabled={busy}>{busy ? "Matching and underwriting…" : "Underwrite and decide →"}</Button>

@@ -76,7 +76,7 @@ export function Discover({ pool, session, update, restart, onNext }: Props) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-slate-500">Try an example (fictitious):</span>
           {DEMOS.map((d) => (
-            <Button key={d.id} variant="ghost" title={d.story} onClick={() => {
+            <Button key={d.id} variant="ghost" title={d.story} className={d.id === "schweinfurt" ? "!border-ink !bg-signal font-bold" : ""} onClick={() => {
               const p = structuredClone(d.profile);
               const q = nextQuestion(p, pool);
               restart({ profile: p, question: q, messages: [{ from: "advisor", text: `Loaded example: ${d.story} Review the facts, add your own, or run the diagnosis.` }, ...(q ? [{ from: "advisor" as const, text: q.question }] : [])] });

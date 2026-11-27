@@ -128,32 +128,12 @@ export function Comparison({ base, next, currency }: { base: Underwriting; next:
   );
 }
 
-const Fold = ({ title, children }: { title: string; children: React.ReactNode }) => <details className="border-t border-slate-800 py-2"><summary className="cursor-pointer text-sm font-semibold text-slate-200">{title}</summary><div className="mt-2 text-xs text-slate-300">{children}</div></details>;
+const Fold = ({ title, children }: { title: string; children: React.ReactNode }) => <details open className="border-t border-slate-800 py-2"><summary className="cursor-pointer text-sm font-semibold text-slate-200">{title}</summary><div className="mt-2 text-xs text-slate-300">{children}</div></details>;
 
-export function Details({ underwriting, focus, currency, label }: { underwriting: Underwriting; focus?: Option; currency: string; label: (field: string) => string }) {
-  const { result, support } = underwriting;
-  const p = support?.processes[0];
-  const ue = p?.unitEconomics.find((u) => u.ref === focus?.ref) ?? p?.unitEconomics[0];
-  const unit = (v: number | null) => (v === null ? "–" : new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 3 }).format(v));
+export function Details({ underwriting, label }: { underwriting: Underwriting; currency: string; label: (field: string) => string }) {
+  const { result } = underwriting;
   return (
     <div>
-      {ue && (
-        <Fold title="Unit economics: manual versus automated">
-          <div className="grid gap-3 md:grid-cols-2">
-            <table><tbody><tr><th colSpan={2} className="text-left text-white">Today (manual)</th></tr>{[["Labour cost per shift", unit(ue.manual.labourCostPerShift)], ["Per paid labour hour", unit(ue.manual.costPerPaidLabourHour)], ["Per productive line hour", unit(ue.manual.costPerProductiveLineHour)], [`Labour per good unit (${ue.unitName})`, unit(ue.manual.costPerGoodUnit)], ["Monthly labour cost", unit(ue.manual.monthlyLabourCost)]].map(([k, v]) => <tr key={k}><td className="pr-4 text-slate-400">{k}</td><td className="text-right tabular-nums">{v}</td></tr>)}</tbody></table>
-            <table><tbody><tr><th colSpan={2} className="text-left text-white">With the robot · {ue.name.split(" – ").at(-1)}</th></tr>{[["Paid labour hours left per month", ue.automated.remainingPaidLabourHoursPerMonth.toLocaleString("en-GB")], ["Operating cost per month", unit(ue.automated.operatingCostPerMonth)], ["Operating cost per good unit", unit(ue.automated.operatingCostPerGoodUnit)], ["All-in per month, incl. contract", unit(ue.automated.allInCostPerMonth)], ["All-in per good unit", unit(ue.automated.allInCostPerGoodUnit)]].map(([k, v]) => <tr key={k}><td className="pr-4 text-slate-400">{k}</td><td className="text-right tabular-nums">{v}</td></tr>)}</tbody></table>
-          </div>
-          <p className="mt-2 text-slate-500">{ue.basis}</p>
-        </Fold>
-      )}
-      {p && (
-        <Fold title="Order renewal, reliability and stress scenarios">
-          <ul className="list-disc space-y-1 pl-4">{p.thresholds.crossovers?.map((c) => <li key={c.meaning}>{c.meaning}</li>)}{p.thresholds.perOption?.filter((o) => o.minRenewalProbabilityToBeatManual !== null).map((o) => <li key={o.ref}>{o.name}: beats staying manual in the base case if renewal is at least {percentage(o.minRenewalProbabilityToBeatManual!)}</li>)}</ul>
-          <p className="mt-2 font-semibold text-white">If only part of the savings arrive (single contracts)</p>
-          <ul>{p.reliability.map((r) => <li key={r.savingsRealised}>{percentage(r.savingsRealised)} realised: {r.approvedName}</li>)}</ul>
-          <table className="mt-2 w-full"><thead className="text-left text-slate-500"><tr><th>Discounted NPV</th><th>Base</th><th>Downside</th><th>Early order loss</th></tr></thead><tbody>{p.scenarios.map((s) => <tr key={s.ref} className="border-t border-slate-800"><td className="py-0.5 pr-2">{s.name}</td><td className="tabular-nums">{money(s.npvBase, currency)}</td><td className="tabular-nums">{money(s.npvDownside, currency)}</td><td className="tabular-nums">{money(s.npvEarlyOrderLoss, currency)}</td></tr>)}</tbody></table>
-        </Fold>
-      )}
       <Fold title={`What the engine asks next (${result.dataRequests.length})`}><ul className="space-y-1">{result.dataRequests.map((d) => <li key={d.field}><b className={d.impact === "minor" ? "text-slate-300" : "text-amber-300"}>{label(d.field)}</b> <span className="text-slate-500">({d.impact})</span> {d.reason}</li>)}</ul></Fold>
       <Fold title={`Assumptions the engine applied (${result.assumptionsApplied.length})`}><ul className="space-y-1">{result.assumptionsApplied.map((a) => <li key={a.name}><b className="text-white">{a.name.split(".").at(-1)}</b> = {a.value}. {a.reason}</li>)}</ul></Fold>
       <Fold title="Limitations and warnings"><ul className="list-disc space-y-1 pl-4">{result.warnings.map((w) => <li key={w}>{w}</li>)}<li>Cash flows are pre-tax and incremental to continuing manually. They are not your company&rsquo;s cash balance.</li><li>low and high estimates are read as the absolute range.</li></ul></Fold>
