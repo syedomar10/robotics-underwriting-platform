@@ -33,20 +33,20 @@ export function Decide({ outcome, request, change, busy, onAnswer, onApproveLimi
 
   return (
     <div className="space-y-5">
-      {change && <p role="status" className="rounded-lg border-2 border-ink bg-signal px-4 py-2 text-sm font-semibold">{change}</p>}
-      <div className="space-y-4 rounded-2xl bg-ink p-5 text-white sm:p-6">
+      {change && <p role="status" className="callout tone-accent font-semibold text-fg">{change}</p>}
+      <div className="surface-glass radius-panel space-y-4 p-5 sm:p-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-white/60">{r.provisional && r.action ? "Provisional decision" : "Decision"}</p>
+          <p className="type-eyebrow text-fg-muted">{r.provisional && r.action ? "Provisional decision" : "Decision"}</p>
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{r.headline}</h1>
         </div>
         <DecisionLadder decision={r.decision} />
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
-          <div className="rounded-xl bg-white/10 p-3"><dt className="text-white/60">You asked to automate</dt><dd className="font-semibold">{asked ?? "No specific step"}</dd></div>
-          <div className="rounded-xl bg-white/10 p-3"><dt className="text-white/60">{analysis.constraint?.shortfall ? "What limits the line" : "Slowest step"}</dt><dd className="font-semibold">{actual ? `${actual.name}${actual.capacityPerHour ? ` · ${rate(actual.capacityPerHour)} ${unit}/h` : ""}${analysis.constraint?.certain ? "" : " (provisional)"}` : "Not yet known"}</dd></div>
-          <div className="rounded-xl bg-white/10 p-3"><dt className="text-white/60">{r.action ? "Solution and acquisition model" : "Capital to commit now"}</dt><dd className="font-semibold">{r.action ? `${r.action.solution}, ${r.action.acquisition ? MODEL_NAME[r.action.acquisition.model] : "model not determined"}` : "None"}</dd></div>
+          <div className="rounded-xl bg-hover p-3"><dt className="text-fg-muted">You asked to automate</dt><dd className="font-semibold">{asked ?? "No specific step"}</dd></div>
+          <div className="rounded-xl bg-hover p-3"><dt className="text-fg-muted">{analysis.constraint?.shortfall ? "What limits the line" : "Slowest step"}</dt><dd className="font-semibold">{actual ? `${actual.name}${actual.capacityPerHour ? ` · ${rate(actual.capacityPerHour)} ${unit}/h` : ""}${analysis.constraint?.certain ? "" : " (provisional)"}` : "Not yet known"}</dd></div>
+          <div className="rounded-xl bg-hover p-3"><dt className="text-fg-muted">{r.action ? "Solution and acquisition model" : "Capital to commit now"}</dt><dd className="font-semibold">{r.action ? `${r.action.solution}, ${r.action.acquisition ? MODEL_NAME[r.action.acquisition.model] : "model not determined"}` : "None"}</dd></div>
         </dl>
       </div>
-      {r.provisional && <p className="rounded-lg border border-amber-400 bg-amber-100 px-4 py-3 text-sm font-semibold">The finance engine is still a placeholder. Every financial figure and verdict below is illustrative. Do not commit capital on it.</p>}
+      {r.provisional && <p className="rounded-lg border border-warning-line bg-warning-subtle px-4 py-3 text-sm font-semibold">The finance engine is still a placeholder. Every financial figure and verdict below is illustrative. Do not commit capital on it.</p>}
 
       <GateStrip gates={gates} />
 
@@ -73,7 +73,7 @@ export function Decide({ outcome, request, change, busy, onAnswer, onApproveLimi
           <Eyebrow>Principal risks</Eyebrow>
           {r.risks.length ? (
             <ul className="mt-2 space-y-2 text-sm">{r.risks.map((x, i) => <li key={i} className="flex items-start gap-2"><Badge tone={x.severity === "high" ? "bad" : x.severity === "medium" ? "warn" : "mute"}>{x.source}</Badge><span>{x.text}</span></li>)}</ul>
-          ) : <p className="mt-2 text-sm text-slate-500">None identified for a specific solution.</p>}
+          ) : <p className="mt-2 text-sm text-fg-muted">None identified for a specific solution.</p>}
         </Card>
       </div>
 
@@ -106,7 +106,7 @@ function AiCommentary({ request }: { request: unknown }) {
         <Eyebrow>AI engineering commentary · cannot change any gate</Eyebrow>
         {!d && <Button variant="ghost" onClick={load} disabled={state.busy}>{state.busy ? "Writing…" : "Explain suitability and integration"}</Button>}
       </div>
-      {state.error && <p className="mt-2 text-sm text-rose-700">{state.error}</p>}
+      {state.error && <p className="mt-2 text-sm text-critical">{state.error}</p>}
       {d && (
         <div className="mt-3 space-y-3 text-sm">
           <p>{d.summary}</p>
@@ -115,7 +115,7 @@ function AiCommentary({ request }: { request: unknown }) {
             <div><b>Integration on site</b><List items={d.integration} /></div>
             <div><b>Still to check</b><List items={d.uncertainties} /></div>
           </div>
-          <p className="text-xs text-slate-400">Generated by {d.model}. Verify before acting.</p>
+          <p className="text-xs text-fg-muted">Generated by {d.model}. Verify before acting.</p>
         </div>
       )}
     </Card>

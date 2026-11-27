@@ -26,7 +26,7 @@ export function Products({ outcome, selectedOfferId }: { outcome: Outcome; selec
         <section key={g.key}>
           <h2 className="text-lg font-bold">{g.title}</h2>
           {g.items.length === 0 ? (
-            <p className="mt-2 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-600">{g.key === "focus" ? matching.message : "The marketplace lists no suitable solution."} <a className="underline" href="/marketplace" target="_blank" rel="noreferrer">Browse the marketplace ↗</a></p>
+            <p className="mt-2 rounded-xl border border-dashed border-line-strong p-4 text-sm text-fg-secondary">{g.key === "focus" ? matching.message : "The marketplace lists no suitable solution."} <a className="underline" href="/marketplace" target="_blank" rel="noreferrer">Browse the marketplace ↗</a></p>
           ) : (
             <>
               <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -44,7 +44,7 @@ export function Products({ outcome, selectedOfferId }: { outcome: Outcome; selec
         </section>
       ))}
       {matching.excluded.length > 0 && (
-        <details className="text-sm text-slate-600"><summary className="cursor-pointer font-medium">Excluded by mandatory requirements ({matching.excluded.length})</summary>
+        <details className="text-sm text-fg-secondary"><summary className="cursor-pointer font-medium">Excluded by mandatory requirements ({matching.excluded.length})</summary>
           <ul className="mt-2 list-disc pl-5">{matching.excluded.slice(0, EXCLUDED).map((e, i) => <li key={i}><b>{e.solutionName}</b> ({e.supplierName}): {e.reasons.join("; ")}</li>)}
             {matching.excluded.length > EXCLUDED && <li>and {matching.excluded.length - EXCLUDED} more</li>}</ul>
         </details>

@@ -41,7 +41,7 @@ export function DecisionLadder({ decision }: { decision: Decision }) {
   return (
     <ol className="grid grid-cols-5 gap-1" aria-label={`Decision: ${decision}`}>
       {LADDER.map((d) => (
-        <li key={d.id} aria-current={d.id === decision ? "true" : undefined} className={`rounded-lg px-1 py-2 text-center ${d.id === decision ? "bg-signal text-ink shadow-lg" : "bg-white/10 text-white/50"}`}>
+        <li key={d.id} aria-current={d.id === decision ? "true" : undefined} className={`rounded-lg px-1 py-2 text-center ${d.id === decision ? "bg-accent text-accent-contrast shadow-lg" : "bg-hover text-fg-muted"}`}>
           <span className="block text-xs font-bold sm:text-sm">{d.label}</span>
           <span className="hidden text-[11px] sm:block">{d.meaning}</span>
         </li>
@@ -51,25 +51,25 @@ export function DecisionLadder({ decision }: { decision: Decision }) {
 }
 
 const GATE: Record<GateStatus, { icon: "check" | "warn" | "cross" | "unknown"; ring: string; text: string }> = {
-  pass: { icon: "check", ring: "bg-emerald-600 text-white", text: "Pass" },
-  conditional: { icon: "warn", ring: "bg-amber-400 text-ink", text: "Conditional" },
-  fail: { icon: "cross", ring: "bg-rose-600 text-white", text: "Fail" },
-  unknown: { icon: "unknown", ring: "bg-slate-300 text-ink", text: "Unknown" },
+  pass: { icon: "check", ring: "bg-positive text-fg", text: "Pass" },
+  conditional: { icon: "warn", ring: "bg-warning text-accent-contrast", text: "Conditional" },
+  fail: { icon: "cross", ring: "bg-critical text-fg", text: "Fail" },
+  unknown: { icon: "unknown", ring: "bg-fg-faint text-fg", text: "Unknown" },
 };
 
 export function GateStrip({ gates }: { gates: Gate[] }) {
   return (
     <ol className="grid gap-3 md:grid-cols-5">
       {gates.map((g) => (
-        <li key={g.id} className="relative rounded-2xl border border-slate-200 bg-white p-4">
+        <li key={g.id} className="surface-glass-dense relative p-4">
           <div className="flex items-center gap-3 md:flex-col md:items-start">
             <span className={`grid size-10 shrink-0 place-items-center rounded-full ${GATE[g.status].ring}`}><Icon name={GATE[g.status].icon} /></span>
             <div>
               <h3 className="text-sm font-bold leading-tight">{g.title}</h3>
-              <p className="text-xs font-semibold text-slate-500">{GATE[g.status].text}{g.placeholder ? " · placeholder" : ""}</p>
+              <p className="text-xs font-semibold text-fg-muted">{GATE[g.status].text}{g.placeholder ? " · placeholder" : ""}</p>
             </div>
           </div>
-          <details className="mt-2 text-xs text-slate-600">
+          <details className="mt-2 text-xs text-fg-secondary">
             <summary className="cursor-pointer font-medium">Why</summary>
             <ul className="mt-1 space-y-1">{g.findings.map((f) => <li key={f}>{f}</li>)}</ul>
           </details>
@@ -99,10 +99,10 @@ function fit(i: Intervention): { text: string; tone: "good" | "warn" | "bad" | "
 }
 
 const MARKER: Record<Scenario["id"], string> = {
-  typical: "border-solid border-rose-600",
-  peak: "border-dashed border-rose-600",
-  future: "border-solid border-violet-700",
-  future_peak: "border-dashed border-violet-700",
+  typical: "border-solid border-critical-line",
+  peak: "border-dashed border-critical-line",
+  future: "border-solid border-accent",
+  future_peak: "border-dashed border-accent",
 };
 
 /** Line output per option against the pace each demand scenario requires. One measure, one axis. */
@@ -114,7 +114,7 @@ export function InterventionChart({ interventions, scenarios, unit, recommended 
   return (
     <div>
       {scenarios.length > 0 && (
-        <p className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+        <p className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-fg-secondary">
           {scenarios.map((s) => <span key={s.id}><span className={`mr-1 inline-block h-3 w-0 border-l-2 align-middle ${MARKER[s.id]}`} />{s.label}: {rate(s.requiredPerHour)} {unit}/h</span>)}
           <span>Bars show good output of the whole line per scheduled hour</span>
         </p>
@@ -124,7 +124,7 @@ export function InterventionChart({ interventions, scenarios, unit, recommended 
           const pick = i.id === recommended;
           const badge = fit(i);
           return (
-            <li key={i.id} className={`grid gap-2 py-3 lg:grid-cols-[18rem_1fr] ${pick ? "-mx-3 rounded-xl bg-signal/25 px-3" : ""}`}>
+            <li key={i.id} className={`grid gap-2 py-3 lg:grid-cols-[18rem_1fr] ${pick ? "-mx-3 rounded-xl bg-accent-subtle px-3" : ""}`}>
               <div>
                 <p className="text-sm font-semibold">{i.title}</p>
                 <div className="mt-1 flex flex-wrap gap-1">
@@ -137,21 +137,21 @@ export function InterventionChart({ interventions, scenarios, unit, recommended 
               <div>
                 <div className="relative h-6" title={i.lineCapacity !== undefined ? `${i.title}: ${rate(i.lineCapacity)} ${unit}/h` : `${i.title}: not yet quantifiable`}>
                   {i.lineCapacity !== undefined ? (
-                    <div className={`absolute inset-y-1 left-0 rounded-r ${pick ? "bg-ink" : "bg-slate-400"} ${i.evidence === "ceiling" ? "opacity-60" : ""}`} style={{ width: at(i.lineCapacity) }} />
+                    <div className={`absolute inset-y-1 left-0 rounded-r ${pick ? "bg-accent" : "bg-fg-faint"} ${i.evidence === "ceiling" ? "opacity-60" : ""}`} style={{ width: at(i.lineCapacity) }} />
                   ) : (
-                    <div className="absolute inset-y-1 left-0 w-full rounded border border-dashed border-slate-300" />
+                    <div className="absolute inset-y-1 left-0 w-full rounded border border-dashed border-line-strong" />
                   )}
                   {i.lineCapacity !== undefined && scenarios.map((s) => <span key={s.id} className={`absolute inset-y-0 border-l-2 ${MARKER[s.id]}`} style={{ left: at(s.requiredPerHour) }} />)}
                 </div>
-                <p className="text-xs text-slate-600">{i.lineCapacity !== undefined && <b className="text-ink">{rate(i.lineCapacity)} {unit}/h. </b>}{i.detail}</p>
-                {i.needs.length > 0 && <p className="text-xs text-amber-800">Needs: {i.needs.join("; ")}</p>}
+                <p className="text-xs text-fg-secondary">{i.lineCapacity !== undefined && <b className="text-fg">{rate(i.lineCapacity)} {unit}/h. </b>}{i.detail}</p>
+                {i.needs.length > 0 && <p className="text-xs text-warning">Needs: {i.needs.join("; ")}</p>}
               </div>
             </li>
           );
         })}
       </ul>
       {ruledOut.length > 0 && (
-        <details className="mt-2 text-sm text-slate-600">
+        <details className="mt-2 text-sm text-fg-secondary">
           <summary className="cursor-pointer font-medium">Ruled out ({ruledOut.length})</summary>
           <ul className="mt-1 list-disc pl-5">{ruledOut.map((i) => <li key={i.id}><b>{i.title}:</b> {i.detail}</li>)}</ul>
         </details>
@@ -163,7 +163,7 @@ export function InterventionChart({ interventions, scenarios, unit, recommended 
 /** Schematic drawing, not a product photo. */
 function Glyph({ cell }: { cell: boolean }) {
   return (
-    <svg viewBox="0 0 120 70" className="h-20 w-full text-slate-500" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 120 70" className="h-20 w-full text-fg-muted" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {cell && <rect x="10" y="6" width="100" height="60" rx="6" strokeDasharray="5 5" strokeWidth="2" />}
       <path d="M42 60h34M59 60V43L80 24l20 8v10M94 42h12" />
       <circle cx="59" cy="43" r="4" fill="var(--color-signal)" />
@@ -191,7 +191,7 @@ function Picture({ id, name, cell }: { id: string; name: string; cell: boolean }
         {!ready && <Glyph cell={cell} />}
         {state !== "missing" && <img ref={settle} src={productImage(id)} alt={name} loading="lazy" onLoad={() => setState("ready")} onError={() => setState("missing")} className={`absolute inset-0 size-full object-contain pt-2 ${ready ? "" : "opacity-0"}`} />}
       </div>
-      {ready && <figcaption className="pb-1 text-center text-[10px] text-slate-500">Marketplace picture, may be an illustration · credits on the listing</figcaption>}
+      {ready && <figcaption className="pb-1 text-center text-[10px] text-fg-muted">Marketplace picture, may be an illustration · credits on the listing</figcaption>}
     </figure>
   );
 }
@@ -210,26 +210,26 @@ export function ProductCard({ match, role, notes = [], selectedOfferId, preferre
   ];
   const href = `/marketplace/solutions/${encodeURIComponent(s.id)}`;
   return (
-    <article className={`flex flex-col overflow-hidden rounded-2xl border-2 bg-white ${role === "selected" ? "border-ink shadow-lg" : "border-slate-200"}`}>
-      <div className={`relative px-4 pt-3 ${role === "selected" ? "bg-signal/30" : "bg-slate-100"}`}>
+    <article className={`flex flex-col overflow-hidden surface-glass-dense ${role === "selected" ? "border-accent-line shadow-[0_0_0_1px_var(--accent-border),var(--shadow-raised)]" : ""}`}>
+      <div className={`relative px-4 pt-3 ${role === "selected" ? "bg-accent-subtle" : "bg-raised"}`}>
         {role && <span className="absolute left-3 top-3 z-10"><Badge tone={role === "selected" ? "good" : "mute"}>{{ selected: "★ Selected", alternative: "Alternative", later: "Not recommended yet" }[role]}</Badge></span>}
         <Picture id={s.id} name={s.name} cell={s.isCompleteCell} />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>
           <h3 className="font-bold leading-tight">{s.name}</h3>
-          <p className="text-sm text-slate-500">{supplier.name} · {supplier.country}</p>
+          <p className="text-sm text-fg-muted">{supplier.name} · {supplier.country}</p>
           <div className="mt-1 flex flex-wrap gap-1"><Badge tone={s.isCompleteCell ? "good" : "warn"}>{s.isCompleteCell ? "Complete cell" : "Needs integration"}</Badge><Badge>{s.isDemoData ? "Illustrative data" : "Public specs, unverified"}</Badge></div>
         </div>
         <dl className="grid grid-cols-3 gap-2 text-xs">
-          {specs.map(([k, v]) => <div key={k}><dt className="text-slate-500">{k}</dt><dd className={v ? "font-semibold" : "text-slate-400"}>{v ?? "not published"}</dd></div>)}
+          {specs.map(([k, v]) => <div key={k}><dt className="text-fg-muted">{k}</dt><dd className={v ? "font-semibold" : "text-fg-muted"}>{v ?? "not published"}</dd></div>)}
         </dl>
         <ul className="space-y-1 text-sm">
           {offers.map((o) => (
             <li key={o.id}>
               <details>
-                <summary className="cursor-pointer"><b>{MODEL_NAME[o.acquisitionModel]}</b> <span className="text-slate-500">· {pretty(o.priceStatus)}</span>{o.id === preferredOfferId && <> <Badge tone="good">finance engine&rsquo;s choice</Badge></>}{o.id === selectedOfferId && <> <Badge>your selection</Badge></>}</summary>
-                <ul className="ml-4 mt-1 text-xs text-slate-600">
+                <summary className="cursor-pointer"><b>{MODEL_NAME[o.acquisitionModel]}</b> <span className="text-fg-muted">· {pretty(o.priceStatus)}</span>{o.id === preferredOfferId && <> <Badge tone="good">finance engine&rsquo;s choice</Badge></>}{o.id === selectedOfferId && <> <Badge>your selection</Badge></>}</summary>
+                <ul className="ml-4 mt-1 text-xs text-fg-secondary">
                   {o.charges.map((x) => <li key={x.label}>{x.label}: {x.amount.amount.toLocaleString("en-GB")} {x.amount.currency} ({pretty(x.timing)})</li>)}
                   {!o.charges.length && <li>Price on request</li>}
                 </ul>
@@ -237,10 +237,10 @@ export function ProductCard({ match, role, notes = [], selectedOfferId, preferre
             </li>
           ))}
         </ul>
-        {notes.length > 0 && <details className="text-xs text-slate-600"><summary className="cursor-pointer font-medium">Check before relying on it</summary><ul className="mt-1 list-disc pl-4">{notes.map((n) => <li key={n}>{n}</li>)}</ul></details>}
+        {notes.length > 0 && <details className="text-xs text-fg-secondary"><summary className="cursor-pointer font-medium">Check before relying on it</summary><ul className="mt-1 list-disc pl-4">{notes.map((n) => <li key={n}>{n}</li>)}</ul></details>}
         <div className="mt-auto flex flex-wrap gap-2 pt-1">
-          <a href={href} target="_blank" rel="noreferrer" className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-white">View in marketplace ↗</a>
-          <a href={`/marketplace/rfq?solutionId=${encodeURIComponent(s.id)}${own(selectedOfferId ?? preferredOfferId) ? `&offerId=${encodeURIComponent(own(selectedOfferId ?? preferredOfferId)!)}` : ""}`} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium">Quote form (simulated) ↗</a>
+          <a href={href} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">View in marketplace ↗</a>
+          <a href={`/marketplace/rfq?solutionId=${encodeURIComponent(s.id)}${own(selectedOfferId ?? preferredOfferId) ? `&offerId=${encodeURIComponent(own(selectedOfferId ?? preferredOfferId)!)}` : ""}`} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm">Quote form (simulated) ↗</a>
         </div>
       </div>
     </article>

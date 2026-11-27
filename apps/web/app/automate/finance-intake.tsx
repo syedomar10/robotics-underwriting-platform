@@ -84,17 +84,17 @@ export function FinanceIntake({ profile, outcome, busy, onChange, onNext, onBack
     <div className="space-y-5">
       <div>
         <h1 className="text-3xl font-bold">Your financial profile</h1>
-        <p className="mt-1 text-slate-600">What you already told us is filled in. Leave anything you don&rsquo;t know blank: we show what the finance engine does then, and never invent it. {known} of {rows.length} provided.</p>
+        <p className="mt-1 text-fg-secondary">What you already told us is filled in. Leave anything you don&rsquo;t know blank: we show what the finance engine does then, and never invent it. {known} of {rows.length} provided.</p>
       </div>
       <Card>
         <Eyebrow>Tell us in your own words</Eyebrow>
         <form className="mt-2 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); void tell(); }}>
-          <textarea aria-label="Describe your finances" value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={4000} placeholder="e.g. We have about €90,000 to invest, must keep €300,000 in the bank, and our orders are secured for 9 months." className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <textarea aria-label="Describe your finances" value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={4000} placeholder="e.g. We have about €90,000 to invest, must keep €300,000 in the bank, and our orders are secured for 9 months." className="field flex-1 resize-none" />
           <Button type="submit" disabled={reading || !text.trim()}>{reading ? "Reading…" : "Add to profile"}</Button>
         </form>
         {note && <p role="status" className="mt-2 text-sm">{note.reply}</p>}
         {note?.turn?.suggestions.map((s) => (
-          <p key={s.key} className="mt-1 flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 p-2 text-sm">Inferred <b>{s.label} = {formatValue(s.key, s.value)}</b> from “{s.quote}”.
+          <p key={s.key} className="mt-1 flex flex-wrap items-center gap-2 rounded-lg bg-warning-subtle p-2 text-sm">Inferred <b>{s.label} = {formatValue(s.key, s.value)}</b> from “{s.quote}”.
             <Button variant="ghost" onClick={() => { set(s.key, s.value, "confirmed"); setNote({ ...note, turn: { ...note.turn!, suggestions: note.turn!.suggestions.filter((x) => x !== s) } }); }}>Confirm</Button>
           </p>
         ))}
@@ -110,7 +110,7 @@ export function FinanceIntake({ profile, outcome, busy, onChange, onNext, onBack
         ))}
       </div>
       {missing.length > 0 && (
-        <p role="alert" className="rounded-lg bg-amber-100 px-4 py-3 text-sm"><b>No graphs yet without:</b> {missing.map((r) => globalField(r.key)!.label).join(", ")}. Fill these in above, otherwise the finance engine cannot run.</p>
+        <p role="alert" className="rounded-lg bg-warning-subtle px-4 py-3 text-sm"><b>No graphs yet without:</b> {missing.map((r) => globalField(r.key)!.label).join(", ")}. Fill these in above, otherwise the finance engine cannot run.</p>
       )}
       <div className="flex flex-wrap justify-between gap-3">
         <Button variant="ghost" onClick={onBack}>← Back to diagnosis</Button>
@@ -140,12 +140,12 @@ function FieldRow({ row, fact, asked, onSet }: { row: Row; fact?: Fact; asked: b
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={id} className="text-sm font-medium">{def.label}{fraction && " (%)"} {asked && <Badge tone="warn">engine asks</Badge>}</label>
         {def.options ? (
-          <select id={id} value={display} onChange={(e) => commit(e.target.value)} className="w-44 rounded-lg border border-slate-300 px-2 py-1 text-sm"><option value="">Unknown</option>{def.options.map((o) => <option key={o} value={o}>{pretty(o)}</option>)}</select>
+          <select id={id} value={display} onChange={(e) => commit(e.target.value)} className="field min-h-9 w-44 py-1"><option value="">Unknown</option>{def.options.map((o) => <option key={o} value={o}>{pretty(o)}</option>)}</select>
         ) : (
-          <input id={id} value={draft ?? display} placeholder="Unknown" inputMode={def.type === "text" ? "text" : "decimal"} onChange={(e) => setDraft(e.target.value)} onBlur={() => draft !== undefined && commit(draft)} onKeyDown={(e) => e.key === "Enter" && draft !== undefined && commit(draft)} className={`w-44 rounded-lg border px-2 py-1 text-right text-sm tabular-nums ${invalid ? "border-rose-500" : "border-slate-300"}`} />
+          <input id={id} value={draft ?? display} placeholder="Unknown" inputMode={def.type === "text" ? "text" : "decimal"} onChange={(e) => setDraft(e.target.value)} onBlur={() => draft !== undefined && commit(draft)} onKeyDown={(e) => e.key === "Enter" && draft !== undefined && commit(draft)} aria-invalid={invalid || undefined} className="field num min-h-9 w-44 py-1 text-right" />
         )}
       </div>
-      <p className="text-xs text-slate-500">{row.explain} {fact ? <Badge tone="good">{fact.origin === "demo" ? "example data" : fact.origin === "edited" ? "entered" : "from your words"}</Badge> : <span className={row.required ? "text-rose-700" : "text-amber-700"}>If unknown: {row.ifUnknown}</span>}</p>
+      <p className="text-xs text-fg-muted">{row.explain} {fact ? <Badge tone="good">{fact.origin === "demo" ? "example data" : fact.origin === "edited" ? "entered" : "from your words"}</Badge> : <span className={row.required ? "text-critical" : "text-warning"}>If unknown: {row.ifUnknown}</span>}</p>
     </div>
   );
 }

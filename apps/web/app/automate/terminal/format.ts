@@ -1,7 +1,8 @@
 import type { AcquisitionModel } from "@robo/contracts";
+import { CHART } from "../../../src/design/chart";
 
-/** Validated for the dark terminal surface (#0f172a). Rejected options are also dashed and labelled. */
-export const MODEL_COLOR: Record<AcquisitionModel, string> = { purchase: "#3987e5", lease: "#d95926", rental: "#199e70", raas: "#9085e9" };
+/** Series colours are tokens (--chart-series-*), validated for the dark surface. Rejected options are also dashed and labelled. */
+export const MODEL_COLOR: Record<AcquisitionModel, string> = { purchase: CHART.purchase, lease: CHART.lease, rental: CHART.rental, raas: CHART.raas };
 
 export const money = (v: number, currency: string) => new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: 0 }).format(v);
 export const compact = (v: number, currency: string) => new Intl.NumberFormat("en-GB", { style: "currency", currency, notation: "compact", maximumFractionDigits: Math.abs(v) < 1000 ? 0 : 1 }).format(v);

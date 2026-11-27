@@ -150,23 +150,24 @@ export function Journey({ preselected, selected, example }: Props) {
 
   return (
     <main className="space-y-6">
-      <ol className="flex gap-2 overflow-x-auto print:hidden" aria-label="Progress">
+      <ol className="surface-glass-dense scroll-x flex gap-1 rounded-full p-1.5 print:hidden" aria-label="Progress">
         {STAGES.map((s, i) => (
-          <li key={s} className="flex-1">
+          <li key={s} className="min-w-[7.5rem] flex-1">
             <button type="button" disabled={!reachable[s]} onClick={() => setStage(s)} aria-current={stage === s ? "step" : undefined}
-              className={`w-full border-t-4 pt-2 text-left text-sm font-semibold disabled:opacity-35 ${stage === s ? "border-ink" : "border-slate-300 text-slate-500"}`}>
-              {i + 1}. {s}
+              className={`flex w-full items-center gap-2.5 rounded-full px-3 py-2 text-left text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${stage === s ? "bg-accent-subtle text-fg shadow-[inset_0_0_0_1px_var(--accent-border)]" : "text-fg-secondary hover:bg-hover hover:text-fg"}`}>
+              <span aria-hidden="true" className={`num grid size-6 shrink-0 place-items-center rounded-full font-mono text-[0.7rem] ${stage === s ? "bg-accent text-accent-contrast" : "border border-line-strong"}`}>{i + 1}</span>
+              <span><span className="sr-only">{i + 1}. </span>{s}</span>
             </button>
           </li>
         ))}
       </ol>
-      {preselected && <p className="rounded-lg bg-sky-100 px-4 py-2 text-sm">Marketplace selection under test: <b>{selected?.name ?? preselected.solutionId}</b>. We check it against your process like any other.</p>}
-      {error && <p role="alert" className="rounded-lg bg-rose-100 px-4 py-2 text-sm">{error}</p>}
+      {preselected && <p className="callout tone-accent text-fg-secondary">Marketplace selection under test: <b>{selected?.name ?? preselected.solutionId}</b>. We check it against your process like any other.</p>}
+      {error && <p role="alert" className="callout tone-critical"><span aria-hidden="true">! </span>{error}</p>}
 
       {stage === "Discover" && <Discover pool={pool} session={session} update={update} restart={restart} onNext={() => setStage("Diagnose")} />}
       {stage === "Diagnose" && <Diagnose pool={pool} profile={session.profile} focus={focus} setFocus={(id) => { setFocus(id); setOutcome(undefined); }} busy={busy} onNext={() => { setStage("Finance"); window.scrollTo({ top: 0 }); }} onBack={() => setStage("Discover")} />}
       {stage === "Finance" && <FinanceIntake profile={session.profile} outcome={outcome} busy={busy} onChange={(profile) => update({ ...session, profile })} onNext={decide} onBack={() => setStage("Diagnose")} />}
-      {stage === "Decide" && !outcome && busy && <p className="animate-pulse py-24 text-center text-slate-600">Matching solutions and underwriting the company…</p>}
+      {stage === "Decide" && !outcome && busy && <p className="animate-pulse py-24 text-center text-fg-secondary">Matching solutions and underwriting the company…</p>}
       {stage === "Decide" && outcome && <Decide outcome={outcome} request={{ profile: session.profile, focusStepId: focus, preselected }} change={change} busy={busy} onAnswer={answer} onApproveLimits={approveLimits} onCompleteProfile={() => { setStage("Finance"); window.scrollTo({ top: 0 }); }} onNext={() => setStage("Plan")} onBack={() => setStage("Discover")} />}
       {stage === "Plan" && outcome && <Plan outcome={outcome} selectedOfferId={preselected?.offerId} />}
     </main>
