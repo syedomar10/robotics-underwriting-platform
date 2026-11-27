@@ -1,0 +1,23 @@
+export const en = {
+  "nav.explore": "Explore",
+  "nav.applications": "Applications",
+  "nav.compare": "Compare",
+  "nav.findSolution": "Find My Solution",
+  "nav.quotations": "Get Quotations",
+  "nav.suppliers": "For Suppliers",
+  "hero.title": "Find the right automation for your business.",
+  "hero.subtitle": "Discover industrial robots, compare technical specifications and understand the economics of automation.",
+  "hero.search": "Search robots, manufacturers, applications or describe a need, e.g. palletising 20 kg",
+  "hero.explore": "Explore catalogue",
+  "hero.find": "Find my solution",
+  "home.byApplication": "Browse by application",
+  "home.byCategory": "Browse by robot category",
+  "home.featured": "Featured solutions",
+  "home.manufacturers": "Manufacturers and providers",
+  "home.how": "How the platform works",
+  "home.transparency": "Why technical transparency matters",
+  "home.assessment": "How the assessment works",
+  "home.supplierCta": "Are you a manufacturer, distributor or integrator?",
+  "footer.disclaimer": "Specifications are transcribed from public manufacturer material and pending verification. Prices, offers, integration partners and cell packages are illustrative demonstration data, not supplier offers. This site is a documentation and decision-support tool: it does not certify machinery, replace a professional risk assessment or guarantee legal conformity.",
+} as const;
+export type MessageKey = keyof typeof en;

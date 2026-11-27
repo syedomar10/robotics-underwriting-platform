@@ -1,0 +1,29 @@
+{
+  "groups": [
+    {
+      "supplierId": "sup-kawasaki-robotics",
+      "site": "https://robotics.kawasaki.com",
+      "products": [
+        { "id": "sol-kawasaki-rs007l", "name": "Kawasaki RS007L industrial robot", "category": "industrial_robot", "listingClass": "component", "summary": "Compact six-axis robot for handling and assembly. Needs safeguarding.", "applications": ["pick_and_place", "assembly", "packaging", "machine_tending"], "specs": { "payloadKg": 7, "reachMm": 930, "repeatabilityMm": 0.02, "axes": 6, "collaborative": false }, "datasheet": "RS007L specifications" }
+      ]
+    },
+    {
+      "supplierId": "sup-omron",
+      "site": "https://www.omron.com",
+      "products": [
+        { "id": "sol-omron-tm5-700", "name": "OMRON TM5-700 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Collaborative arm with an integrated vision system for inspection and assembly. Arm only.", "applications": ["quality_inspection", "assembly", "pick_and_place", "picking_sorting"], "specs": { "payloadKg": 6, "reachMm": 700, "repeatabilityMm": 0.05, "axes": 6, "collaborative": true }, "datasheet": "TM5-700 specifications" },
+        { "id": "sol-omron-tm12", "name": "OMRON TM12 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Collaborative arm with an integrated vision system for handling and machine tending. Arm only.", "applications": ["machine_tending", "pick_and_place", "picking_sorting", "packaging"], "specs": { "payloadKg": 12, "reachMm": 1300, "repeatabilityMm": 0.1, "axes": 6, "ipRating": "IP54", "collaborative": true }, "datasheet": "TM12 specifications" },
+        { "id": "sol-omron-tm14", "name": "OMRON TM14 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Collaborative arm with an integrated vision system for heavier handling tasks. Arm only.", "applications": ["machine_tending", "material_handling", "pick_and_place", "packaging"], "specs": { "payloadKg": 14, "reachMm": 1100, "repeatabilityMm": 0.1, "axes": 6, "collaborative": true }, "datasheet": "TM14 specifications" },
+        { "id": "sol-omron-ld250", "name": "OMRON LD-250 autonomous mobile robot", "category": "amr", "listingClass": "component", "summary": "Autonomous mobile platform for transporting loads inside a facility. Vehicle only: top module, fleet software and site integration are separate.", "applications": ["intralogistics", "material_handling"], "specs": { "payloadKg": 250 }, "datasheet": "LD-250 specifications" }
+      ]
+    },
+    {
+      "supplierId": "sup-mir",
+      "site": "https://mobile-industrial-robots.com",
+      "products": [
+        { "id": "sol-mir250", "name": "MiR250 autonomous mobile robot", "category": "amr", "listingClass": "component", "summary": "Autonomous mobile platform for transporting loads inside a facility. Vehicle only: top module, fleet software and site integration are separate.", "applications": ["intralogistics", "material_handling"], "specs": { "payloadKg": 250, "speedMs": 2, "ipRating": "IP52" }, "datasheet": "MiR250 datasheet" },
+        { "id": "sol-mir600", "name": "MiR600 autonomous mobile robot", "category": "amr", "listingClass": "component", "summary": "Heavy-load autonomous mobile platform for pallets and carts. Vehicle only: top module, fleet software and site integration are separate.", "applications": ["intralogistics", "material_handling"], "specs": { "payloadKg": 600, "speedMs": 1.5 }, "datasheet": "MiR600 datasheet" }
+      ]
+    }
+  ]
+}

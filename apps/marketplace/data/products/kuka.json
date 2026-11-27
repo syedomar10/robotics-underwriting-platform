@@ -1,0 +1,10 @@
+{
+  "supplierId": "sup-kuka",
+  "site": "https://www.kuka.com",
+  "products": [
+    { "id": "sol-kuka-lbr-iisy-11", "name": "KUKA LBR iisy 11 R1300 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Collaborative arm for assembly, machine tending and inspection. Arm only.", "applications": ["assembly", "machine_tending", "pick_and_place", "quality_inspection"], "specs": { "payloadKg": 11, "reachMm": 1300, "repeatabilityMm": 0.1, "axes": 6, "ipRating": "IP54", "collaborative": true }, "maturity": "early_adopter", "datasheet": "LBR iisy 11 R1300 data sheet" },
+    { "id": "sol-kuka-lbr-iiwa-14", "name": "KUKA LBR iiwa 14 R820 collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Seven-axis sensitive collaborative arm with joint torque sensing for assembly and research. Arm only.", "applications": ["assembly", "pick_and_place", "quality_inspection"], "specs": { "payloadKg": 14, "reachMm": 820, "repeatabilityMm": 0.15, "axes": 7, "robotMassKg": 29.5, "ipRating": "IP54", "collaborative": true }, "datasheet": "LBR iiwa data sheet" },
+    { "id": "sol-kuka-kr6-r900", "name": "KUKA KR AGILUS KR 6 R900 sixx industrial robot", "category": "industrial_robot", "listingClass": "component", "summary": "Small high-speed six-axis robot for handling and assembly. Needs safeguarding.", "applications": ["pick_and_place", "assembly", "packaging", "machine_tending", "quality_inspection"], "specs": { "payloadKg": 6, "reachMm": 901, "repeatabilityMm": 0.03, "axes": 6, "robotMassKg": 52, "collaborative": false }, "datasheet": "KR AGILUS sixx data sheet" },
+    { "id": "sol-kuka-kr120-r2700", "name": "KUKA KR QUANTEC KR 120 R2700-2 industrial robot", "category": "industrial_robot", "listingClass": "component", "summary": "Heavy-duty six-axis robot for handling, machine loading and welding. Needs safeguarding.", "applications": ["material_handling", "machine_tending", "welding", "palletizing"], "specs": { "payloadKg": 120, "reachMm": 2696, "repeatabilityMm": 0.06, "axes": 6, "collaborative": false }, "datasheet": "KR QUANTEC data sheet" }
+  ]
+}

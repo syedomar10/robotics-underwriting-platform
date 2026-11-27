@@ -1,0 +1,10 @@
+{
+  "supplierId": "sup-yaskawa",
+  "site": "https://www.yaskawa.eu.com",
+  "products": [
+    { "id": "sol-yaskawa-gp7", "name": "Yaskawa MOTOMAN GP7 industrial robot", "category": "industrial_robot", "listingClass": "component", "summary": "Compact high-speed six-axis robot for handling and assembly. Needs safeguarding.", "applications": ["pick_and_place", "assembly", "packaging", "machine_tending", "quality_inspection"], "specs": { "payloadKg": 7, "reachMm": 927, "repeatabilityMm": 0.01, "axes": 6, "robotMassKg": 34, "ipRating": "IP67", "collaborative": false }, "datasheet": "MOTOMAN GP7 data sheet" },
+    { "id": "sol-yaskawa-gp12", "name": "Yaskawa MOTOMAN GP12 industrial robot", "category": "industrial_robot", "listingClass": "component", "summary": "Six-axis robot for handling, machine tending and packaging. Needs safeguarding.", "applications": ["machine_tending", "material_handling", "packaging", "pick_and_place"], "specs": { "payloadKg": 12, "reachMm": 1440, "axes": 6, "collaborative": false }, "datasheet": "MOTOMAN GP12 data sheet" },
+    { "id": "sol-yaskawa-hc10dtp", "name": "Yaskawa MOTOMAN HC10DTP collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Collaborative arm with a high ingress-protection rating for machine tending and assembly. Arm only.", "applications": ["machine_tending", "assembly", "pick_and_place", "welding"], "specs": { "payloadKg": 10, "reachMm": 1200, "repeatabilityMm": 0.05, "axes": 6, "ipRating": "IP67", "collaborative": true }, "datasheet": "MOTOMAN HC10DTP data sheet" },
+    { "id": "sol-yaskawa-hc20dtp", "name": "Yaskawa MOTOMAN HC20DTP collaborative robot arm", "category": "cobot", "listingClass": "component", "summary": "Higher-payload collaborative arm for machine tending and handling. Arm only.", "applications": ["machine_tending", "material_handling", "pick_and_place", "palletizing"], "specs": { "payloadKg": 20, "reachMm": 1700, "repeatabilityMm": 0.05, "axes": 6, "ipRating": "IP67", "collaborative": true }, "datasheet": "MOTOMAN HC20DTP data sheet" }
+  ]
+}

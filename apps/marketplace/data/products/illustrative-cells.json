@@ -1,0 +1,45 @@
+{
+  "supplierId": "sup-demo-c",
+  "demo": true,
+  "note": "Illustrative cell packages built around real arm models. Composition, performance figures and prices are demonstration assumptions. The integration partner is fictitious.",
+  "products": [
+    {
+      "id": "sol-cell-ur20-palletizing", "name": "UR20 collaborative palletising cell (illustrative package)", "category": "palletising_system", "listingClass": "complete_solution",
+      "summary": "Illustrative complete palletising cell built around a real UR20 arm: gripper, safety scanners, software, installation and training. The package, its performance figures and its prices are demonstration assumptions, not a supplier offering.",
+      "applications": ["palletizing", "depalletizing"],
+      "specs": { "payloadKg": 15, "reachMm": 1750, "footprintM2": 7, "collaborative": true, "supplyVoltage": "400 V", "protocols": ["PROFINET", "EtherNet/IP"] },
+      "throughput": { "palletizing": 360 },
+      "composition": { "included": ["UR20 robot arm", "Gripper and end-of-arm tooling", "Safety laser scanners and guarding", "Pallet stand and case infeed interface", "Palletising software", "Installation and commissioning", "Operator training"], "excluded": ["Infeed conveyor", "Pallet supply", "Site electrical work"] },
+      "integrationRequirements": ["400 V supply", "Stable case infeed conveyor", "Site risk assessment", "Payload shown net of gripper (illustrative)"],
+      "leadTimeWeeks": { "min": 6, "max": 10 }, "maturity": "proven", "basedOn": "sol-ur20"
+    },
+    {
+      "id": "sol-cell-crx25-palletizing", "name": "FANUC CRX-25iA palletising cell (illustrative package)", "category": "palletising_system", "listingClass": "complete_solution",
+      "summary": "Illustrative complete palletising cell built around a real FANUC CRX-25iA arm. The package, its performance figures and its prices are demonstration assumptions, not a supplier offering.",
+      "applications": ["palletizing", "depalletizing"],
+      "specs": { "payloadKg": 20, "reachMm": 1889, "footprintM2": 8, "collaborative": true, "supplyVoltage": "400 V", "protocols": ["PROFINET", "EtherNet/IP"] },
+      "throughput": { "palletizing": 420 },
+      "composition": { "included": ["FANUC CRX-25iA robot arm", "Gripper and end-of-arm tooling", "Safety laser scanners and guarding", "Pallet stand and case infeed interface", "Palletising software", "Installation and commissioning", "Operator training"], "excluded": ["Infeed conveyor", "Pallet supply", "Site electrical work"] },
+      "integrationRequirements": ["400 V supply", "Stable case infeed conveyor", "Site risk assessment", "Payload shown net of gripper (illustrative)"],
+      "leadTimeWeeks": { "min": 8, "max": 12 }, "maturity": "early_adopter", "basedOn": "sol-fanuc-crx25ia"
+    },
+    {
+      "id": "sol-cell-tending-ur10e", "name": "UR10e machine-tending cell (illustrative, configurable)", "category": "complete_cell", "listingClass": "configurable_solution",
+      "summary": "Illustrative configurable machine-tending package around a real UR10e arm. Scope depends on the machine, part and fixture, so the provider quotes after a requirements review.",
+      "applications": ["machine_tending"],
+      "specs": { "payloadKg": 10, "reachMm": 1300, "footprintM2": 4, "collaborative": true, "supplyVoltage": "230 V", "protocols": ["PROFINET"] },
+      "composition": { "included": ["UR10e robot arm", "Gripper selection and mounting", "Pedestal or machine-side mounting", "Machine interface engineering"], "excluded": ["Part-specific fixtures", "Machine door automation", "Safety guarding unless required by the risk assessment"] },
+      "integrationRequirements": ["Machine with automatic door or interface", "Part and fixture definition", "230 V supply", "Site risk assessment"],
+      "leadTimeWeeks": { "min": 8, "max": 14 }, "maturity": "proven", "basedOn": "sol-ur10e"
+    },
+    {
+      "id": "sol-cell-weld-crx10", "name": "FANUC CRX-10iA welding cell (illustrative package)", "category": "complete_cell", "listingClass": "complete_solution",
+      "summary": "Illustrative complete welding cell around a real FANUC CRX-10iA arm with welding power source, positioner table and guarding. Demonstration assumptions only.",
+      "applications": ["welding"],
+      "specs": { "payloadKg": 10, "reachMm": 1249, "footprintM2": 6, "collaborative": false, "supplyVoltage": "400 V", "protocols": ["EtherNet/IP"] },
+      "composition": { "included": ["FANUC CRX-10iA robot arm", "Welding power source and torch", "Fixture table", "Fume extraction connection", "Guarding and light curtain", "Installation and commissioning", "Operator training"], "excluded": ["Part-specific fixtures", "Welding procedure qualification", "Fume extraction unit"] },
+      "integrationRequirements": ["400 V supply", "Shielding gas supply", "Extraction connection", "Welding procedure qualification", "Site risk assessment"],
+      "leadTimeWeeks": { "min": 10, "max": 16 }, "maturity": "early_adopter", "basedOn": "sol-fanuc-crx10ia"
+    }
+  ]
+}
