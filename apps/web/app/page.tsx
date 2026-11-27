@@ -2,21 +2,27 @@ import Link from "next/link";
 
 export default function Landing() {
   return (
-    <main className="space-y-8 py-10">
-      <header className="space-y-3">
-        <h1 className="text-4xl font-bold">The right robot, on the right business model</h1>
-        <p className="text-lg text-slate-600">Buy, lease, rent or Robots-as-a-Service: decided by your process, your budget and your risk. Sometimes the answer is to wait.</p>
+    <main className="space-y-12 py-8">
+      <header className="max-w-3xl space-y-4">
+        <p className="text-sm font-semibold uppercase tracking-widest text-slate-500">Robotics decisions for manufacturers</p>
+        <h1 className="text-4xl font-bold leading-tight sm:text-5xl">Don&rsquo;t buy a robot.<br />Fix your bottleneck.</h1>
+        <p className="text-lg text-slate-600">We question the requirement, find the constraint, and only then match robots, suppliers and the right business model. Sometimes the best answer is not yet.</p>
       </header>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <a href="/marketplace" className="rounded-lg border p-6 hover:bg-slate-50">
-          <h2 className="text-xl font-semibold">I know what I need</h2>
-          <p className="text-slate-600">Browse robots, compare specifications and offers.</p>
-        </a>
-        <Link href="/assess" className="rounded-lg border p-6 hover:bg-slate-50">
-          <h2 className="text-xl font-semibold">Help me find out</h2>
-          <p className="text-slate-600">Describe your process and constraints and get an assessed recommendation.</p>
+      <div className="grid gap-5 md:grid-cols-2">
+        <Link href="/automate" className="group rounded-2xl bg-ink p-8 text-white transition hover:-translate-y-0.5 hover:shadow-xl">
+          <h2 className="text-2xl font-bold">Help Me Automate <span className="inline-block text-signal transition group-hover:translate-x-1">→</span></h2>
+          <p className="mt-2 text-white/70">Describe your process in your own words. Get a diagnosis, a decision across five gates, and a plan.</p>
         </Link>
+        <a href="/marketplace" className="group rounded-2xl border border-slate-300 bg-white p-8 transition hover:-translate-y-0.5 hover:shadow-xl">
+          <h2 className="text-2xl font-bold">Explore Marketplace <span className="inline-block transition group-hover:translate-x-1">→</span></h2>
+          <p className="mt-2 text-slate-600">Know what you need? Browse robots, compare specifications and acquisition offers.</p>
+        </a>
       </div>
+      <ol className="grid gap-4 text-sm sm:grid-cols-5">
+        {["Question every requirement", "Eliminate", "Simplify and optimise", "Accelerate", "Automate last"].map((s, i) => (
+          <li key={s} className="border-t-2 border-ink pt-3"><span className="text-slate-400">0{i + 1}</span><br /><b>{s}</b></li>
+        ))}
+      </ol>
     </main>
   );
 }

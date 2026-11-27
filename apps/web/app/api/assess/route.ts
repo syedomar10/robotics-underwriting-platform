@@ -1,17 +1,15 @@
-import { UpstreamError } from "../../../src/clients/config";
-import { Assessment } from "../../../src/domain/intake";
-import { runAssessment } from "../../../src/domain/pipeline";
+import { Assessment, toProfile } from "../../../src/domain/legacy";
+import { runRecommendation } from "../../../src/domain/pipeline";
+import { apiError, readJson } from "../../../src/http";
 
 export async function POST(request: Request) {
-  const parsed = Assessment.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) {
-    return Response.json({ error: { code: "invalid_request", message: "Please check your inputs", details: parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`) } }, { status: 400 });
-  }
+  const body = await readJson(request, Assessment);
+  if (body instanceof Response) return body;
   try {
-    return Response.json(await runAssessment(parsed.data));
+    const outcome = await runRecommendation(toProfile(body));
+    return Response.json({ ...outcome, result: outcome.finance.status === "completed" ? outcome.finance.result : undefined });
   } catch (error) {
     console.error(error);
-    const upstream = error instanceof UpstreamError;
-    return Response.json({ error: { code: upstream ? "upstream_unavailable" : "internal", message: upstream ? error.message : "Assessment failed" } }, { status: upstream ? 502 : 500 });
+    return apiError(500, "internal", "Assessment failed");
   }
 }

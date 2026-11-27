@@ -1,7 +1,8 @@
 export type Mode = "mock" | "http";
 
 export function mode(name: "MARKETPLACE_MODE" | "FINANCE_MODE"): Mode {
-  const value = process.env[name] ?? "mock";
+  // The marketplace team has delivered; the finance engine is still a placeholder.
+  const value = process.env[name] ?? (name === "MARKETPLACE_MODE" ? "http" : "mock");
   if (value !== "mock" && value !== "http") throw new Error(`${name} must be "mock" or "http", got "${value}"`);
   return value;
 }
