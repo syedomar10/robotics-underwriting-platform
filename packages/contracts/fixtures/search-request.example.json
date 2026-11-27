@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "applications": [
+    "palletizing"
+  ],
+  "constraints": {
+    "minPayloadKg": 15,
+    "minThroughputPerHour": 350,
+    "maxFootprintM2": 12
+  },
+  "region": "DE"
+}

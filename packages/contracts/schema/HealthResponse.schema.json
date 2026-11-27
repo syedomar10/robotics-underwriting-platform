@@ -1,0 +1,27 @@
+{
+  "title": "HealthResponse",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "const": "ok"
+    },
+    "service": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.\\d+$"
+    }
+  },
+  "required": [
+    "status",
+    "service",
+    "version",
+    "schemaVersion"
+  ]
+}

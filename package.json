@@ -1,0 +1,18 @@
+{
+  "name": "robotics-underwriting-platform",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev:web": "npm run dev -w @robo/web",
+    "dev:marketplace": "npm run dev -w @robo/marketplace",
+    "dev:finance": "bash services/finance-engine/run.sh",
+    "dev": "bash scripts/dev.sh",
+    "contracts:generate": "npm run generate -w @robo/contracts",
+    "contracts:check": "npm run contracts:generate && git diff --exit-code -- packages/contracts/schema",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "smoke": "node scripts/smoke.mjs"
+  }
+}

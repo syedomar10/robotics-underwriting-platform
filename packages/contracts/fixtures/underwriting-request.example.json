@@ -1,0 +1,386 @@
+{
+  "schemaVersion": "1.0",
+  "requestId": "req-demo-001",
+  "projectId": "prj-demo-001",
+  "createdAt": "2026-11-27T12:00:00Z",
+  "journey": "guided_assessment",
+  "company": {
+    "name": "Demo Food Packaging GmbH (fictitious)",
+    "industry": "food_manufacturing",
+    "country": "DE",
+    "employeeCount": 120
+  },
+  "financialProfile": {
+    "currency": "EUR",
+    "availableCapital": 150000,
+    "minCashReserve": 200000,
+    "currentCash": 420000,
+    "maxUpfrontSpend": 110000,
+    "monthlyOperatingBudget": 6000,
+    "investmentHorizonMonths": 60,
+    "maxPaybackMonths": 36,
+    "riskTolerance": "low"
+  },
+  "processes": [
+    {
+      "processId": "p-palletizing",
+      "name": "End-of-line case palletizing",
+      "application": "palletizing",
+      "unitName": "cases",
+      "monthlyDemandUnits": {
+        "low": 70000,
+        "mode": 90000,
+        "high": 100000,
+        "unit": "cases/month",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "annualDemandGrowth": {
+        "low": -0.1,
+        "mode": 0.03,
+        "high": 0.08,
+        "unit": "fraction/year",
+        "source": "customer_provided",
+        "confidence": "low"
+      },
+      "demandSecuredMonths": 18,
+      "shiftsPerDay": 2,
+      "hoursPerShift": 8,
+      "operatingDaysPerYear": 250,
+      "operatorsPerShift": {
+        "low": 1.5,
+        "mode": 2,
+        "high": 2,
+        "unit": "FTE",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "loadedLabourCostPerHour": {
+        "low": 28,
+        "mode": 31,
+        "high": 34,
+        "unit": "EUR/h",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "annualLabourCostGrowth": {
+        "low": 0.02,
+        "mode": 0.035,
+        "high": 0.05,
+        "unit": "fraction/year",
+        "source": "benchmark",
+        "confidence": "low"
+      }
+    }
+  ],
+  "candidates": [
+    {
+      "candidateId": "cand-pal-cobot",
+      "processId": "p-palletizing",
+      "solution": {
+        "id": "sol-demo-pal-cobot",
+        "supplierId": "sup-demo-a",
+        "name": "Demo Cobot Palletizing Cell",
+        "kind": "robotic_cell",
+        "isCompleteCell": true,
+        "summary": "Fenceless palletizing cell for light cases.",
+        "applications": [
+          "palletizing",
+          "depalletizing"
+        ],
+        "capabilities": {
+          "payloadKg": 20,
+          "reachMm": 1700,
+          "throughputPerHour": {
+            "palletizing": 480
+          },
+          "footprintM2": 6,
+          "collaborative": true,
+          "ipRating": "IP54"
+        },
+        "integrationRequirements": [
+          "400 V supply",
+          "Stable case infeed conveyor",
+          "Site risk assessment"
+        ],
+        "includedComponents": [
+          "arm",
+          "gripper",
+          "pallet sensors",
+          "controls"
+        ],
+        "deploymentLeadTimeWeeks": {
+          "min": 6,
+          "max": 10
+        },
+        "maturity": "proven",
+        "isDemoData": true,
+        "updatedAt": "2026-11-27"
+      },
+      "offers": [
+        {
+          "id": "off-pal-cobot-buy",
+          "solutionId": "sol-demo-pal-cobot",
+          "supplierId": "sup-demo-a",
+          "acquisitionModel": "purchase",
+          "priceStatus": "indicative",
+          "currency": "EUR",
+          "charges": [
+            {
+              "category": "equipment",
+              "label": "Cell hardware",
+              "timing": "one_time",
+              "amount": {
+                "amount": 85000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "integration",
+              "label": "Integration and commissioning",
+              "timing": "one_time",
+              "amount": {
+                "amount": 18000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "maintenance",
+              "label": "Service contract",
+              "timing": "annual",
+              "amount": {
+                "amount": 4500,
+                "currency": "EUR"
+              },
+              "startMonth": 12
+            }
+          ],
+          "terms": {
+            "minCommitmentMonths": 0,
+            "residualValue": {
+              "afterMonths": 60,
+              "value": {
+                "amount": 17000,
+                "currency": "EUR"
+              }
+            }
+          },
+          "includedServices": [
+            "training"
+          ],
+          "exclusions": [],
+          "region": [
+            "DE",
+            "AT"
+          ],
+          "validUntil": "2027-02-28",
+          "isDemoData": true
+        },
+        {
+          "id": "off-pal-cobot-lease",
+          "solutionId": "sol-demo-pal-cobot",
+          "supplierId": "sup-demo-a",
+          "acquisitionModel": "lease",
+          "priceStatus": "indicative",
+          "currency": "EUR",
+          "charges": [
+            {
+              "category": "integration",
+              "label": "Integration and commissioning",
+              "timing": "one_time",
+              "amount": {
+                "amount": 18000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "service_fee",
+              "label": "Lease rate",
+              "timing": "monthly",
+              "amount": {
+                "amount": 2150,
+                "currency": "EUR"
+              },
+              "startMonth": 1,
+              "endMonth": 48
+            },
+            {
+              "category": "maintenance",
+              "label": "Service contract",
+              "timing": "annual",
+              "amount": {
+                "amount": 4500,
+                "currency": "EUR"
+              },
+              "startMonth": 12
+            }
+          ],
+          "terms": {
+            "termMonths": 48,
+            "minCommitmentMonths": 48,
+            "buyoutOption": {
+              "availableFromMonth": 48,
+              "price": {
+                "amount": 12000,
+                "currency": "EUR"
+              }
+            }
+          },
+          "includedServices": [
+            "training"
+          ],
+          "exclusions": [],
+          "region": [
+            "DE",
+            "AT"
+          ],
+          "validUntil": "2027-02-28",
+          "isDemoData": true
+        },
+        {
+          "id": "off-pal-cobot-raas",
+          "solutionId": "sol-demo-pal-cobot",
+          "supplierId": "sup-demo-a",
+          "acquisitionModel": "raas",
+          "priceStatus": "indicative",
+          "currency": "EUR",
+          "charges": [
+            {
+              "category": "installation",
+              "label": "Set-up fee",
+              "timing": "one_time",
+              "amount": {
+                "amount": 7500,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "service_fee",
+              "label": "RaaS subscription",
+              "timing": "monthly",
+              "amount": {
+                "amount": 3900,
+                "currency": "EUR"
+              },
+              "startMonth": 1
+            }
+          ],
+          "terms": {
+            "termMonths": 12,
+            "minCommitmentMonths": 6,
+            "noticePeriodMonths": 3,
+            "renewable": true
+          },
+          "includedServices": [
+            "maintenance",
+            "spare_parts",
+            "software_updates",
+            "remote_support",
+            "integration",
+            "training"
+          ],
+          "exclusions": [],
+          "region": [
+            "DE",
+            "AT"
+          ],
+          "validUntil": "2027-02-28",
+          "isDemoData": true
+        }
+      ],
+      "assumptions": {
+        "labourHoursSavedPerMonth": {
+          "low": 400,
+          "mode": 500,
+          "high": 580,
+          "unit": "h/month",
+          "source": "model_estimate",
+          "confidence": "low"
+        },
+        "utilisation": {
+          "low": 0.5,
+          "mode": 0.65,
+          "high": 0.75,
+          "unit": "fraction",
+          "source": "model_estimate",
+          "confidence": "low"
+        },
+        "rampUpMonths": {
+          "low": 1,
+          "mode": 2,
+          "high": 4,
+          "unit": "months",
+          "source": "default_assumption",
+          "confidence": "low"
+        },
+        "monthsToGoLive": {
+          "low": 2,
+          "mode": 3,
+          "high": 5,
+          "unit": "months",
+          "source": "supplier_datasheet",
+          "confidence": "medium"
+        },
+        "technicalAvailability": {
+          "low": 0.9,
+          "mode": 0.95,
+          "high": 0.98,
+          "unit": "fraction",
+          "source": "default_assumption",
+          "confidence": "low"
+        },
+        "customerOneTimeCost": {
+          "low": 3000,
+          "mode": 6000,
+          "high": 12000,
+          "unit": "EUR",
+          "source": "model_estimate",
+          "confidence": "low"
+        },
+        "customerMonthlyCost": {
+          "low": 150,
+          "mode": 300,
+          "high": 500,
+          "unit": "EUR/month",
+          "source": "model_estimate",
+          "confidence": "low"
+        },
+        "deploymentFailureProbability": {
+          "low": 0.03,
+          "mode": 0.08,
+          "high": 0.2,
+          "unit": "probability",
+          "source": "default_assumption",
+          "confidence": "low"
+        }
+      },
+      "technicalAssessment": {
+        "verdict": "feasible_with_conditions",
+        "confidence": "medium",
+        "conditions": [
+          "Verify heaviest case weight including gripper"
+        ],
+        "risks": [
+          {
+            "category": "integration",
+            "description": "Infeed conveyor may need an accumulation zone",
+            "severity": "medium"
+          }
+        ]
+      }
+    }
+  ],
+  "dataGaps": [
+    {
+      "field": "processes.p-palletizing.contributionMarginPerUnit",
+      "reason": "Not provided",
+      "impact": "minor"
+    }
+  ],
+  "options": {
+    "monteCarloRuns": 10000,
+    "seed": 42,
+    "includeSwitchingStrategies": true,
+    "includeReverseDcf": true
+  }
+}

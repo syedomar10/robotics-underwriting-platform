@@ -1,0 +1,289 @@
+{
+  "title": "CommercialOffer",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "solutionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "supplierId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "acquisitionModel": {
+      "type": "string",
+      "enum": [
+        "purchase",
+        "lease",
+        "rental",
+        "raas"
+      ]
+    },
+    "priceStatus": {
+      "type": "string",
+      "enum": [
+        "quoted",
+        "list",
+        "indicative",
+        "on_request"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "charges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "equipment",
+              "tooling",
+              "integration",
+              "installation",
+              "training",
+              "software",
+              "maintenance",
+              "service_fee",
+              "usage_fee",
+              "deposit",
+              "decommissioning",
+              "other"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "timing": {
+            "type": "string",
+            "enum": [
+              "one_time",
+              "monthly",
+              "annual",
+              "per_unit",
+              "per_operating_hour",
+              "end_of_term"
+            ]
+          },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "amount": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            },
+            "required": [
+              "amount",
+              "currency"
+            ]
+          },
+          "startMonth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "endMonth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "annualEscalation": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "includedQuantityPerMonth": {
+            "type": "number",
+            "minimum": 0
+          },
+          "refundable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "category",
+          "label",
+          "timing",
+          "amount"
+        ]
+      }
+    },
+    "terms": {
+      "type": "object",
+      "properties": {
+        "termMonths": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "minCommitmentMonths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "noticePeriodMonths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "earlyTerminationFee": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          "required": [
+            "amount",
+            "currency"
+          ]
+        },
+        "renewable": {
+          "type": "boolean"
+        },
+        "buyoutOption": {
+          "type": "object",
+          "properties": {
+            "availableFromMonth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "price": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              },
+              "required": [
+                "amount",
+                "currency"
+              ]
+            },
+            "feeCreditFraction": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "availableFromMonth",
+            "price"
+          ]
+        },
+        "residualValue": {
+          "type": "object",
+          "properties": {
+            "afterMonths": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "value": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "number"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              },
+              "required": [
+                "amount",
+                "currency"
+              ]
+            }
+          },
+          "required": [
+            "afterMonths",
+            "value"
+          ]
+        }
+      },
+      "required": [
+        "minCommitmentMonths"
+      ]
+    },
+    "includedServices": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "maintenance",
+          "spare_parts",
+          "software_updates",
+          "integration",
+          "training",
+          "remote_support",
+          "onsite_support",
+          "insurance"
+        ]
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "region": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 2
+      }
+    },
+    "validUntil": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "isDemoData": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "solutionId",
+    "supplierId",
+    "acquisitionModel",
+    "priceStatus",
+    "currency",
+    "charges",
+    "terms",
+    "includedServices",
+    "exclusions",
+    "region",
+    "isDemoData"
+  ]
+}

@@ -1,0 +1,1780 @@
+{
+  "title": "UnderwritingRequest",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.\\d+$"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "journey": {
+      "type": "string",
+      "enum": [
+        "marketplace_direct",
+        "guided_assessment"
+      ]
+    },
+    "company": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 2
+        },
+        "employeeCount": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "name",
+        "industry",
+        "country"
+      ]
+    },
+    "financialProfile": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "availableCapital": {
+          "type": "number",
+          "minimum": 0
+        },
+        "minCashReserve": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currentCash": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxUpfrontSpend": {
+          "type": "number",
+          "minimum": 0
+        },
+        "monthlyOperatingBudget": {
+          "type": "number",
+          "minimum": 0
+        },
+        "annualDiscountRate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "taxRate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "investmentHorizonMonths": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 240
+        },
+        "maxPaybackMonths": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "riskTolerance": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "required": [
+        "currency",
+        "investmentHorizonMonths",
+        "riskTolerance"
+      ]
+    },
+    "processes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "processId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "application": {
+            "type": "string",
+            "enum": [
+              "palletizing",
+              "depalletizing",
+              "pick_and_place",
+              "packaging",
+              "machine_tending",
+              "welding",
+              "assembly",
+              "dispensing",
+              "surface_finishing",
+              "quality_inspection",
+              "intralogistics"
+            ]
+          },
+          "monthlyDemandUnits": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "number"
+              },
+              "mode": {
+                "type": "number"
+              },
+              "high": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "customer_provided",
+                  "supplier_quote",
+                  "supplier_datasheet",
+                  "benchmark",
+                  "model_estimate",
+                  "default_assumption"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "low",
+              "mode",
+              "high",
+              "unit",
+              "source",
+              "confidence"
+            ]
+          },
+          "unitName": {
+            "type": "string"
+          },
+          "annualDemandGrowth": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "number"
+              },
+              "mode": {
+                "type": "number"
+              },
+              "high": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "customer_provided",
+                  "supplier_quote",
+                  "supplier_datasheet",
+                  "benchmark",
+                  "model_estimate",
+                  "default_assumption"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "low",
+              "mode",
+              "high",
+              "unit",
+              "source",
+              "confidence"
+            ]
+          },
+          "demandSecuredMonths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "shiftsPerDay": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "hoursPerShift": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 12
+          },
+          "operatingDaysPerYear": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "operatorsPerShift": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "number"
+              },
+              "mode": {
+                "type": "number"
+              },
+              "high": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "customer_provided",
+                  "supplier_quote",
+                  "supplier_datasheet",
+                  "benchmark",
+                  "model_estimate",
+                  "default_assumption"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "low",
+              "mode",
+              "high",
+              "unit",
+              "source",
+              "confidence"
+            ]
+          },
+          "loadedLabourCostPerHour": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "number"
+              },
+              "mode": {
+                "type": "number"
+              },
+              "high": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "customer_provided",
+                  "supplier_quote",
+                  "supplier_datasheet",
+                  "benchmark",
+                  "model_estimate",
+                  "default_assumption"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "low",
+              "mode",
+              "high",
+              "unit",
+              "source",
+              "confidence"
+            ]
+          },
+          "annualLabourCostGrowth": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "number"
+              },
+              "mode": {
+                "type": "number"
+              },
+              "high": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "customer_provided",
+                  "supplier_quote",
+                  "supplier_datasheet",
+                  "benchmark",
+                  "model_estimate",
+                  "default_assumption"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "low",
+              "mode",
+              "high",
+              "unit",
+              "source",
+              "confidence"
+            ]
+          },
+          "currentThroughputPerHour": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "number"
+              },
+              "mode": {
+                "type": "number"
+              },
+              "high": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "customer_provided",
+                  "supplier_quote",
+                  "supplier_datasheet",
+                  "benchmark",
+                  "model_estimate",
+                  "default_assumption"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "low",
+              "mode",
+              "high",
+              "unit",
+              "source",
+              "confidence"
+            ]
+          },
+          "scrapRate": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "number"
+              },
+              "mode": {
+                "type": "number"
+              },
+              "high": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "customer_provided",
+                  "supplier_quote",
+                  "supplier_datasheet",
+                  "benchmark",
+                  "model_estimate",
+                  "default_assumption"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "low",
+              "mode",
+              "high",
+              "unit",
+              "source",
+              "confidence"
+            ]
+          },
+          "contributionMarginPerUnit": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "number"
+              },
+              "mode": {
+                "type": "number"
+              },
+              "high": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "customer_provided",
+                  "supplier_quote",
+                  "supplier_datasheet",
+                  "benchmark",
+                  "model_estimate",
+                  "default_assumption"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "low",
+              "mode",
+              "high",
+              "unit",
+              "source",
+              "confidence"
+            ]
+          },
+          "otherAnnualCost": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "number"
+              },
+              "mode": {
+                "type": "number"
+              },
+              "high": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "measured",
+                  "customer_provided",
+                  "supplier_quote",
+                  "supplier_datasheet",
+                  "benchmark",
+                  "model_estimate",
+                  "default_assumption"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "low",
+              "mode",
+              "high",
+              "unit",
+              "source",
+              "confidence"
+            ]
+          }
+        },
+        "required": [
+          "processId",
+          "name",
+          "application",
+          "monthlyDemandUnits",
+          "unitName",
+          "shiftsPerDay",
+          "hoursPerShift",
+          "operatingDaysPerYear",
+          "operatorsPerShift",
+          "loadedLabourCostPerHour"
+        ]
+      }
+    },
+    "candidates": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "processId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "solution": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9._:-]+$"
+              },
+              "supplierId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9._:-]+$"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "industrial_arm",
+                  "cobot",
+                  "amr",
+                  "agv",
+                  "robotic_cell",
+                  "other"
+                ]
+              },
+              "isCompleteCell": {
+                "type": "boolean"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "applications": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "palletizing",
+                    "depalletizing",
+                    "pick_and_place",
+                    "packaging",
+                    "machine_tending",
+                    "welding",
+                    "assembly",
+                    "dispensing",
+                    "surface_finishing",
+                    "quality_inspection",
+                    "intralogistics"
+                  ]
+                }
+              },
+              "capabilities": {
+                "type": "object",
+                "properties": {
+                  "payloadKg": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "reachMm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "repeatabilityMm": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "throughputPerHour": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "enum": [
+                        "palletizing",
+                        "depalletizing",
+                        "pick_and_place",
+                        "packaging",
+                        "machine_tending",
+                        "welding",
+                        "assembly",
+                        "dispensing",
+                        "surface_finishing",
+                        "quality_inspection",
+                        "intralogistics"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "footprintM2": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "ipRating": {
+                    "type": "string"
+                  },
+                  "operatingTempC": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "number"
+                      },
+                      "max": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ]
+                  },
+                  "collaborative": {
+                    "type": "boolean"
+                  },
+                  "powerKw": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              },
+              "integrationRequirements": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "includedComponents": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "deploymentLeadTimeWeeks": {
+                "type": "object",
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "min",
+                  "max"
+                ]
+              },
+              "maturity": {
+                "type": "string",
+                "enum": [
+                  "prototype",
+                  "early_adopter",
+                  "proven"
+                ]
+              },
+              "datasheetUrl": {
+                "type": "string",
+                "format": "uri"
+              },
+              "isDemoData": {
+                "type": "boolean"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              }
+            },
+            "required": [
+              "id",
+              "supplierId",
+              "name",
+              "kind",
+              "isCompleteCell",
+              "summary",
+              "applications",
+              "capabilities",
+              "integrationRequirements",
+              "includedComponents",
+              "maturity",
+              "isDemoData",
+              "updatedAt"
+            ]
+          },
+          "offers": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9._:-]+$"
+                },
+                "solutionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9._:-]+$"
+                },
+                "supplierId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9._:-]+$"
+                },
+                "acquisitionModel": {
+                  "type": "string",
+                  "enum": [
+                    "purchase",
+                    "lease",
+                    "rental",
+                    "raas"
+                  ]
+                },
+                "priceStatus": {
+                  "type": "string",
+                  "enum": [
+                    "quoted",
+                    "list",
+                    "indicative",
+                    "on_request"
+                  ]
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                "charges": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "equipment",
+                          "tooling",
+                          "integration",
+                          "installation",
+                          "training",
+                          "software",
+                          "maintenance",
+                          "service_fee",
+                          "usage_fee",
+                          "deposit",
+                          "decommissioning",
+                          "other"
+                        ]
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "timing": {
+                        "type": "string",
+                        "enum": [
+                          "one_time",
+                          "monthly",
+                          "annual",
+                          "per_unit",
+                          "per_operating_hour",
+                          "end_of_term"
+                        ]
+                      },
+                      "amount": {
+                        "type": "object",
+                        "properties": {
+                          "amount": {
+                            "type": "number"
+                          },
+                          "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                          }
+                        },
+                        "required": [
+                          "amount",
+                          "currency"
+                        ]
+                      },
+                      "startMonth": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "endMonth": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "annualEscalation": {
+                        "type": "number",
+                        "minimum": -1,
+                        "maximum": 1
+                      },
+                      "includedQuantityPerMonth": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "refundable": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "category",
+                      "label",
+                      "timing",
+                      "amount"
+                    ]
+                  }
+                },
+                "terms": {
+                  "type": "object",
+                  "properties": {
+                    "termMonths": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "minCommitmentMonths": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "noticePeriodMonths": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "earlyTerminationFee": {
+                      "type": "object",
+                      "properties": {
+                        "amount": {
+                          "type": "number"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      },
+                      "required": [
+                        "amount",
+                        "currency"
+                      ]
+                    },
+                    "renewable": {
+                      "type": "boolean"
+                    },
+                    "buyoutOption": {
+                      "type": "object",
+                      "properties": {
+                        "availableFromMonth": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "price": {
+                          "type": "object",
+                          "properties": {
+                            "amount": {
+                              "type": "number"
+                            },
+                            "currency": {
+                              "type": "string",
+                              "pattern": "^[A-Z]{3}$"
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "currency"
+                          ]
+                        },
+                        "feeCreditFraction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "availableFromMonth",
+                        "price"
+                      ]
+                    },
+                    "residualValue": {
+                      "type": "object",
+                      "properties": {
+                        "afterMonths": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "value": {
+                          "type": "object",
+                          "properties": {
+                            "amount": {
+                              "type": "number"
+                            },
+                            "currency": {
+                              "type": "string",
+                              "pattern": "^[A-Z]{3}$"
+                            }
+                          },
+                          "required": [
+                            "amount",
+                            "currency"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "afterMonths",
+                        "value"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "minCommitmentMonths"
+                  ]
+                },
+                "includedServices": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "maintenance",
+                      "spare_parts",
+                      "software_updates",
+                      "integration",
+                      "training",
+                      "remote_support",
+                      "onsite_support",
+                      "insurance"
+                    ]
+                  }
+                },
+                "exclusions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "region": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 2
+                  }
+                },
+                "validUntil": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "isDemoData": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "solutionId",
+                "supplierId",
+                "acquisitionModel",
+                "priceStatus",
+                "currency",
+                "charges",
+                "terms",
+                "includedServices",
+                "exclusions",
+                "region",
+                "isDemoData"
+              ]
+            }
+          },
+          "assumptions": {
+            "type": "object",
+            "properties": {
+              "labourHoursSavedPerMonth": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "customer_provided",
+                      "supplier_quote",
+                      "supplier_datasheet",
+                      "benchmark",
+                      "model_estimate",
+                      "default_assumption"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "mode",
+                  "high",
+                  "unit",
+                  "source",
+                  "confidence"
+                ]
+              },
+              "utilisation": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "customer_provided",
+                      "supplier_quote",
+                      "supplier_datasheet",
+                      "benchmark",
+                      "model_estimate",
+                      "default_assumption"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "mode",
+                  "high",
+                  "unit",
+                  "source",
+                  "confidence"
+                ]
+              },
+              "rampUpMonths": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "customer_provided",
+                      "supplier_quote",
+                      "supplier_datasheet",
+                      "benchmark",
+                      "model_estimate",
+                      "default_assumption"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "mode",
+                  "high",
+                  "unit",
+                  "source",
+                  "confidence"
+                ]
+              },
+              "monthsToGoLive": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "customer_provided",
+                      "supplier_quote",
+                      "supplier_datasheet",
+                      "benchmark",
+                      "model_estimate",
+                      "default_assumption"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "mode",
+                  "high",
+                  "unit",
+                  "source",
+                  "confidence"
+                ]
+              },
+              "technicalAvailability": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "customer_provided",
+                      "supplier_quote",
+                      "supplier_datasheet",
+                      "benchmark",
+                      "model_estimate",
+                      "default_assumption"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "mode",
+                  "high",
+                  "unit",
+                  "source",
+                  "confidence"
+                ]
+              },
+              "achievableThroughputPerHour": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "customer_provided",
+                      "supplier_quote",
+                      "supplier_datasheet",
+                      "benchmark",
+                      "model_estimate",
+                      "default_assumption"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "mode",
+                  "high",
+                  "unit",
+                  "source",
+                  "confidence"
+                ]
+              },
+              "scrapRateAfter": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "customer_provided",
+                      "supplier_quote",
+                      "supplier_datasheet",
+                      "benchmark",
+                      "model_estimate",
+                      "default_assumption"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "mode",
+                  "high",
+                  "unit",
+                  "source",
+                  "confidence"
+                ]
+              },
+              "customerOneTimeCost": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "customer_provided",
+                      "supplier_quote",
+                      "supplier_datasheet",
+                      "benchmark",
+                      "model_estimate",
+                      "default_assumption"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "mode",
+                  "high",
+                  "unit",
+                  "source",
+                  "confidence"
+                ]
+              },
+              "customerMonthlyCost": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "customer_provided",
+                      "supplier_quote",
+                      "supplier_datasheet",
+                      "benchmark",
+                      "model_estimate",
+                      "default_assumption"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "mode",
+                  "high",
+                  "unit",
+                  "source",
+                  "confidence"
+                ]
+              },
+              "deploymentFailureProbability": {
+                "type": "object",
+                "properties": {
+                  "low": {
+                    "type": "number"
+                  },
+                  "mode": {
+                    "type": "number"
+                  },
+                  "high": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "measured",
+                      "customer_provided",
+                      "supplier_quote",
+                      "supplier_datasheet",
+                      "benchmark",
+                      "model_estimate",
+                      "default_assumption"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "low",
+                  "mode",
+                  "high",
+                  "unit",
+                  "source",
+                  "confidence"
+                ]
+              }
+            },
+            "required": [
+              "labourHoursSavedPerMonth",
+              "utilisation",
+              "rampUpMonths",
+              "monthsToGoLive"
+            ]
+          },
+          "technicalAssessment": {
+            "type": "object",
+            "properties": {
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "feasible",
+                  "feasible_with_conditions",
+                  "uncertain",
+                  "infeasible"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "risks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "technical",
+                        "operational",
+                        "integration",
+                        "implementation",
+                        "safety",
+                        "supplier"
+                      ]
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "description",
+                    "severity"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "verdict",
+              "confidence",
+              "conditions",
+              "risks"
+            ]
+          }
+        },
+        "required": [
+          "candidateId",
+          "processId",
+          "solution",
+          "offers",
+          "assumptions",
+          "technicalAssessment"
+        ]
+      }
+    },
+    "dataGaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "string",
+            "enum": [
+              "blocking",
+              "material",
+              "minor"
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "reason",
+          "impact"
+        ]
+      }
+    },
+    "options": {
+      "type": "object",
+      "properties": {
+        "monteCarloRuns": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 100000
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "includeSwitchingStrategies": {
+          "type": "boolean"
+        },
+        "includeReverseDcf": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "includeSwitchingStrategies",
+        "includeReverseDcf"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "requestId",
+    "projectId",
+    "createdAt",
+    "journey",
+    "company",
+    "financialProfile",
+    "processes",
+    "candidates",
+    "dataGaps",
+    "options"
+  ]
+}

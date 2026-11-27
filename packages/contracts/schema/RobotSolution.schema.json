@@ -1,0 +1,194 @@
+{
+  "title": "RobotSolution",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "supplierId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "industrial_arm",
+        "cobot",
+        "amr",
+        "agv",
+        "robotic_cell",
+        "other"
+      ]
+    },
+    "isCompleteCell": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "applications": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "palletizing",
+          "depalletizing",
+          "pick_and_place",
+          "packaging",
+          "machine_tending",
+          "welding",
+          "assembly",
+          "dispensing",
+          "surface_finishing",
+          "quality_inspection",
+          "intralogistics"
+        ]
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "payloadKg": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "reachMm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "repeatabilityMm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "throughputPerHour": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "palletizing",
+              "depalletizing",
+              "pick_and_place",
+              "packaging",
+              "machine_tending",
+              "welding",
+              "assembly",
+              "dispensing",
+              "surface_finishing",
+              "quality_inspection",
+              "intralogistics"
+            ]
+          },
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "footprintM2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ipRating": {
+          "type": "string"
+        },
+        "operatingTempC": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ]
+        },
+        "collaborative": {
+          "type": "boolean"
+        },
+        "powerKw": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "integrationRequirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "includedComponents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "deploymentLeadTimeWeeks": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ]
+    },
+    "maturity": {
+      "type": "string",
+      "enum": [
+        "prototype",
+        "early_adopter",
+        "proven"
+      ]
+    },
+    "datasheetUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "isDemoData": {
+      "type": "boolean"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    }
+  },
+  "required": [
+    "id",
+    "supplierId",
+    "name",
+    "kind",
+    "isCompleteCell",
+    "summary",
+    "applications",
+    "capabilities",
+    "integrationRequirements",
+    "includedComponents",
+    "maturity",
+    "isDemoData",
+    "updatedAt"
+  ]
+}

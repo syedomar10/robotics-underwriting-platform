@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sup-demo-a",
+    "name": "Demo Supplier Alpha (fictitious)",
+    "country": "DE",
+    "serviceRegions": [
+      "DE",
+      "AT",
+      "CH"
+    ],
+    "isDemoData": true
+  },
+  {
+    "id": "sup-demo-b",
+    "name": "Demo Supplier Beta (fictitious)",
+    "country": "AT",
+    "serviceRegions": [
+      "DE",
+      "AT"
+    ],
+    "isDemoData": true
+  }
+]

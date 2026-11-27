@@ -1,0 +1,97 @@
+{
+  "title": "SolutionSearchRequest",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.\\d+$"
+    },
+    "applications": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "palletizing",
+          "depalletizing",
+          "pick_and_place",
+          "packaging",
+          "machine_tending",
+          "welding",
+          "assembly",
+          "dispensing",
+          "surface_finishing",
+          "quality_inspection",
+          "intralogistics"
+        ]
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "minPayloadKg": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "minReachMm": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "minThroughputPerHour": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maxFootprintM2": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "collaborativeRequired": {
+          "type": "boolean"
+        },
+        "ambientTempC": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ]
+        }
+      }
+    },
+    "acquisitionModels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "purchase",
+          "lease",
+          "rental",
+          "raas"
+        ]
+      }
+    },
+    "region": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 2
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "applications",
+    "constraints"
+  ]
+}

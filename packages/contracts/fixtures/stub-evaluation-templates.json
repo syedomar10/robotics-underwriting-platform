@@ -1,0 +1,450 @@
+{
+  "purchase": {
+    "verdict": "defer",
+    "metrics": {
+      "npv": {
+        "p5": -30000,
+        "p50": 20000,
+        "p95": 60000,
+        "mean": 18000
+      },
+      "roi": {
+        "p5": -0.1,
+        "p50": 0.2,
+        "p95": 0.5,
+        "mean": 0.2
+      },
+      "tco": {
+        "p5": 130000,
+        "p50": 145000,
+        "p95": 165000,
+        "mean": 146000
+      },
+      "paybackMonths": {
+        "p5": 20,
+        "p50": 30,
+        "p95": null
+      }
+    },
+    "risk": {
+      "probabilityNegativeNpv": 0.3,
+      "probabilityOfRegret": 0.45,
+      "expectedShortfall95": 20000,
+      "peakCashExposure": 110000,
+      "committedCapital": 110000,
+      "breakEvenUtilisation": 0.5
+    },
+    "riskGates": [
+      {
+        "gateId": "liquidity",
+        "name": "Liquidity floor",
+        "status": "pass",
+        "hard": true,
+        "observed": null,
+        "threshold": null,
+        "unit": "EUR",
+        "explanation": "STUB placeholder - not evaluated against your figures."
+      },
+      {
+        "gateId": "downside",
+        "name": "Downside risk",
+        "status": "warn",
+        "hard": false,
+        "observed": 0.3,
+        "threshold": 0.2,
+        "unit": "probability",
+        "explanation": "STUB placeholder."
+      }
+    ],
+    "monthlyCumulativeCashFlow": [
+      {
+        "month": 0,
+        "p5": -110000,
+        "p50": -110000,
+        "p95": -110000
+      },
+      {
+        "month": 12,
+        "p5": -104000,
+        "p50": -86000,
+        "p95": -74000
+      },
+      {
+        "month": 24,
+        "p5": -98000,
+        "p50": -62000,
+        "p95": -38000
+      },
+      {
+        "month": 36,
+        "p5": -92000,
+        "p50": -38000,
+        "p95": -2000
+      },
+      {
+        "month": 48,
+        "p5": -86000,
+        "p50": -14000,
+        "p95": 34000
+      },
+      {
+        "month": 60,
+        "p5": -80000,
+        "p50": 10000,
+        "p95": 70000
+      }
+    ],
+    "reverseDcf": [
+      {
+        "driver": "utilisation",
+        "direction": "at_least",
+        "requiredValue": 0.5,
+        "assumedValue": 0.65,
+        "unit": "fraction"
+      }
+    ],
+    "sensitivities": [
+      {
+        "driver": "utilisation",
+        "npvAtLow": -10000,
+        "npvAtHigh": 50000
+      }
+    ]
+  },
+  "lease": {
+    "verdict": "defer",
+    "metrics": {
+      "npv": {
+        "p5": -22000,
+        "p50": 18000,
+        "p95": 48000,
+        "mean": 16000
+      },
+      "roi": {
+        "p5": -0.1,
+        "p50": 0.2,
+        "p95": 0.5,
+        "mean": 0.2
+      },
+      "tco": {
+        "p5": 140000,
+        "p50": 155000,
+        "p95": 172000,
+        "mean": 156000
+      },
+      "paybackMonths": {
+        "p5": 20,
+        "p50": 30,
+        "p95": null
+      }
+    },
+    "risk": {
+      "probabilityNegativeNpv": 0.28,
+      "probabilityOfRegret": 0.4,
+      "expectedShortfall95": 20000,
+      "peakCashExposure": 55000,
+      "committedCapital": 100000,
+      "breakEvenUtilisation": 0.5
+    },
+    "riskGates": [
+      {
+        "gateId": "liquidity",
+        "name": "Liquidity floor",
+        "status": "pass",
+        "hard": true,
+        "observed": null,
+        "threshold": null,
+        "unit": "EUR",
+        "explanation": "STUB placeholder - not evaluated against your figures."
+      },
+      {
+        "gateId": "downside",
+        "name": "Downside risk",
+        "status": "warn",
+        "hard": false,
+        "observed": 0.28,
+        "threshold": 0.2,
+        "unit": "probability",
+        "explanation": "STUB placeholder."
+      }
+    ],
+    "monthlyCumulativeCashFlow": [
+      {
+        "month": 0,
+        "p5": -55000,
+        "p50": -55000,
+        "p95": -55000
+      },
+      {
+        "month": 12,
+        "p5": -49000,
+        "p50": -31000,
+        "p95": -19000
+      },
+      {
+        "month": 24,
+        "p5": -43000,
+        "p50": -7000,
+        "p95": 17000
+      },
+      {
+        "month": 36,
+        "p5": -37000,
+        "p50": 17000,
+        "p95": 53000
+      },
+      {
+        "month": 48,
+        "p5": -31000,
+        "p50": 41000,
+        "p95": 89000
+      },
+      {
+        "month": 60,
+        "p5": -25000,
+        "p50": 65000,
+        "p95": 125000
+      }
+    ],
+    "reverseDcf": [
+      {
+        "driver": "utilisation",
+        "direction": "at_least",
+        "requiredValue": 0.5,
+        "assumedValue": 0.65,
+        "unit": "fraction"
+      }
+    ],
+    "sensitivities": [
+      {
+        "driver": "utilisation",
+        "npvAtLow": -10000,
+        "npvAtHigh": 50000
+      }
+    ]
+  },
+  "rental": {
+    "verdict": "pilot",
+    "metrics": {
+      "npv": {
+        "p5": -12000,
+        "p50": 10000,
+        "p95": 32000,
+        "mean": 10000
+      },
+      "roi": {
+        "p5": -0.1,
+        "p50": 0.2,
+        "p95": 0.5,
+        "mean": 0.2
+      },
+      "tco": {
+        "p5": 150000,
+        "p50": 172000,
+        "p95": 200000,
+        "mean": 173000
+      },
+      "paybackMonths": {
+        "p5": 20,
+        "p50": 30,
+        "p95": null
+      }
+    },
+    "risk": {
+      "probabilityNegativeNpv": 0.25,
+      "probabilityOfRegret": 0.35,
+      "expectedShortfall95": 20000,
+      "peakCashExposure": 15000,
+      "committedCapital": 10000,
+      "breakEvenUtilisation": 0.5
+    },
+    "riskGates": [
+      {
+        "gateId": "liquidity",
+        "name": "Liquidity floor",
+        "status": "pass",
+        "hard": true,
+        "observed": null,
+        "threshold": null,
+        "unit": "EUR",
+        "explanation": "STUB placeholder - not evaluated against your figures."
+      },
+      {
+        "gateId": "downside",
+        "name": "Downside risk",
+        "status": "warn",
+        "hard": false,
+        "observed": 0.25,
+        "threshold": 0.2,
+        "unit": "probability",
+        "explanation": "STUB placeholder."
+      }
+    ],
+    "monthlyCumulativeCashFlow": [
+      {
+        "month": 0,
+        "p5": -15000,
+        "p50": -15000,
+        "p95": -15000
+      },
+      {
+        "month": 12,
+        "p5": -9000,
+        "p50": 9000,
+        "p95": 21000
+      },
+      {
+        "month": 24,
+        "p5": -3000,
+        "p50": 33000,
+        "p95": 57000
+      },
+      {
+        "month": 36,
+        "p5": 3000,
+        "p50": 57000,
+        "p95": 93000
+      },
+      {
+        "month": 48,
+        "p5": 9000,
+        "p50": 81000,
+        "p95": 129000
+      },
+      {
+        "month": 60,
+        "p5": 15000,
+        "p50": 105000,
+        "p95": 165000
+      }
+    ],
+    "reverseDcf": [
+      {
+        "driver": "utilisation",
+        "direction": "at_least",
+        "requiredValue": 0.5,
+        "assumedValue": 0.65,
+        "unit": "fraction"
+      }
+    ],
+    "sensitivities": [
+      {
+        "driver": "utilisation",
+        "npvAtLow": -10000,
+        "npvAtHigh": 50000
+      }
+    ]
+  },
+  "raas": {
+    "verdict": "pilot",
+    "metrics": {
+      "npv": {
+        "p5": -10000,
+        "p50": 12000,
+        "p95": 35000,
+        "mean": 12000
+      },
+      "roi": {
+        "p5": -0.1,
+        "p50": 0.2,
+        "p95": 0.5,
+        "mean": 0.2
+      },
+      "tco": {
+        "p5": 160000,
+        "p50": 185000,
+        "p95": 215000,
+        "mean": 186000
+      },
+      "paybackMonths": {
+        "p5": 20,
+        "p50": 30,
+        "p95": null
+      }
+    },
+    "risk": {
+      "probabilityNegativeNpv": 0.22,
+      "probabilityOfRegret": 0.3,
+      "expectedShortfall95": 20000,
+      "peakCashExposure": 18000,
+      "committedCapital": 31000,
+      "breakEvenUtilisation": 0.5
+    },
+    "riskGates": [
+      {
+        "gateId": "liquidity",
+        "name": "Liquidity floor",
+        "status": "pass",
+        "hard": true,
+        "observed": null,
+        "threshold": null,
+        "unit": "EUR",
+        "explanation": "STUB placeholder - not evaluated against your figures."
+      },
+      {
+        "gateId": "downside",
+        "name": "Downside risk",
+        "status": "warn",
+        "hard": false,
+        "observed": 0.22,
+        "threshold": 0.2,
+        "unit": "probability",
+        "explanation": "STUB placeholder."
+      }
+    ],
+    "monthlyCumulativeCashFlow": [
+      {
+        "month": 0,
+        "p5": -18000,
+        "p50": -18000,
+        "p95": -18000
+      },
+      {
+        "month": 12,
+        "p5": -12000,
+        "p50": 6000,
+        "p95": 18000
+      },
+      {
+        "month": 24,
+        "p5": -6000,
+        "p50": 30000,
+        "p95": 54000
+      },
+      {
+        "month": 36,
+        "p5": 0,
+        "p50": 54000,
+        "p95": 90000
+      },
+      {
+        "month": 48,
+        "p5": 6000,
+        "p50": 78000,
+        "p95": 126000
+      },
+      {
+        "month": 60,
+        "p5": 12000,
+        "p50": 102000,
+        "p95": 162000
+      }
+    ],
+    "reverseDcf": [
+      {
+        "driver": "utilisation",
+        "direction": "at_least",
+        "requiredValue": 0.5,
+        "assumedValue": 0.65,
+        "unit": "fraction"
+      }
+    ],
+    "sensitivities": [
+      {
+        "driver": "utilisation",
+        "npvAtLow": -10000,
+        "npvAtHigh": 50000
+      }
+    ]
+  }
+}

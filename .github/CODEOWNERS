@@ -1,0 +1,5 @@
+# Replace the placeholders with GitHub usernames, then remove the leading "#".
+# /apps/marketplace/          TEAM1_USER
+# /apps/web/                  TEAM2_USER
+# /services/finance-engine/   TEAM3_USER
+# /packages/contracts/        TEAM1_USER TEAM2_USER TEAM3_USER

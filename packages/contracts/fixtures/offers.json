@@ -1,0 +1,291 @@
+[
+  {
+    "id": "off-pal-cobot-buy",
+    "solutionId": "sol-demo-pal-cobot",
+    "supplierId": "sup-demo-a",
+    "acquisitionModel": "purchase",
+    "priceStatus": "indicative",
+    "currency": "EUR",
+    "charges": [
+      {
+        "category": "equipment",
+        "label": "Cell hardware",
+        "timing": "one_time",
+        "amount": {
+          "amount": 85000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "category": "integration",
+        "label": "Integration and commissioning",
+        "timing": "one_time",
+        "amount": {
+          "amount": 18000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "category": "maintenance",
+        "label": "Service contract",
+        "timing": "annual",
+        "amount": {
+          "amount": 4500,
+          "currency": "EUR"
+        },
+        "startMonth": 12
+      }
+    ],
+    "terms": {
+      "minCommitmentMonths": 0,
+      "residualValue": {
+        "afterMonths": 60,
+        "value": {
+          "amount": 17000,
+          "currency": "EUR"
+        }
+      }
+    },
+    "includedServices": [
+      "training"
+    ],
+    "exclusions": [],
+    "region": [
+      "DE",
+      "AT"
+    ],
+    "validUntil": "2027-02-28",
+    "isDemoData": true
+  },
+  {
+    "id": "off-pal-cobot-lease",
+    "solutionId": "sol-demo-pal-cobot",
+    "supplierId": "sup-demo-a",
+    "acquisitionModel": "lease",
+    "priceStatus": "indicative",
+    "currency": "EUR",
+    "charges": [
+      {
+        "category": "integration",
+        "label": "Integration and commissioning",
+        "timing": "one_time",
+        "amount": {
+          "amount": 18000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "category": "service_fee",
+        "label": "Lease rate",
+        "timing": "monthly",
+        "amount": {
+          "amount": 2150,
+          "currency": "EUR"
+        },
+        "startMonth": 1,
+        "endMonth": 48
+      },
+      {
+        "category": "maintenance",
+        "label": "Service contract",
+        "timing": "annual",
+        "amount": {
+          "amount": 4500,
+          "currency": "EUR"
+        },
+        "startMonth": 12
+      }
+    ],
+    "terms": {
+      "termMonths": 48,
+      "minCommitmentMonths": 48,
+      "buyoutOption": {
+        "availableFromMonth": 48,
+        "price": {
+          "amount": 12000,
+          "currency": "EUR"
+        }
+      }
+    },
+    "includedServices": [
+      "training"
+    ],
+    "exclusions": [],
+    "region": [
+      "DE",
+      "AT"
+    ],
+    "validUntil": "2027-02-28",
+    "isDemoData": true
+  },
+  {
+    "id": "off-pal-cobot-raas",
+    "solutionId": "sol-demo-pal-cobot",
+    "supplierId": "sup-demo-a",
+    "acquisitionModel": "raas",
+    "priceStatus": "indicative",
+    "currency": "EUR",
+    "charges": [
+      {
+        "category": "installation",
+        "label": "Set-up fee",
+        "timing": "one_time",
+        "amount": {
+          "amount": 7500,
+          "currency": "EUR"
+        }
+      },
+      {
+        "category": "service_fee",
+        "label": "RaaS subscription",
+        "timing": "monthly",
+        "amount": {
+          "amount": 3900,
+          "currency": "EUR"
+        },
+        "startMonth": 1
+      }
+    ],
+    "terms": {
+      "termMonths": 12,
+      "minCommitmentMonths": 6,
+      "noticePeriodMonths": 3,
+      "renewable": true
+    },
+    "includedServices": [
+      "maintenance",
+      "spare_parts",
+      "software_updates",
+      "remote_support",
+      "integration",
+      "training"
+    ],
+    "exclusions": [],
+    "region": [
+      "DE",
+      "AT"
+    ],
+    "validUntil": "2027-02-28",
+    "isDemoData": true
+  },
+  {
+    "id": "off-pal-ind-buy",
+    "solutionId": "sol-demo-pal-industrial",
+    "supplierId": "sup-demo-b",
+    "acquisitionModel": "purchase",
+    "priceStatus": "indicative",
+    "currency": "EUR",
+    "charges": [
+      {
+        "category": "equipment",
+        "label": "Cell hardware",
+        "timing": "one_time",
+        "amount": {
+          "amount": 165000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "category": "integration",
+        "label": "Integration and commissioning",
+        "timing": "one_time",
+        "amount": {
+          "amount": 45000,
+          "currency": "EUR"
+        }
+      },
+      {
+        "category": "maintenance",
+        "label": "Service contract",
+        "timing": "annual",
+        "amount": {
+          "amount": 8000,
+          "currency": "EUR"
+        },
+        "startMonth": 12
+      }
+    ],
+    "terms": {
+      "minCommitmentMonths": 0
+    },
+    "includedServices": [
+      "training"
+    ],
+    "exclusions": [],
+    "region": [
+      "DE",
+      "AT"
+    ],
+    "validUntil": "2027-02-28",
+    "isDemoData": true
+  },
+  {
+    "id": "off-amr-rent",
+    "solutionId": "sol-demo-amr",
+    "supplierId": "sup-demo-a",
+    "acquisitionModel": "rental",
+    "priceStatus": "list",
+    "currency": "EUR",
+    "charges": [
+      {
+        "category": "deposit",
+        "label": "Refundable deposit",
+        "timing": "one_time",
+        "amount": {
+          "amount": 3000,
+          "currency": "EUR"
+        },
+        "refundable": true
+      },
+      {
+        "category": "service_fee",
+        "label": "Monthly rent",
+        "timing": "monthly",
+        "amount": {
+          "amount": 2400,
+          "currency": "EUR"
+        },
+        "startMonth": 0
+      }
+    ],
+    "terms": {
+      "termMonths": 3,
+      "minCommitmentMonths": 3,
+      "noticePeriodMonths": 1,
+      "renewable": true
+    },
+    "includedServices": [
+      "maintenance",
+      "spare_parts",
+      "software_updates",
+      "remote_support"
+    ],
+    "exclusions": [],
+    "region": [
+      "DE",
+      "AT"
+    ],
+    "validUntil": "2027-02-28",
+    "isDemoData": true
+  },
+  {
+    "id": "off-tending-buy",
+    "solutionId": "sol-demo-tending",
+    "supplierId": "sup-demo-b",
+    "acquisitionModel": "purchase",
+    "priceStatus": "on_request",
+    "currency": "EUR",
+    "charges": [],
+    "terms": {
+      "minCommitmentMonths": 0
+    },
+    "includedServices": [],
+    "exclusions": [],
+    "region": [
+      "DE",
+      "AT"
+    ],
+    "validUntil": "2027-02-28",
+    "isDemoData": true
+  }
+]

@@ -1,0 +1,147 @@
+[
+  {
+    "id": "sol-demo-pal-cobot",
+    "supplierId": "sup-demo-a",
+    "name": "Demo Cobot Palletizing Cell",
+    "kind": "robotic_cell",
+    "isCompleteCell": true,
+    "summary": "Fenceless palletizing cell for light cases.",
+    "applications": [
+      "palletizing",
+      "depalletizing"
+    ],
+    "capabilities": {
+      "payloadKg": 20,
+      "reachMm": 1700,
+      "throughputPerHour": {
+        "palletizing": 480
+      },
+      "footprintM2": 6,
+      "collaborative": true,
+      "ipRating": "IP54"
+    },
+    "integrationRequirements": [
+      "400 V supply",
+      "Stable case infeed conveyor",
+      "Site risk assessment"
+    ],
+    "includedComponents": [
+      "arm",
+      "gripper",
+      "pallet sensors",
+      "controls"
+    ],
+    "deploymentLeadTimeWeeks": {
+      "min": 6,
+      "max": 10
+    },
+    "maturity": "proven",
+    "isDemoData": true,
+    "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-demo-pal-industrial",
+    "supplierId": "sup-demo-b",
+    "name": "Demo High-Speed Palletizing Cell",
+    "kind": "robotic_cell",
+    "isCompleteCell": true,
+    "summary": "Fenced industrial palletizer for high volumes.",
+    "applications": [
+      "palletizing"
+    ],
+    "capabilities": {
+      "payloadKg": 60,
+      "reachMm": 2400,
+      "throughputPerHour": {
+        "palletizing": 900
+      },
+      "footprintM2": 18,
+      "collaborative": false
+    },
+    "integrationRequirements": [
+      "400 V supply",
+      "Safety fencing area",
+      "Line PLC interface"
+    ],
+    "includedComponents": [
+      "arm",
+      "gripper",
+      "fencing",
+      "controls"
+    ],
+    "deploymentLeadTimeWeeks": {
+      "min": 14,
+      "max": 22
+    },
+    "maturity": "proven",
+    "isDemoData": true,
+    "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-demo-amr",
+    "supplierId": "sup-demo-a",
+    "name": "Demo Pallet-Moving AMR",
+    "kind": "amr",
+    "isCompleteCell": false,
+    "summary": "Autonomous mobile robot for internal pallet transport.",
+    "applications": [
+      "intralogistics"
+    ],
+    "capabilities": {
+      "payloadKg": 600,
+      "collaborative": true,
+      "throughputPerHour": {
+        "intralogistics": 20
+      }
+    },
+    "integrationRequirements": [
+      "WLAN coverage",
+      "Level floor"
+    ],
+    "includedComponents": [
+      "vehicle",
+      "charger",
+      "fleet software"
+    ],
+    "deploymentLeadTimeWeeks": {
+      "min": 4,
+      "max": 8
+    },
+    "maturity": "proven",
+    "isDemoData": true,
+    "updatedAt": "2026-11-27"
+  },
+  {
+    "id": "sol-demo-tending",
+    "supplierId": "sup-demo-b",
+    "name": "Demo Machine-Tending Cobot",
+    "kind": "cobot",
+    "isCompleteCell": false,
+    "summary": "Cobot for CNC loading and unloading.",
+    "applications": [
+      "machine_tending",
+      "pick_and_place"
+    ],
+    "capabilities": {
+      "payloadKg": 12,
+      "reachMm": 1300,
+      "repeatabilityMm": 0.03,
+      "collaborative": true
+    },
+    "integrationRequirements": [
+      "Machine door interface",
+      "Part presentation fixture"
+    ],
+    "includedComponents": [
+      "arm",
+      "controller"
+    ],
+    "deploymentLeadTimeWeeks": {
+      "min": 8,
+      "max": 12
+    },
+    "maturity": "early_adopter",
+    "isDemoData": true,
+    "updatedAt": "2026-11-27"
+  }
+]
