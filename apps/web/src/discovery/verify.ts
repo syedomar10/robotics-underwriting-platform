@@ -92,6 +92,7 @@ const EVIDENCE: Record<string, RegExp | Record<string, RegExp>> = {
     cost: /cost|expensive|cheaper|saving|margin/i,
   },
   "finance.riskTolerance": /risk|cautious|conservative|aggressive|careful|bold/i,
+  "finance.savingsType": /overtime|agency|hire|cash|cost|redeploy|capacity|keep|lay ?off|temp|saving/i,
   necessary: /requir|necessary|needed|must|mandatory|essential|remove|eliminat|skip|pointless|law|regulat|customer/i,
   improvementTried: /tried|improv|optimi[sz]|lean|kaizen|layout|changeover|fixture|standardi[sz]|already|nothing|never/i,
   safetyConcern: /safety|injur|ergonom|lift|heavy|accident|pain|strain|danger|hazard/i,

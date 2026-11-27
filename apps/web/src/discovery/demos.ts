@@ -3,9 +3,9 @@ import type { Fact, Profile } from "./profile";
 
 const facts = (values: Record<string, Fact["value"]>): Record<string, Fact> => Object.fromEntries(Object.entries(values).map(([k, value]) => [k, { value, origin: "demo" as const }]));
 
-const finance = { "finance.currency": "EUR", "finance.availableCapital": 150000, "finance.currentCash": 420000, "finance.minCashReserve": 200000, "finance.maxUpfrontSpend": 110000, "finance.monthlyOperatingBudget": 6000, "finance.horizonMonths": 60, "finance.maxPaybackMonths": 36, "finance.riskTolerance": "low" };
+const finance = { "finance.currency": "EUR", "finance.availableCapital": 150000, "finance.currentCash": 420000, "finance.minCashReserve": 200000, "finance.maxUpfrontSpend": 110000, "finance.monthlyOperatingBudget": 6000, "finance.horizonMonths": 60, "finance.maxPaybackMonths": 36, "finance.riskTolerance": "low", "finance.annualDiscountRate": 0.08, "finance.savingsType": "removes_cost" };
 const site = { "site.itemWeightKg": 12, "site.availableAreaM2": 20, "site.existingMachinery": "Filler, belt conveyor, manual stretch wrapper", "site.internalOwner": true, "site.consistentProduct": true, "site.powerAvailable": true, "site.staffInformed": true };
-const line = { "line.unitName": "cases", "line.shiftsPerDay": 2, "line.hoursPerShift": 8, "line.operatingDaysPerYear": 250, "line.labourCostPerHour": 31, "line.demandSecuredMonths": 18 };
+const line = { "line.unitName": "cases", "line.shiftsPerDay": 2, "line.hoursPerShift": 8, "line.operatingDaysPerYear": 250, "line.labourCostPerHour": 31, "line.demandSecuredMonths": 18, "line.orderRenewalProbability": 0.7 };
 
 export const DEMOS: { id: string; title: string; story: string; profile: Profile }[] = [
   {
@@ -37,6 +37,11 @@ export const DEMOS: { id: string; title: string; story: string; profile: Profile
     },
   },
 ];
+
+/** Limits that bind: the most valuable contract is not one the company may sign. */
+const tight: Profile = structuredClone(DEMOS[1]!.profile);
+for (const [key, value] of Object.entries({ "finance.availableCapital": 90000, "finance.currentCash": 380000, "finance.minCashReserve": 300000, "finance.maxUpfrontSpend": 60000, "finance.maxDownsideLoss": 40000, "line.demandSecuredMonths": 9, "line.orderRenewalProbability": 0.65 })) tight.facts[key] = { value, origin: "demo" };
+DEMOS.push({ id: "tight-cash", title: "Tight cash, uncertain orders", story: "The most valuable contract breaks the company's cash limits.", profile: tight });
 
 /** The same case with decisive facts missing. */
 const incomplete: Profile = structuredClone(DEMOS[1]!.profile);

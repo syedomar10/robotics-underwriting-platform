@@ -1,8 +1,8 @@
 export type Mode = "mock" | "http";
 
 export function mode(name: "MARKETPLACE_MODE" | "FINANCE_MODE"): Mode {
-  // The marketplace team has delivered; the finance engine is still a placeholder.
-  const value = process.env[name] ?? (name === "MARKETPLACE_MODE" ? "http" : "mock");
+  // Both teams have delivered: live services unless a mock is asked for.
+  const value = process.env[name] ?? "http";
   if (value !== "mock" && value !== "http") throw new Error(`${name} must be "mock" or "http", got "${value}"`);
   return value;
 }
@@ -10,10 +10,10 @@ export function mode(name: "MARKETPLACE_MODE" | "FINANCE_MODE"): Mode {
 export class UpstreamError extends Error {}
 
 /** No silent fallback to mocks: a failing live service must be visible. */
-export async function postJson(service: string, url: string, body: unknown): Promise<unknown> {
+export async function postJson(service: string, url: string, body: unknown, signal?: AbortSignal): Promise<unknown> {
   let response: Response;
   try {
-    response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000), cache: "no-store" });
+    response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(60_000)]) : AbortSignal.timeout(60_000), cache: "no-store" });
   } catch (cause) {
     throw new UpstreamError(`${service} is unreachable`, { cause });
   }

@@ -1,7 +1,8 @@
-import type { AcquisitionModel, HandoffParams, SolutionMatch, UnderwritingRequest } from "@robo/contracts";
+import type { AcquisitionModel, HandoffParams, SolutionMatch } from "@robo/contracts";
 import { underwrite } from "../clients/finance";
 import { getSolution } from "../clients/marketplace";
 import type { Profile } from "../discovery/profile";
+import type { FinanceRequest, OperatingContext } from "../finance/types";
 import { analyze, type Analysis } from "./analysis";
 import { decide, evaluateGates, type Decision, type FinanceInput, type Gate, type Selection } from "./gates";
 import { compareInterventions, recommendedIntervention, stepsToCompare, type Intervention } from "./interventions";
@@ -41,7 +42,9 @@ export interface Outcome {
   recommendedInterventionId?: string;
   register: Register;
   finance: FinanceInput;
-  request?: UnderwritingRequest;
+  request?: FinanceRequest;
+  /** Operating facts per candidate, for scenario re-derivation in the terminal. */
+  contexts: Record<string, OperatingContext>;
   assumptions: string[];
   gates: Gate[];
   recommendation: Recommendation;
@@ -71,7 +74,7 @@ export async function runRecommendation(profile: Profile, options: Options = {})
   if (!preparation.ok) finance = { status: "skipped", missing: preparation.missing };
   else {
     try {
-      finance = { status: "completed", result: await underwrite(preparation.request) };
+      finance = { status: "completed", ...(await underwrite(preparation.request)) };
     } catch (error) {
       console.error("Underwriting failed:", error);
       finance = { status: "failed", message: "The finance engine could not be reached or returned an invalid answer." };
@@ -89,6 +92,7 @@ export async function runRecommendation(profile: Profile, options: Options = {})
   return {
     analysis, matching, matchings, interventions, recommendedInterventionId, register, finance, gates,
     request: preparation.ok ? preparation.request : undefined,
+    contexts: preparation.ok ? preparation.contexts : {},
     assumptions: preparation.assumptions,
     recommendation: recommend(analysis, matching, finance, gates, decision, selection, register),
     roadmap: buildRoadmap(context),
@@ -108,18 +112,21 @@ function recommend(analysis: Analysis, matching: Matching, finance: FinanceInput
   };
   const decisive = gates.filter((g) => (goAhead ? g.status !== "fail" : g.status === "fail" || g.status === "unknown"));
   const evaluation = selection?.evaluation;
+  const strategy = selection?.strategy;
   const result = finance.status === "completed" ? finance.result : undefined;
 
   let action: Recommendation["action"];
   if (goAhead && selection) {
     const { candidate } = selection;
-    const strategy = result?.strategies.find((s) => s.candidateId === evaluation?.candidateId);
+    const stage = strategy?.stages[0];
     action = {
       step,
       solution: candidate.match.solution.name,
       supplier: candidate.match.supplier.name,
       integration: { included: "Integration is included in at least one offer", separately_priced: "Integration is priced separately", not_offered: "A system integrator must be engaged" }[candidate.integration],
-      acquisition: evaluation && { model: evaluation.acquisitionModel, offerId: evaluation.offerId, explanation: evaluation.explanation },
+      acquisition: stage
+        ? { model: stage.acquisitionModel, offerId: stage.offerId, explanation: strategy!.explanation }
+        : evaluation && { model: evaluation.acquisitionModel, offerId: evaluation.offerId, explanation: evaluation.explanation },
       strategy: strategy && { name: strategy.name, stages: strategy.stages.map((s) => `${s.label}: ${MODEL_NAME[s.acquisitionModel]} from month ${s.startMonth}`) },
     };
   }
@@ -129,7 +136,7 @@ function recommend(analysis: Analysis, matching: Matching, finance: FinanceInput
     for (const r of selection.candidate.assessment.risks) risks.push({ source: "technical", severity: r.severity, text: r.description });
     for (const n of selection.candidate.supplierNotes) risks.push({ source: "supplier", severity: "medium", text: n });
   }
-  for (const g of evaluation?.riskGates ?? []) if (g.status !== "pass") risks.push({ source: "financial", severity: g.status === "fail" ? "high" : "medium", text: `${g.name}: ${g.explanation}` });
+  for (const g of evaluation?.riskGates ?? []) if (g.status === "warn" || g.status === "fail") risks.push({ source: "financial", severity: g.status === "fail" ? "high" : "medium", text: `${g.name}: ${g.explanation}` });
 
   return {
     decision,

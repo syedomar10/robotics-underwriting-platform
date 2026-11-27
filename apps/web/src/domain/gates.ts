@@ -2,7 +2,8 @@
  * Five independent gates. A failure in any gate decides the outcome; strength elsewhere
  * never compensates. The financial gate only relays the finance engine.
  */
-import type { Evaluation, UnderwritingResult } from "@robo/contracts";
+import type { Evaluation, SwitchingStrategy, UnderwritingResult } from "@robo/contracts";
+import type { DecisionSupport } from "../finance/types";
 import { bool, num, str, type Profile } from "../discovery/profile";
 import type { Analysis } from "./analysis";
 import { CONTROL_RULE, isControlStep } from "./controls";
@@ -29,11 +30,11 @@ export interface Gate {
 }
 
 export type FinanceInput =
-  | { status: "completed"; result: UnderwritingResult }
+  | { status: "completed"; result: UnderwritingResult; support?: DecisionSupport }
   | { status: "skipped"; missing: string[] }
   | { status: "failed"; message: string };
 
-export interface Selection { candidate: Shortlisted; evaluation?: Evaluation }
+export interface Selection { candidate: Shortlisted; evaluation?: Evaluation; strategy?: SwitchingStrategy }
 
 const TITLES: Record<GateId, string> = {
   necessity: "Automation necessity",
@@ -183,19 +184,24 @@ function financial(finance: FinanceInput, selection: Selection | undefined, step
     if (!mine.some((e) => e.status === "evaluated")) {
       return gate("financial", "unknown", ["No option at this step could be underwritten."], ["Obtain a priced quote for a suitable solution.", ...result.dataRequests.map((d) => d.reason)]);
     }
+    const why = finance.status === "completed" ? finance.support?.processes.find((p) => p.processId === stepId)?.decision.explanation : undefined;
     // The portfolio verdict speaks for this step only when nothing else was submitted.
     if (mine.length === result.evaluations.length && (result.overallVerdict === "reject" || result.overallVerdict === "defer")) {
-      return fail("financial", result.overallVerdict, `Finance engine verdict: ${result.overallVerdict}.`);
+      return { ...fail("financial", result.overallVerdict, `Finance engine verdict: ${result.overallVerdict}.`), findings: [`Finance engine verdict: ${result.overallVerdict}.`, ...(why ? [why] : [])] };
+    }
+    if (selection?.strategy) {
+      const first = selection.strategy.stages[0]!;
+      return gate("financial", "conditional", [why ?? `Recommended by the finance engine: ${selection.strategy.name}.`], [...(placeholder ? ["Re-run underwriting on the live finance engine."] : []), ...first.advanceConditions.map((c) => `Before switching: ${c.description}`)]);
     }
     const evaluation = selection?.evaluation;
     if (!evaluation) {
       const allReject = mine.every((e) => e.verdict === "reject");
-      return fail("financial", allReject ? "reject" : "defer", "No option passes the finance engine's verdict and hard risk gates.", mine.flatMap((e) => e.riskGates.filter((g) => g.status === "fail").map((g) => `${g.name}: ${g.explanation}`)));
+      return fail("financial", allReject ? "reject" : "defer", why ?? "No option passes the finance engine's verdict and hard risk gates.", [...new Set(mine.flatMap((e) => e.riskGates.filter((g) => g.status === "fail" && g.hard).map((g) => `${g.name}: ${g.explanation}`)))].slice(0, 6));
     }
-    const warnings = evaluation.riskGates.filter((g) => g.status !== "pass").map((g) => `${g.name}: ${g.explanation}`);
+    const warnings = evaluation.riskGates.filter((g) => g.status !== "pass" && !(g.status === "not_evaluated" && !g.hard)).map((g) => `${g.name}: ${g.explanation}`);
     const pilot = evaluation.verdict === "pilot" || result.overallVerdict === "pilot";
     const conditions = [...(placeholder ? ["Re-run underwriting on the live finance engine."] : []), ...warnings];
-    return gate("financial", pilot || placeholder || warnings.length ? "conditional" : "pass", [`Finance engine verdict for the preferred option: ${evaluation.verdict}.`], conditions);
+    return gate("financial", pilot || placeholder || warnings.length ? "conditional" : "pass", [why ?? `Finance engine verdict for the preferred option: ${evaluation.verdict}.`], conditions);
   };
   return { ...build(), placeholder };
 }
@@ -220,17 +226,30 @@ function readiness(profile: Profile): Gate {
   return gate("readiness", conditions.length ? "conditional" : "pass", findings, conditions);
 }
 
-/** Best option in the finance engine's own order, restricted to options it did not turn down. */
+/**
+ * The finance engine's own order, restricted to this step. Single contracts and staged strategies
+ * both count; anything ranked below "do nothing" is not permissible.
+ */
 export function select(matching: Matching, finance: FinanceInput, stepId: string | undefined): Selection | undefined {
   const first = matching.candidates[0];
-  if (finance.status !== "completed") return first && { candidate: first };
+  const fallback = first && { candidate: first };
+  if (finance.status !== "completed") return fallback;
   const { result } = finance;
-  const rank = (e: Evaluation) => result.ranking.find((r) => r.refId === e.evaluationId)?.rank ?? Number.MAX_SAFE_INTEGER;
-  const candidateOf = (e: Evaluation) => matching.candidates.find((c) => e.candidateId === candidateIdFor(stepId ?? "", c.match.solution.id));
-  const best = result.evaluations
-    .filter((e) => e.status === "evaluated" && (e.verdict === "proceed" || e.verdict === "pilot") && !e.riskGates.some((g) => g.hard && g.status === "fail") && candidateOf(e))
-    .sort((a, b) => rank(a) - rank(b))[0];
-  return best ? { candidate: candidateOf(best)!, evaluation: best } : first && { candidate: first };
+  const candidateOf = (candidateId: string) => matching.candidates.find((c) => candidateId === candidateIdFor(stepId ?? "", c.match.solution.id));
+  for (const entry of [...result.ranking].sort((a, b) => a.rank - b.rank)) {
+    if (entry.refType === "do_nothing") break;
+    if (entry.refType === "strategy") {
+      const strategy = result.strategies.find((s) => s.strategyId === entry.refId);
+      const candidate = strategy && candidateOf(strategy.candidateId);
+      if (strategy && candidate) return { candidate, strategy };
+    } else {
+      const evaluation = result.evaluations.find((e) => e.evaluationId === entry.refId);
+      const candidate = evaluation && candidateOf(evaluation.candidateId);
+      if (candidate && evaluation.status === "evaluated" && (evaluation.verdict === "proceed" || evaluation.verdict === "pilot") && !evaluation.riskGates.some((g) => g.hard && g.status === "fail")) return { candidate, evaluation };
+    }
+  }
+  // Nothing permissible: show the best-ranked technical option without an acquisition model.
+  return fallback;
 }
 
 export function evaluateGates(profile: Profile, analysis: Analysis, matching: Matching, finance: FinanceInput): { gates: Gate[]; selection?: Selection } {

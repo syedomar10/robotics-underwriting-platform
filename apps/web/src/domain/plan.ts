@@ -35,7 +35,7 @@ export function acceptanceCriteria({ analysis, profile, matching }: Pick<Context
 }
 
 export function buildRoadmap(ctx: Context): Stage[] {
-  const { decision, gates, analysis, selection, finance, profile } = ctx;
+  const { decision, gates, analysis, selection, profile } = ctx;
   const step = analysis.steps.find((s) => s.id === analysis.focusStepId)?.name ?? "the process";
   const owner = str(profile.facts, "site.internalOwner") ?? "Internal project owner";
   const stage = (kind: StageKind, title: string, who: string, actions: string[], exitCriteria: string[], extra: Partial<Stage> = {}): Stage => ({ kind, title, owner: who, actions, exitCriteria, stopIf: [], solutionIds: [], ...extra });
@@ -68,7 +68,7 @@ export function buildRoadmap(ctx: Context): Stage[] {
 
   const solution = selection?.candidate.match.solution;
   const lead = solution?.deploymentLeadTimeWeeks;
-  const strategy = finance.status === "completed" ? finance.result.strategies.find((s) => selection?.evaluation && s.candidateId === selection.evaluation.candidateId) : undefined;
+  const strategy = selection?.strategy;
   const first = strategy?.stages[0];
   const accept = acceptanceCriteria(ctx);
   const focus = profile.steps.find((s) => s.id === analysis.focusStepId);

@@ -15,8 +15,8 @@ export const pretty = (value: unknown) => (typeof value === "boolean" ? (value ?
 export const List = ({ items, empty }: { items: string[]; empty?: string }) =>
   items.length ? <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{items.map((i, n) => <li key={n}>{i}</li>)}</ul> : empty ? <p className="mt-2 text-sm text-slate-500">{empty}</p> : null;
 
-export async function postJson<T>(url: string, body: unknown): Promise<T> {
-  const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+export async function postJson<T>(url: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });
   const json = await response.json().catch(() => null);
   if (!response.ok) throw new Error(json?.error ? [json.error.message, ...(json.error.details ?? [])].join(" · ") : `Request failed (${response.status})`);
   return json as T;

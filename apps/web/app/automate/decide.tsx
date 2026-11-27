@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import type { Commentary } from "../../src/ai/explain";
-import type { Profile } from "../../src/discovery/profile";
+import type { Fact, Profile } from "../../src/discovery/profile";
 import { rate } from "../../src/domain/demand";
 import { MODEL_NAME } from "../../src/domain/labels";
 import type { Outcome } from "../../src/domain/pipeline";
-import { Finance } from "./finance";
+import { Terminal } from "./terminal";
 import { Products } from "./products";
 import { UncertaintyRegister, type Answer } from "./register";
 import { Badge, Button, Card, Eyebrow, List, postJson } from "./ui";
@@ -19,11 +19,12 @@ interface Props {
   change?: string;
   busy: boolean;
   onAnswer: Answer;
+  onApproveLimits: (changes: Record<string, Fact["value"] | undefined>) => void;
   onNext: () => void;
   onBack: () => void;
 }
 
-export function Decide({ outcome, request, change, busy, onAnswer, onNext, onBack }: Props) {
+export function Decide({ outcome, request, change, busy, onAnswer, onApproveLimits, onNext, onBack }: Props) {
   const { recommendation: r, gates, analysis, interventions, register } = outcome;
   const unit = String(request.profile.facts["line.unitName"]?.value ?? "units");
   const asked = analysis.steps.find((s) => s.id === analysis.requestedStepId)?.name;
@@ -48,6 +49,11 @@ export function Decide({ outcome, request, change, busy, onAnswer, onNext, onBac
 
       <GateStrip gates={gates} />
 
+      {/* Wider than the page column: the terminal is the centrepiece. */}
+      <div className="relative left-1/2 w-[min(96vw,90rem)] -translate-x-1/2">
+        <Terminal outcome={outcome} profile={request.profile} busy={busy} selectedOfferId={request.preselected?.offerId} onApproveLimits={onApproveLimits} />
+      </div>
+
       <Card>
         <Eyebrow>Counterfactuals · what each intervention does to the line</Eyebrow>
         <div className="mt-3"><InterventionChart interventions={interventions} scenarios={analysis.scenarios} unit={unit} recommended={outcome.recommendedInterventionId} /></div>
@@ -56,8 +62,6 @@ export function Decide({ outcome, request, change, busy, onAnswer, onNext, onBac
       <UncertaintyRegister register={register} profile={request.profile} onAnswer={onAnswer} busy={busy} />
 
       <Products outcome={outcome} selectedOfferId={request.preselected?.offerId} />
-
-      <Finance outcome={outcome} selectedOfferId={request.preselected?.offerId} />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>

@@ -1,6 +1,7 @@
 /** Packages operational data and offers for the finance engine. No money is calculated here. */
 import { SCHEMA_VERSION, UnderwritingRequest, type Candidate, type DataGap, type Estimate, type OperatingAssumptions } from "@robo/contracts";
 import { num, str, type Profile } from "../discovery/profile";
+import type { FinanceRequest, OperatingContext } from "../finance/types";
 import type { Analysis } from "./analysis";
 import { isPriced, type Matching, type Shortlisted } from "./filtering";
 
@@ -12,7 +13,7 @@ export const DEFAULTS = {
 } as const;
 
 export type Preparation =
-  | { ok: true; request: UnderwritingRequest; assumptions: string[] }
+  | { ok: true; request: FinanceRequest; contexts: Record<string, OperatingContext>; assumptions: string[] }
   | { ok: false; missing: string[]; assumptions: string[] };
 
 const estimate = (low: number, mode: number, high: number, unit: string, source: Estimate["source"], note?: string): Estimate => {
@@ -24,7 +25,18 @@ const stated = (v: number, unit: string): Estimate => ({ low: v, mode: v, high: 
 export const candidateIdFor = (stepId: string, solutionId: string) => `cand-${stepId}-${solutionId}`;
 
 /** Options per step sent to the finance engine. The rest stay visible in the marketplace match. */
-export const SHORTLIST_SIZE = 8;
+export const SHORTLIST_SIZE = 5;
+/** Fixed so that scenarios differ because assumptions differ, not because of sampling noise. */
+export const SEED = 7;
+export const RUNS = 10000;
+
+/** How much of a saved operator hour removes cash cost. Unknown stays unknown (undefined). */
+export function cashShare(profile: Profile): number | undefined {
+  const kind = str(profile.facts, "finance.savingsType");
+  if (kind === "removes_cost") return 1;
+  if (kind === "capacity_only") return 0;
+  return num(profile.facts, "finance.cashSavingsShare");
+}
 
 export interface Target { stepId: string; matching: Matching }
 
@@ -70,6 +82,8 @@ export function prepareUnderwriting(profile: Profile, analysis: Analysis, target
   const high = num(g, "line.monthlyDemandHigh");
   const unit = str(g, "line.unitName") ?? "units";
   const siteCost = num(g, "site.preparationCost");
+  const cash = cashShare(profile);
+  const contexts: Record<string, OperatingContext> = {};
 
   const dataGaps: DataGap[] = [];
   const assumptions = [`Ramp-up: ${DEFAULTS.rampUpMonths.join(" / ")} months`, "Utilisation: demand divided by the solution's nominal capacity"];
@@ -100,10 +114,13 @@ export function prepareUnderwriting(profile: Profile, analysis: Analysis, target
       const use = (d: number) => (capacity ? Math.min(1, d / (capacity * hoursPerMonth)) : 0.5);
       const lead = solution.deploymentLeadTimeWeeks ?? DEFAULTS.leadWeeks;
       const months = (w: number) => Math.round((w / 4.345) * 10) / 10;
+      const gross = share === undefined ? { low: labour * a, mode: labour * b, high: labour * c } : { low: labour * share, mode: labour * share, high: labour * share };
+      contexts[candidateIdFor(s.id, solution.id)] = { grossHoursSaved: gross, cashShare: cash ?? 1, manualCapacityPerHour: analysis.steps.find((x) => x.id === s.id)?.capacityPerHour, robotCapacityPerHour: capacity };
+      const real = cash ?? 1;
       const operating: OperatingAssumptions = {
         labourHoursSavedPerMonth: share === undefined
-          ? estimate(labour * a, labour * b, labour * c, "h/month", "default_assumption")
-          : { ...stated(labour * share, "h/month"), confidence: "low" },
+          ? estimate(gross.low * real, gross.mode * real, gross.high * real, "h/month", "default_assumption")
+          : { ...stated(gross.mode * real, "h/month"), confidence: "low" },
         utilisation: capacity
           ? estimate(use(low ?? demand), use(demand), use(high ?? demand), "fraction", "model_estimate", "Demand / nominal capacity")
           : estimate(0, 0.5, 1, "fraction", "default_assumption", "Capacity not published"),
@@ -153,6 +170,7 @@ export function prepareUnderwriting(profile: Profile, analysis: Analysis, target
       currentCash: num(g, "finance.currentCash"),
       maxUpfrontSpend: num(g, "finance.maxUpfrontSpend"),
       monthlyOperatingBudget: num(g, "finance.monthlyOperatingBudget"),
+      annualDiscountRate: num(g, "finance.annualDiscountRate"),
       investmentHorizonMonths: optionalInt("finance.horizonMonths"),
       maxPaybackMonths: optionalInt("finance.maxPaybackMonths") || undefined,
       riskTolerance: str(g, "finance.riskTolerance"),
@@ -160,10 +178,19 @@ export function prepareUnderwriting(profile: Profile, analysis: Analysis, target
     processes,
     candidates,
     dataGaps,
-    options: { monteCarloRuns: 10000, includeSwitchingStrategies: true, includeReverseDcf: true },
+    // Counteroffers and reverse DCF are computed per solution in the financial terminal.
+    options: { monteCarloRuns: RUNS, seed: SEED, includeSwitchingStrategies: true, includeReverseDcf: false },
   });
+  if (!parsed.success) return { ok: false, missing: parsed.error.issues.map((i) => `valid value for ${i.path.join(".")}`), assumptions };
 
-  return parsed.success
-    ? { ok: true, request: parsed.data, assumptions }
-    : { ok: false, missing: parsed.error.issues.map((i) => `valid value for ${i.path.join(".")}`), assumptions };
+  // Optional inputs the engine reads beyond contract v1.0; sent only when the customer gave them.
+  const request: FinanceRequest = parsed.data;
+  const loss = num(g, "finance.maxDownsideLoss");
+  const commitment = optionalInt("finance.maxCommitmentMonths");
+  if (loss !== undefined) request.financialProfile.maxDownsideLoss = loss;
+  if (commitment !== undefined) request.financialProfile.maxCommitmentMonths = commitment;
+  const renewal = num(g, "line.orderRenewalProbability");
+  if (renewal !== undefined) for (const p of request.processes) p.orderRenewalProbability = renewal;
+  if (cash === undefined) assumptions.push("Saved operator hours are treated as cash savings until you say otherwise");
+  return { ok: true, request, contexts, assumptions };
 }

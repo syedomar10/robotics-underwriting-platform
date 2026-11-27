@@ -10,10 +10,11 @@ import type { RegisterItem } from "../../src/domain/register";
 import { Decide } from "./decide";
 import { Diagnose } from "./diagnose";
 import { Discover, type Message } from "./discover";
+import { FinanceIntake } from "./finance-intake";
 import { Plan } from "./plan";
 import { postJson } from "./ui";
 
-const STAGES = ["Discover", "Diagnose", "Decide", "Plan"] as const;
+const STAGES = ["Discover", "Diagnose", "Finance", "Decide", "Plan"] as const;
 export type StageName = (typeof STAGES)[number];
 
 export interface Session { profile: Profile; messages: Message[]; question: Question | null }
@@ -87,6 +88,19 @@ export function Journey({ preselected, selected }: Props) {
     }
   }
 
+  /** Newly approved limits create a new original assessment. */
+  async function approveLimits(changes: Record<string, Fact["value"] | undefined>) {
+    const profile = structuredClone(session.profile);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === undefined) delete profile.facts[key];
+      else profile.facts[key] = { value, origin: "edited" };
+    }
+    setSession({ ...session, profile });
+    const before = outcome?.recommendation.decision;
+    const next = await assess(profile);
+    if (next) setChange(`Approved limits updated and re-assessed: the decision ${before === next.recommendation.decision ? `stays ${before}` : `moved from ${before} to ${next.recommendation.decision}`}.`);
+  }
+
   /** New information from the register: apply it, re-run, and say what moved. */
   async function answer(item: RegisterItem, value: Fact["value"]) {
     if (!item.field) return;
@@ -104,7 +118,7 @@ export function Journey({ preselected, selected }: Props) {
     }
   }
 
-  const reachable: Record<StageName, boolean> = { Discover: true, Diagnose: session.profile.steps.length > 0, Decide: Boolean(outcome), Plan: Boolean(outcome) };
+  const reachable: Record<StageName, boolean> = { Discover: true, Diagnose: session.profile.steps.length > 0, Finance: session.profile.steps.length > 0, Decide: Boolean(outcome), Plan: Boolean(outcome) };
 
   return (
     <main className="space-y-6">
@@ -122,8 +136,9 @@ export function Journey({ preselected, selected }: Props) {
       {error && <p role="alert" className="rounded-lg bg-rose-100 px-4 py-2 text-sm">{error}</p>}
 
       {stage === "Discover" && <Discover pool={pool} session={session} update={update} restart={restart} onNext={() => setStage("Diagnose")} />}
-      {stage === "Diagnose" && <Diagnose pool={pool} profile={session.profile} focus={focus} setFocus={(id) => { setFocus(id); setOutcome(undefined); }} busy={busy} onNext={decide} onBack={() => setStage("Discover")} />}
-      {stage === "Decide" && outcome && <Decide outcome={outcome} request={{ profile: session.profile, focusStepId: focus, preselected }} change={change} busy={busy} onAnswer={answer} onNext={() => setStage("Plan")} onBack={() => setStage("Discover")} />}
+      {stage === "Diagnose" && <Diagnose pool={pool} profile={session.profile} focus={focus} setFocus={(id) => { setFocus(id); setOutcome(undefined); }} busy={busy} onNext={() => { setStage("Finance"); window.scrollTo({ top: 0 }); }} onBack={() => setStage("Discover")} />}
+      {stage === "Finance" && <FinanceIntake profile={session.profile} outcome={outcome} busy={busy} onChange={(profile) => update({ ...session, profile })} onNext={decide} onBack={() => setStage("Diagnose")} />}
+      {stage === "Decide" && outcome && <Decide outcome={outcome} request={{ profile: session.profile, focusStepId: focus, preselected }} change={change} busy={busy} onAnswer={answer} onApproveLimits={approveLimits} onNext={() => setStage("Plan")} onBack={() => setStage("Discover")} />}
       {stage === "Plan" && outcome && <Plan outcome={outcome} selectedOfferId={preselected?.offerId} />}
     </main>
   );
