@@ -1,11 +1,12 @@
 "use client";
 
-import type { HandoffParams } from "@robo/contracts";
+import type { HandoffParams, SolutionMatch } from "@robo/contracts";
 import { useEffect, useState } from "react";
 import { STEPS_QUESTION, type Question } from "../../src/discovery/planner";
-import { emptyProfile, Profile } from "../../src/discovery/profile";
+import { emptyProfile, Profile, type Fact } from "../../src/discovery/profile";
 import type { Outcome } from "../../src/domain/pipeline";
 import { stepForSolution } from "../../src/domain/preselection";
+import type { RegisterItem } from "../../src/domain/register";
 import { Decide } from "./decide";
 import { Diagnose } from "./diagnose";
 import { Discover, type Message } from "./discover";
@@ -30,6 +31,8 @@ export function Journey({ preselected, selected }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [loaded, setLoaded] = useState(false);
+  const [pool, setPool] = useState<SolutionMatch[]>();
+  const [change, setChange] = useState<string>();
   const focus = chosenFocus ?? (selected ? stepForSolution(session.profile, selected.applications) : undefined);
 
   useEffect(() => {
@@ -38,6 +41,9 @@ export function Journey({ preselected, selected }: Props) {
       if (saved && Profile.safeParse(saved.profile).success && Array.isArray(saved.messages)) setSession(saved);
     } catch {}
     setLoaded(true);
+  }, []);
+  useEffect(() => {
+    fetch("/api/pool").then((r) => (r.ok ? r.json() : undefined)).then((b) => setPool(b?.matches)).catch(() => setPool(undefined));
   }, []);
   useEffect(() => {
     if (!loaded) return;
@@ -59,17 +65,42 @@ export function Journey({ preselected, selected }: Props) {
     setStage("Discover");
   };
 
-  async function decide() {
+  async function assess(profile: Profile) {
     setBusy(true);
     setError(undefined);
     try {
-      setOutcome(await postJson<Outcome>("/api/recommend", { profile: session.profile, focusStepId: focus, preselected }));
-      setStage("Decide");
-      window.scrollTo({ top: 0 });
+      const next = await postJson<Outcome>("/api/recommend", { profile, focusStepId: focus, preselected });
+      setOutcome(next);
+      return next;
     } catch (e) {
       setError(e instanceof Error ? e.message : "The assessment failed");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function decide() {
+    setChange(undefined);
+    if (await assess(session.profile)) {
+      setStage("Decide");
+      window.scrollTo({ top: 0 });
+    }
+  }
+
+  /** New information from the register: apply it, re-run, and say what moved. */
+  async function answer(item: RegisterItem, value: Fact["value"]) {
+    if (!item.field) return;
+    const profile = structuredClone(session.profile);
+    const facts = item.field.stepId ? profile.steps.find((s) => s.id === item.field!.stepId)?.facts : profile.facts;
+    if (!facts) return;
+    facts[item.field.key] = { value, origin: "edited" };
+    const before = outcome?.recommendation;
+    setSession({ ...session, profile });
+    const next = await assess(profile);
+    if (next && before) {
+      const after = next.recommendation;
+      setChange(before.decision === after.decision ? `Reassessed with “${item.label}”: the decision stays ${after.decision}.` : `Reassessed with “${item.label}”: the decision moved from ${before.decision} to ${after.decision}.`);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
 
@@ -90,10 +121,10 @@ export function Journey({ preselected, selected }: Props) {
       {preselected && <p className="rounded-lg bg-sky-100 px-4 py-2 text-sm">Marketplace selection under test: <b>{selected?.name ?? preselected.solutionId}</b>. We check it against your process like any other.</p>}
       {error && <p role="alert" className="rounded-lg bg-rose-100 px-4 py-2 text-sm">{error}</p>}
 
-      {stage === "Discover" && <Discover session={session} update={update} restart={restart} onNext={() => setStage("Diagnose")} />}
-      {stage === "Diagnose" && <Diagnose profile={session.profile} focus={focus} setFocus={(id) => { setFocus(id); setOutcome(undefined); }} busy={busy} onNext={decide} onBack={() => setStage("Discover")} />}
-      {stage === "Decide" && outcome && <Decide outcome={outcome} request={{ profile: session.profile, focusStepId: focus, preselected }} onNext={() => setStage("Plan")} onBack={() => setStage("Discover")} />}
-      {stage === "Plan" && outcome && <Plan outcome={outcome} />}
+      {stage === "Discover" && <Discover pool={pool} session={session} update={update} restart={restart} onNext={() => setStage("Diagnose")} />}
+      {stage === "Diagnose" && <Diagnose pool={pool} profile={session.profile} focus={focus} setFocus={(id) => { setFocus(id); setOutcome(undefined); }} busy={busy} onNext={decide} onBack={() => setStage("Discover")} />}
+      {stage === "Decide" && outcome && <Decide outcome={outcome} request={{ profile: session.profile, focusStepId: focus, preselected }} change={change} busy={busy} onAnswer={answer} onNext={() => setStage("Plan")} onBack={() => setStage("Discover")} />}
+      {stage === "Plan" && outcome && <Plan outcome={outcome} selectedOfferId={preselected?.offerId} />}
     </main>
   );
 }

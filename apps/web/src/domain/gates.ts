@@ -5,7 +5,8 @@
 import type { Evaluation, UnderwritingResult } from "@robo/contracts";
 import { bool, num, str, type Profile } from "../discovery/profile";
 import { percent, type Analysis } from "./analysis";
-import type { Matching, Shortlisted } from "./matching";
+import { candidateIdFor } from "./underwriting";
+import { publishedThroughput, type Matching, type Shortlisted } from "./filtering";
 
 export type Decision = "proceed" | "pilot" | "redesign" | "defer" | "reject";
 export type GateId = "necessity" | "value" | "technical" | "financial" | "readiness";
@@ -121,11 +122,14 @@ function technical(matching: Matching, selection: Selection | undefined): Gate {
   if (r.throughputPerHour === undefined || (r.needsPayload && r.payloadKg === undefined)) {
     return gate("technical", "unknown", ["A mandatory requirement is missing, so suitability cannot be confirmed."], candidate.assessment.conditions);
   }
+  if (publishedThroughput(candidate.match, r.application) === undefined) {
+    return gate("technical", "unknown", [`Achievable cycle time of ${candidate.match.solution.name} is not published, so it cannot be confirmed to keep pace.`], [`Obtain a cycle-time test at ${Math.ceil(r.throughputPerHour)}/h from the supplier.`, ...candidate.assessment.conditions]);
+  }
   const status = candidate.assessment.verdict === "feasible" ? "pass" : "conditional";
   return gate("technical", status, [`${candidate.match.solution.name} meets the checkable mandatory requirements.`], candidate.assessment.conditions);
 }
 
-function financial(finance: FinanceInput, selection: Selection | undefined): Gate {
+function financial(finance: FinanceInput, selection: Selection | undefined, stepId: string | undefined): Gate {
   if (finance.status === "skipped") return gate("financial", "unknown", ["Not underwritten: required inputs are missing."], finance.missing.map((m) => `Provide ${m}.`));
   if (finance.status === "failed") return gate("financial", "unknown", [finance.message], ["Re-run when the finance engine is available."]);
   const { result } = finance;
@@ -134,11 +138,18 @@ function financial(finance: FinanceInput, selection: Selection | undefined): Gat
     if (result.status === "failed" || result.status === "insufficient_data" || result.overallVerdict === "insufficient_data") {
       return gate("financial", "unknown", ["The finance engine reports insufficient data."], result.dataRequests.map((d) => d.reason));
     }
-    if (result.overallVerdict === "reject" || result.overallVerdict === "defer") return fail("financial", result.overallVerdict, `Finance engine verdict: ${result.overallVerdict}.`);
+    const mine = result.evaluations.filter((e) => e.candidateId.startsWith(`cand-${stepId}-`));
+    if (!mine.some((e) => e.status === "evaluated")) {
+      return gate("financial", "unknown", ["No option at this step could be underwritten."], ["Obtain a priced quote for a suitable solution.", ...result.dataRequests.map((d) => d.reason)]);
+    }
+    // The portfolio verdict speaks for this step only when nothing else was submitted.
+    if (mine.length === result.evaluations.length && (result.overallVerdict === "reject" || result.overallVerdict === "defer")) {
+      return fail("financial", result.overallVerdict, `Finance engine verdict: ${result.overallVerdict}.`);
+    }
     const evaluation = selection?.evaluation;
     if (!evaluation) {
-      const allReject = result.evaluations.length > 0 && result.evaluations.every((e) => e.verdict === "reject");
-      return fail("financial", allReject ? "reject" : "defer", "No option passes the finance engine's verdict and hard risk gates.", result.evaluations.flatMap((e) => e.riskGates.filter((g) => g.status === "fail").map((g) => `${g.name}: ${g.explanation}`)));
+      const allReject = mine.every((e) => e.verdict === "reject");
+      return fail("financial", allReject ? "reject" : "defer", "No option passes the finance engine's verdict and hard risk gates.", mine.flatMap((e) => e.riskGates.filter((g) => g.status === "fail").map((g) => `${g.name}: ${g.explanation}`)));
     }
     const warnings = evaluation.riskGates.filter((g) => g.status !== "pass").map((g) => `${g.name}: ${g.explanation}`);
     const pilot = evaluation.verdict === "pilot" || result.overallVerdict === "pilot";
@@ -169,12 +180,12 @@ function readiness(profile: Profile): Gate {
 }
 
 /** Best option in the finance engine's own order, restricted to options it did not turn down. */
-export function select(matching: Matching, finance: FinanceInput): Selection | undefined {
+export function select(matching: Matching, finance: FinanceInput, stepId: string | undefined): Selection | undefined {
   const first = matching.candidates[0];
   if (finance.status !== "completed") return first && { candidate: first };
   const { result } = finance;
   const rank = (e: Evaluation) => result.ranking.find((r) => r.refId === e.evaluationId)?.rank ?? Number.MAX_SAFE_INTEGER;
-  const candidateOf = (e: Evaluation) => matching.candidates.find((c) => e.candidateId.endsWith(`-${c.match.solution.id}`));
+  const candidateOf = (e: Evaluation) => matching.candidates.find((c) => e.candidateId === candidateIdFor(stepId ?? "", c.match.solution.id));
   const best = result.evaluations
     .filter((e) => e.status === "evaluated" && (e.verdict === "proceed" || e.verdict === "pilot") && !e.riskGates.some((g) => g.hard && g.status === "fail") && candidateOf(e))
     .sort((a, b) => rank(a) - rank(b))[0];
@@ -182,8 +193,8 @@ export function select(matching: Matching, finance: FinanceInput): Selection | u
 }
 
 export function evaluateGates(profile: Profile, analysis: Analysis, matching: Matching, finance: FinanceInput): { gates: Gate[]; selection?: Selection } {
-  const selection = select(matching, finance);
-  return { gates: [necessity(profile, analysis), value(profile, analysis), technical(matching, selection), financial(finance, selection), readiness(profile)], selection };
+  const selection = select(matching, finance, analysis.focusStepId);
+  return { gates: [necessity(profile, analysis), value(profile, analysis), technical(matching, selection), financial(finance, selection, analysis.focusStepId), readiness(profile)], selection };
 }
 
 export function decide(gates: Gate[]): Decision {

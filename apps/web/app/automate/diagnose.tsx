@@ -1,18 +1,26 @@
 "use client";
 
+import type { SolutionMatch } from "@robo/contracts";
 import type { Profile } from "../../src/discovery/profile";
 import { analyze, percent, type PrincipleStatus } from "../../src/domain/analysis";
+import { filterPool, toRequirements, type Matching } from "../../src/domain/filtering";
+import { compareInterventions, stepsToCompare } from "../../src/domain/interventions";
 import { Badge, Button, Card, Eyebrow } from "./ui";
+import { InterventionChart } from "./visuals";
 
 const TONE: Record<PrincipleStatus, "good" | "warn" | "bad" | "mute"> = { passed: "good", action: "bad", open: "warn", blocked: "bad" };
 const LABEL: Record<PrincipleStatus, string> = { passed: "Passed", action: "Act first", open: "Open question", blocked: "Blocked" };
 
-interface Props { profile: Profile; focus?: string; setFocus: (id?: string) => void; busy: boolean; onNext: () => void; onBack: () => void }
+interface Props { pool?: SolutionMatch[]; profile: Profile; focus?: string; setFocus: (id?: string) => void; busy: boolean; onNext: () => void; onBack: () => void }
 
-export function Diagnose({ profile, focus, setFocus, busy, onNext, onBack }: Props) {
+export function Diagnose({ pool, profile, focus, setFocus, busy, onNext, onBack }: Props) {
   const a = analyze(profile, focus);
   const unit = String(profile.facts["line.unitName"]?.value ?? "units");
   const name = (id?: string) => a.steps.find((s) => s.id === id)?.name;
+  const matchings: Record<string, Matching> = pool
+    ? Object.fromEntries(stepsToCompare(a).map((id) => [id, filterPool(toRequirements(profile, a, id), pool, { stepIsOther: profile.steps.find((s) => s.id === id)?.facts.application?.value === "other" })]))
+    : {};
+  const interventions = compareInterventions({ profile, analysis: a, matchings });
 
   return (
     <div className="space-y-5">
@@ -59,6 +67,19 @@ export function Diagnose({ profile, focus, setFocus, busy, onNext, onBack }: Pro
           ))}
         </div>
         {a.steps.find((s) => s.id === a.focusStepId)?.assumptions.map((x) => <p key={x} className="mt-2 text-xs text-amber-700">Assumption: {x}.</p>)}
+      </Card>
+
+      {a.validation && (
+        <div className="rounded-2xl border-2 border-emerald-700 bg-emerald-50 p-5">
+          <h2 className="text-lg font-bold">✓ {a.validation.title}</h2>
+          {a.validation.reasons.map((x) => <p key={x} className="text-sm">{x}</p>)}
+        </div>
+      )}
+
+      <Card>
+        <Eyebrow>Counterfactuals · what each intervention would do to the line</Eyebrow>
+        {!pool && <p className="mt-2 text-sm text-amber-800">Marketplace not loaded: robot options are not shown yet.</p>}
+        <div className="mt-3"><InterventionChart interventions={interventions} required={a.requiredPerHour} peak={a.peakPerHour} unit={unit} /></div>
       </Card>
 
       <Card>

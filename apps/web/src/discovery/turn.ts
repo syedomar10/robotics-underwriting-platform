@@ -1,5 +1,5 @@
 /** One conversation turn: message in, verified facts and the next question out. */
-import { Application } from "@robo/contracts";
+import { Application, type SolutionMatch } from "@robo/contracts";
 import { z } from "zod";
 import type { LlmAdapter } from "../ai/adapter";
 import { GLOBAL_FIELDS, STEP_FIELDS, globalField, stepField, type FieldDef } from "./fields";
@@ -120,14 +120,14 @@ function applyDirectAnswer(profile: Profile, message: string, asked: Question): 
   return [{ key: def.key, stepId: step?.id, stepName: step?.name, label: def.label, value, quote: message }];
 }
 
-export async function discoveryTurn(input: { profile: Profile; message: string; asked?: Question }, adapter: LlmAdapter | undefined): Promise<TurnResult> {
+export async function discoveryTurn(input: { profile: Profile; message: string; asked?: Question }, adapter: LlmAdapter | undefined, pool?: SolutionMatch[]): Promise<TurnResult> {
   const profile = structuredClone(input.profile);
   const { message, asked } = input;
 
   if (asked && saysUnknown(message) && message.length < 60) {
     const key = skipKey(asked.key, asked.stepId);
     if (!profile.skipped.includes(key)) profile.skipped.push(key);
-    return { profile, reply: "Noted as unknown. I will not guess it.", captured: [], suggestions: [], next: nextQuestion(profile), mode: adapter ? "ai" : "basic" };
+    return { profile, reply: "Noted as unknown. I will not guess it.", captured: [], suggestions: [], next: nextQuestion(profile, pool), mode: adapter ? "ai" : "basic" };
   }
 
   let notice: string | undefined;
@@ -149,7 +149,7 @@ export async function discoveryTurn(input: { profile: Profile; message: string; 
       if (asked && asked.key !== "steps" && captured.length === 0 && suggestions.length === 0 && message.length < 40) captured.push(...applyDirectAnswer(profile, message, asked));
       const spoken = `${message} ${JSON.stringify(profile)}`;
       const reply = [withoutNewNumbers(data.reply, spoken), data.challenge ? withoutNewNumbers(data.challenge, spoken) : ""].filter(Boolean).join(" ");
-      return { profile, reply: reply || "Noted.", captured, suggestions, next: nextQuestion(profile), mode: "ai", model };
+      return { profile, reply: reply || "Noted.", captured, suggestions, next: nextQuestion(profile, pool), mode: "ai", model };
     } catch (error) {
       console.error("AI extraction failed:", error instanceof Error ? error.message : error);
       notice = "The AI model is unavailable, so only your direct answer was captured. You can also edit facts on the right.";
@@ -159,5 +159,5 @@ export async function discoveryTurn(input: { profile: Profile; message: string; 
   }
 
   const captured = asked ? applyDirectAnswer(profile, message, asked) : [];
-  return { profile, reply: captured.length ? "Captured." : "I could not read an answer from that. Try a shorter, direct reply.", captured, suggestions: [], next: nextQuestion(profile), mode: "basic", notice };
+  return { profile, reply: captured.length ? "Captured." : "I could not read an answer from that. Try a shorter, direct reply.", captured, suggestions: [], next: nextQuestion(profile, pool), mode: "basic", notice };
 }

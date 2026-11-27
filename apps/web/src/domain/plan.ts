@@ -4,13 +4,15 @@ import { num, str, type Profile } from "../discovery/profile";
 import type { Analysis } from "./analysis";
 import type { Decision, Gate, Selection } from "./gates";
 import { MODEL_NAME } from "./labels";
-import type { Matching } from "./matching";
+import type { Matching } from "./filtering";
 import type { FinanceInput } from "./gates";
+import type { Register } from "./register";
 
-export interface Stage { title: string; owner: string; timing?: string; actions: string[]; exitCriteria: string[]; stopIf: string[] }
+export type StageKind = "fix" | "measure" | "decide" | "quote" | "validate" | "integrate" | "pilot" | "accept" | "operate";
+export interface Stage { kind: StageKind; title: string; owner: string; timing?: string; actions: string[]; exitCriteria: string[]; stopIf: string[]; /** Marketplace solutions this stage is about. */ solutionIds: string[] }
 export interface Brief { kind: "quotation_request" | "improvement_brief" | "information_request"; title: string; markdown: string }
 
-interface Context { profile: Profile; analysis: Analysis; matching: Matching; gates: Gate[]; decision: Decision; selection?: Selection; finance: FinanceInput }
+interface Context { profile: Profile; analysis: Analysis; matching: Matching; gates: Gate[]; decision: Decision; selection?: Selection; finance: FinanceInput; register: Register }
 
 const unique = (items: string[]) => [...new Set(items)];
 const conditionsOf = (gates: Gate[], ...ids: Gate["id"][]) => unique(gates.filter((g) => ids.includes(g.id)).flatMap((g) => g.conditions));
@@ -30,26 +32,28 @@ export function buildRoadmap(ctx: Context): Stage[] {
   const { decision, gates, analysis, selection, finance, profile } = ctx;
   const step = analysis.steps.find((s) => s.id === analysis.focusStepId)?.name ?? "the process";
   const owner = str(profile.facts, "site.internalOwner") ?? "Internal project owner";
-  const stage = (title: string, who: string, actions: string[], exitCriteria: string[], extra: Partial<Stage> = {}): Stage => ({ title, owner: who, actions, exitCriteria, stopIf: [], ...extra });
-  const reassess = stage("Reassess", owner, ["Re-run this assessment with measured data"], ["A new decision on current evidence"], { stopIf: [] });
+  const stage = (kind: StageKind, title: string, who: string, actions: string[], exitCriteria: string[], extra: Partial<Stage> = {}): Stage => ({ kind, title, owner: who, actions, exitCriteria, stopIf: [], solutionIds: [], ...extra });
+  const reassess = stage("decide", "Reassess", owner, ["Re-run this assessment with measured data"], ["A new decision on current evidence"]);
+  const shortlist = [...new Set([selection?.candidate, ...ctx.matching.candidates].filter((c) => c !== undefined).map((c) => c.match.solution.id))].slice(0, 3);
 
   if (decision === "redesign") {
     return [
-      stage("Fix the process first", "Production lead", conditionsOf(gates, "necessity", "value", "readiness"), ["Actions implemented without buying a robot"]),
-      stage("Measure the effect", "Industrial engineer", ["Record units per hour at every step for two weeks", "Log stoppages and their causes at the constraint"], ["Capacity per step measured before and after"]),
-      { ...reassess, stopIf: ["The line meets demand: no automation required"] },
+      stage("fix", "Fix the process first", "Production lead", conditionsOf(gates, "necessity", "value", "readiness"), ["Actions implemented without buying a robot"]),
+      stage("measure", "Measure the effect", "Industrial engineer", ["Record units per hour at every step for two weeks", "Log stoppages and their causes at the constraint"], ["Capacity per step measured before and after"]),
+      { ...reassess, actions: [...reassess.actions, ...(shortlist.length ? ["Only if the line is still short: revisit the products below"] : [])], stopIf: ["The line meets demand: no automation required"], solutionIds: shortlist },
     ];
   }
   if (decision === "reject") {
     return [
-      stage("Do not invest", owner, unique(["Record why automation was rejected", ...gates.filter((g) => g.status === "fail").flatMap((g) => g.conditions)]), ["Decision communicated"]),
+      stage("decide", "Do not invest", owner, unique(["Record why automation was rejected", ...gates.filter((g) => g.status === "fail").flatMap((g) => g.conditions)]), ["Decision communicated"]),
       { ...reassess, timing: "When demand, staffing, product or available equipment changes" },
     ];
   }
   if (decision === "defer") {
-    const open = unique(gates.filter((g) => g.status === "unknown" || g.status === "fail").flatMap((g) => (g.conditions.length ? g.conditions : g.findings)));
+    const open = unique([...ctx.register.next.map((i) => `${i.label}: ${i.howToGet.toLowerCase()}`), ...gates.filter((g) => g.status === "fail").flatMap((g) => g.conditions)]);
+    const quotes = ctx.register.next.some((i) => i.id === "cycle-time" || i.id === "quote");
     return [
-      stage("Close the gaps", owner, open, ["Every unknown has a measured or quoted value"], { stopIf: ["The new data shows no problem worth solving"] }),
+      stage("measure", "Close the gaps", owner, open, ["Every unknown has a measured or quoted value"], { stopIf: ["The new data shows no problem worth solving"], solutionIds: quotes ? shortlist : [] }),
       reassess,
     ];
   }
@@ -60,28 +64,28 @@ export function buildRoadmap(ctx: Context): Stage[] {
   const first = strategy?.stages[0];
   const accept = acceptanceCriteria(ctx);
   const stages: Stage[] = [
-    stage("Request quotations", owner, ["Send the project brief to the matched supplier and at least one alternative or integrator", "Ask for every acquisition model with exit terms", "Replace indicative prices with binding quotes and re-run underwriting"], ["Comparable written quotes received", "Underwriting repeated on quoted prices"], { stopIf: ["Quoted terms fail the finance engine's risk gates"] }),
-    stage("Engineering validation", "Supplier and industrial engineer", unique([`Time study at “${step}”`, "Test heaviest and most awkward items", ...conditionsOf(gates, "necessity", "value", "technical")]), ["All technical conditions confirmed in writing"], { stopIf: ["A mandatory requirement cannot be met"] }),
-    stage("Integration planning", "Supplier or system integrator", unique(["Layout, interfaces, safety concept and fallback to manual operation", ...conditionsOf(gates, "readiness")]), ["Signed layout and safety concept", "Site prerequisites complete"], { timing: lead ? `Supplier lead time ${lead.min}–${lead.max} weeks from order` : undefined }),
+    stage("quote", "Request quotations", owner, ["Send the project brief to the matched supplier and at least one alternative or integrator", "Ask for every acquisition model with exit terms", "Replace indicative prices with binding quotes and re-run underwriting"], ["Comparable written quotes received", "Underwriting repeated on quoted prices"], { stopIf: ["Quoted terms fail the finance engine's risk gates"], solutionIds: shortlist }),
+    stage("validate", "Engineering validation", "Supplier and industrial engineer", unique([`Time study at “${step}”`, "Test heaviest and most awkward items", ...conditionsOf(gates, "necessity", "value", "technical")]), ["All technical conditions confirmed in writing"], { stopIf: ["A mandatory requirement cannot be met"], solutionIds: shortlist.slice(0, 1) }),
+    stage("integrate", "Integration planning", "Supplier or system integrator", unique(["Layout, interfaces, safety concept and fallback to manual operation", ...conditionsOf(gates, "readiness")]), ["Signed layout and safety concept", "Site prerequisites complete"], { timing: lead ? `Supplier lead time ${lead.min}–${lead.max} weeks from order` : undefined }),
   ];
   if (decision === "pilot") {
     stages.push(
-      stage("Pilot", owner, [first ? `Start on ${MODEL_NAME[first.acquisitionModel]}: commit only to this stage` : "Pilot on the most reversible offer available", "Measure throughput, utilisation, stoppages and labour hours weekly"], first?.advanceConditions.map((c) => `${c.metric} ${c.operator} ${c.value} (${c.description})`) ?? accept.slice(0, 2), {
+      stage("pilot", "Pilot", owner, [first ? `Start on ${MODEL_NAME[first.acquisitionModel]}: commit only to this stage` : "Pilot on the most reversible offer available", "Measure throughput, utilisation, stoppages and labour hours weekly"], first?.advanceConditions.map((c) => `${c.metric} ${c.operator} ${c.value} (${c.description})`) ?? accept.slice(0, 2), {
         timing: first?.durationMonths ? `${first.durationMonths} months${first.reunderwriteAtMonth !== null ? `, re-underwrite in month ${first.reunderwriteAtMonth}` : ""}` : undefined,
         stopIf: first?.exitConditions.map((c) => `${c.metric} ${c.operator} ${c.value} (${c.description})`) ?? ["Acceptance criteria not met at the end of the pilot"],
       }),
     );
   }
   stages.push(
-    stage("Acceptance", owner, ["Run the acceptance test over full shifts at peak rate"], accept, { stopIf: ["Criteria missed after the agreed correction period"] }),
-    stage("Operate and reassess", owner, ["Compare actual performance and demand with underwriting inputs", "Re-underwrite before scaling, buying out or renewing"], ["Next commitment approved on measured data"], { stopIf: ["Demand falls below the weak-month assumption"] }),
+    stage("accept", "Acceptance", owner, ["Run the acceptance test over full shifts at peak rate"], accept, { stopIf: ["Criteria missed after the agreed correction period"] }),
+    stage("operate", "Operate and reassess", owner, ["Compare actual performance and demand with underwriting inputs", "Re-underwrite before scaling, buying out or renewing"], ["Next commitment approved on measured data"], { stopIf: ["Demand falls below the weak-month assumption"] }),
   );
   return stages;
 }
 
 /** Supplier-facing. Deliberately contains no cash, capital, budget or labour-cost figures. */
 export function buildBrief(ctx: Context): Brief {
-  const { profile, analysis, matching, gates, decision, selection } = ctx;
+  const { profile, analysis, matching, gates, decision, selection, register } = ctx;
   const g = profile.facts;
   const unit = str(g, "line.unitName") ?? "units";
   const step = analysis.steps.find((s) => s.id === analysis.focusStepId);
@@ -116,7 +120,7 @@ ${step?.load ? `- Current load against demand: ${Math.round(step.load * 100)} %`
     return {
       kind: "information_request",
       title: "Information to collect before approaching suppliers",
-      markdown: `# Open information\n\n${context}\n\n## To collect\n${list(unique(gates.filter((x) => x.status === "unknown" || x.status === "fail").flatMap((x) => (x.conditions.length ? x.conditions : x.findings))))}\n`,
+      markdown: `# Open information\n\n${context}\n\n## To collect, most decisive first\n${list(register.next.map((i) => `${i.label} (${i.howToGet.toLowerCase()}). ${i.effects[0] ?? ""}`))}\n`,
     };
   }
 

@@ -28,6 +28,8 @@ export async function explain(outcome: Outcome, adapter: LlmAdapter): Promise<Co
     headline: outcome.recommendation.headline,
     workflow: outcome.analysis.steps,
     principles: outcome.analysis.principles,
+    interventions: outcome.interventions,
+    openQuestions: outcome.register.next.filter((i) => !i.id.startsWith("finance")).map(({ label, impact, effects }) => ({ label, impact, effects })),
     requirements: outcome.matching.requirements.items,
     solution: selected && { ...selected.match.solution, supplier: selected.match.supplier.name, assessment: selected.assessment, supplierNotes: selected.supplierNotes },
     excluded: outcome.matching.excluded,

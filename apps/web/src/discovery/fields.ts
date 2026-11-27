@@ -43,6 +43,7 @@ export const GLOBAL_FIELDS: FieldDef[] = [
   f("Site", "site.consistentProduct", "bool", "Consistent product presentation", "Do items arrive at the step in a consistent position and format?", "Inconsistent input defeats most robots."),
   f("Site", "site.powerAvailable", "bool", "Power supply ready", "Is suitable power (typically 400 V) available at the location?", "Basic installation condition."),
   f("Site", "site.staffInformed", "bool", "Team involved", "Have the operators and their representatives been involved?", "Needed before deployment."),
+  f("Site", "site.preparationCost", "number", "Site preparation cost", "What would site preparation cost on your side (power, floor, guarding), outside any supplier offer?", "A hidden one-time cost can overturn the investment case."),
   f("Finance", "finance.currency", "enum", "Currency", "Which currency do you plan in?", "No conversion is applied.", { options: ["EUR", "USD", "GBP", "CHF"] }),
   f("Finance", "finance.availableCapital", "number", "Capital available", "How much capital could you deploy for this?", "Limits which acquisition models are possible."),
   f("Finance", "finance.currentCash", "number", "Current cash", "What is your current cash position? (Never shared with suppliers.)", "Liquidity test."),
@@ -67,6 +68,11 @@ export const STEP_FIELDS: FieldDef[] = [
   f("Step", "problem", "text", "Pain point", "What goes wrong at “{step}” today?", "Evidence of the inefficiency."),
   f("Step", "staffingDifficulty", "bool", "Hard to staff", "Is “{step}” hard to staff?", "A real reason to automate."),
   f("Step", "safetyConcern", "bool", "Safety or ergonomic concern", "Is there a safety or ergonomic problem at “{step}”?", "A real reason to automate."),
+  f("Step", "downtimeShare", "fraction", "Time lost to stoppages", "What share of scheduled time does “{step}” stand still?", "Shows how much a non-robot fix could recover.", { max: 0.95 }),
+  f("Step", "improvedCapacityPerHour", "number", "Capacity after simpler fix", "What capacity per hour would you expect at “{step}” after a simpler fix?", "Compares the fix with automation."),
+  f("Step", "conventionalAlternative", "text", "Non-robot equipment option", "Is there conventional (non-robot) equipment that could do “{step}”?", "A simple machine may beat a robot."),
+  f("Step", "conventionalCapacityPerHour", "number", "Its capacity per hour", "What capacity per hour does that conventional equipment offer at “{step}”?", "Compares it with the alternatives."),
+  f("Step", "labourSavedShare", "fraction", "Operator time a robot would save", "What share of operator time at “{step}” would a robot realistically save?", "Replaces our screening default of 50-85 %.", { max: 1 }),
   f("Step", "defectRate", "fraction", "Defect rate", "What share of units is defective at “{step}”?", "Quality loss at this step.", { max: 1 }),
 ];
 

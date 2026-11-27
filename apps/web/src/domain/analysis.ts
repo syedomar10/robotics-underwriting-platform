@@ -28,6 +28,8 @@ export interface Analysis {
   recommendedStepId?: string;
   focusStepId?: string;
   challenge?: { title: string; reasons: string[] };
+  /** Set when the evidence supports the customer's own choice. */
+  validation?: { title: string; reasons: string[] };
   principles: Principle[];
 }
 
@@ -51,6 +53,11 @@ function analyseStep(profile: Profile, step: Step, required: number | undefined)
     capacity = (3600 / cycle) * (stations ?? 1);
     if (!stations) assumptions.push("Capacity assumes one station, since the number was not given");
     assumptions.push("Capacity derived from cycle time without stoppages");
+  }
+  const quality = num(facts, "defectRate");
+  if (capacity && quality) {
+    capacity *= 1 - quality;
+    assumptions.push("Good output is capacity less defects, assuming the stated capacity counts defective units");
   }
   const operators = num(facts, "operatorsPerShift");
   const hours = availableHoursPerYear(profile);
@@ -139,8 +146,17 @@ export function analyze(profile: Profile, focusOverride?: string): Analysis {
     challenge = { title: `You may be about to automate the wrong step`, reasons };
   }
 
+  let validation: Analysis["validation"];
+  if (wanted && better && wanted.id === better.id) {
+    if (throughputLed && constraint?.shortfall) {
+      validation = { title: "Your choice holds up", reasons: [`“${wanted.name}” is ${constraint.certain ? "the measured" : "the likely"} constraint at ${percent(wanted.load!)} load, so relieving it raises line output.`] };
+    } else if (!throughputLed) {
+      validation = { title: "Your choice holds up", reasons: [`For your objective (${goal}), “${wanted.name}” has the most at stake.`] };
+    }
+  }
+
   return {
-    goal, requiredPerHour: requiredPerHour && round(requiredPerHour), peakPerHour: peakPerHour && round(peakPerHour), steps, constraint,
+    goal, validation, requiredPerHour: requiredPerHour && round(requiredPerHour), peakPerHour: peakPerHour && round(peakPerHour), steps, constraint,
     requestedStepId: requested?.id, recommendedStepId: recommended, focusStepId, challenge,
     principles: fiveSteps(profile, steps, focusStepId, requiredPerHour),
   };

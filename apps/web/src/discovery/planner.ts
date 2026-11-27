@@ -1,9 +1,11 @@
 /** Chooses the single most valuable next question. Deterministic, so it never loops or drifts. */
+import type { SolutionMatch } from "@robo/contracts";
 import { analyze } from "../domain/analysis";
+import { buildRegister, fieldDef } from "../domain/register";
 import { globalField, stepField, type FieldDef } from "./fields";
 import type { Profile, Step } from "./profile";
 
-export interface Question { key: string; stepId?: string; question: string; why: string; options?: readonly string[] }
+export interface Question { key: string; stepId?: string; question: string; why: string; options?: readonly string[]; impact?: "blocking" | "decision_changing" }
 
 export const skipKey = (key: string, stepId?: string) => `${stepId ?? ""}:${key}`;
 
@@ -13,7 +15,11 @@ export const STEPS_QUESTION: Question = {
   why: "We find the bottleneck before discussing robots.",
 };
 
-export function nextQuestion(profile: Profile): Question | null {
+/**
+ * First the facts needed to locate the bottleneck. After that, with the marketplace results to
+ * test against, only questions whose answer can block or change the decision.
+ */
+export function nextQuestion(profile: Profile, pool?: SolutionMatch[]): Question | null {
   if (profile.steps.length === 0 && !profile.skipped.includes(skipKey("steps"))) return STEPS_QUESTION;
   const analysis = analyze(profile);
   const focus = profile.steps.find((s) => s.id === analysis.focusStepId);
@@ -31,9 +37,24 @@ export function nextQuestion(profile: Profile): Question | null {
       .map((s) => ask(stepField("capacityPerHour")!, s))
       .find(Boolean) ?? null;
 
+  const essentials = [global("goal.primary", "line.monthlyDemand", "line.shiftsPerDay", "line.hoursPerShift", "line.operatingDaysPerYear"), capacities];
+  for (const stage of essentials) {
+    const question = stage();
+    if (question) return question;
+  }
+
+  if (pool?.length) {
+    for (const item of buildRegister(profile, pool).items) {
+      const def = fieldDef(item);
+      if (!def || !item.field || item.impact === "low" || item.state === "confirmed") continue;
+      const step = profile.steps.find((s) => s.id === item.field!.stepId);
+      const question = ask(def, step);
+      if (question) return { ...question, why: item.effects[0] ?? question.why, impact: item.impact };
+    }
+    return null;
+  }
+
   const sequence = [
-    global("goal.primary", "line.monthlyDemand", "line.shiftsPerDay", "line.hoursPerShift", "line.operatingDaysPerYear"),
-    capacities,
     onFocus("operatorsPerShift", "necessary", "improvementTried", "requirementOwner", "application"),
     global("site.itemWeightKg", "site.availableAreaM2", "company.country", "line.labourCostPerHour"),
     global("finance.currency", "finance.availableCapital", "finance.horizonMonths", "finance.riskTolerance", "finance.currentCash", "finance.minCashReserve", "finance.monthlyOperatingBudget"),

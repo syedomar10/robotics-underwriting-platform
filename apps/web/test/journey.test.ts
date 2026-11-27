@@ -122,7 +122,9 @@ describe("decision", () => {
   });
 
   it("rejects value from the customer's preferred non-constraint, despite finance output", async () => {
-    const out = await runRecommendation(demo("wrong-target"), { focusStepId: "s3" });
+    const profile = demo("wrong-target");
+    profile.steps[2]!.facts.application = { value: "palletizing", origin: "edited" };
+    const out = await runRecommendation(profile, { focusStepId: "s3" });
     expect(out.finance.status).toBe("completed");
     expect(out.gates.find((g) => g.id === "value")?.status).toBe("fail");
     expect(out.recommendation.decision).toBe("redesign");
@@ -165,6 +167,7 @@ describe("decision", () => {
   it("rejects automation when the line already keeps pace and nothing is wrong", async () => {
     const profile = demo("right-target");
     profile.facts["line.monthlyDemand"] = { value: 40000, origin: "edited" };
+    delete profile.facts["line.monthlyDemandHigh"];
     profile.steps[2]!.facts = { capacityPerHour: { value: 280, origin: "edited" } };
     expect((await runRecommendation(profile)).recommendation.decision).toBe("reject");
   });
@@ -175,7 +178,9 @@ describe("decision", () => {
   });
 
   it("tests a marketplace selection at its own step and still challenges it", async () => {
-    const out = await runRecommendation(demo("wrong-target"), { preselected: { solutionId: "sol-demo-pal-cobot" } });
+    const profile = demo("wrong-target");
+    profile.steps[2]!.facts.application = { value: "palletizing", origin: "edited" };
+    const out = await runRecommendation(profile, { preselected: { solutionId: "sol-demo-pal-cobot" } });
     expect(out.analysis.focusStepId).toBe("s3");
     expect(out.analysis.challenge).toBeDefined();
     expect(out.recommendation.decision).toBe("redesign");

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getAdapter } from "../../../src/ai/adapter";
 import { Profile } from "../../../src/discovery/profile";
 import { discoveryTurn } from "../../../src/discovery/turn";
+import { fetchPool } from "../../../src/domain/matching";
 import { readJson } from "../../../src/http";
 
 const Body = z.object({
@@ -13,5 +14,7 @@ const Body = z.object({
 export async function POST(request: Request) {
   const body = await readJson(request, Body);
   if (body instanceof Response) return body;
-  return Response.json(await discoveryTurn(body, getAdapter()));
+  // Without the marketplace the questions fall back to a fixed order.
+  const pool = await fetchPool().catch(() => undefined);
+  return Response.json(await discoveryTurn(body, getAdapter(), pool));
 }

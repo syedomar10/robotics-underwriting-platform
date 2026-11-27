@@ -1,5 +1,6 @@
 "use client";
 
+import type { SolutionMatch } from "@robo/contracts";
 import { useEffect, useRef, useState } from "react";
 import { DEMOS } from "../../src/discovery/demos";
 import { GLOBAL_FIELDS, STEP_FIELDS, globalField, stepField, type FieldDef } from "../../src/discovery/fields";
@@ -12,9 +13,9 @@ import { Badge, Button, Card, Eyebrow, postJson, pretty } from "./ui";
 
 export interface Message { from: "advisor" | "you"; text: string; captured?: Captured[]; suggestions?: Captured[]; notice?: string }
 
-interface Props { session: Session; update: (s: Session) => void; restart: (s?: Session) => void; onNext: () => void }
+interface Props { pool?: SolutionMatch[]; session: Session; update: (s: Session) => void; restart: (s?: Session) => void; onNext: () => void }
 
-export function Discover({ session, update, restart, onNext }: Props) {
+export function Discover({ pool, session, update, restart, onNext }: Props) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -39,7 +40,7 @@ export function Discover({ session, update, restart, onNext }: Props) {
     update({ ...session, messages: withMine });
     try {
       const turn = await postJson<TurnResult>("/api/discovery", { profile, message, asked: question ?? undefined });
-      const reply = [turn.reply, turn.next?.question ?? "I have what I can use. Run the diagnosis when you are ready."].filter(Boolean).join("\n\n");
+      const reply = [turn.reply, turn.next?.question ?? "Nothing left that I can ask would change the decision. Run the diagnosis."].filter(Boolean).join("\n\n");
       update({ profile: turn.profile, question: turn.next, messages: [...withMine, { from: "advisor", text: reply, captured: turn.captured, suggestions: turn.suggestions, notice: turn.notice }] });
     } catch (e) {
       update({ ...session, messages });
@@ -54,7 +55,7 @@ export function Discover({ session, update, restart, onNext }: Props) {
   function change(mutate: (p: Profile) => void, transcript = messages) {
     const next = structuredClone(profile);
     mutate(next);
-    const q = nextQuestion(next);
+    const q = nextQuestion(next, pool);
     const changed = q?.question !== question?.question;
     update({ profile: next, question: q, messages: changed && q ? [...transcript, { from: "advisor", text: q.question }] : transcript });
   }
@@ -77,7 +78,7 @@ export function Discover({ session, update, restart, onNext }: Props) {
           {DEMOS.map((d) => (
             <Button key={d.id} variant="ghost" title={d.story} onClick={() => {
               const p = structuredClone(d.profile);
-              const q = nextQuestion(p);
+              const q = nextQuestion(p, pool);
               restart({ profile: p, question: q, messages: [{ from: "advisor", text: `Loaded example: ${d.story} Review the facts, add your own, or run the diagnosis.` }, ...(q ? [{ from: "advisor" as const, text: q.question }] : [])] });
             }}>{d.title}</Button>
           ))}
@@ -111,6 +112,7 @@ export function Discover({ session, update, restart, onNext }: Props) {
           <form className="space-y-2 border-t border-slate-100 p-4" onSubmit={(e) => { e.preventDefault(); void send(draft); }}>
             {question && (
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                {question.impact && <Badge tone={question.impact === "blocking" ? "bad" : "warn"}>{question.impact === "blocking" ? "Blocks the decision" : "Could change the decision"}</Badge>}
                 <span>Why we ask: {question.why}</span>
                 {quick?.map((o) => <Button key={o} variant="ghost" disabled={busy} onClick={() => void send(o)}>{pretty(o)}</Button>)}
                 <Button variant="ghost" disabled={busy} onClick={() => void send("I don't know")}>I don&rsquo;t know</Button>
