@@ -1,44 +1,49 @@
-/** Small presentational components shared by the marketplace pages. */
+/** Presentational components shared by the marketplace pages. */
 import Link from "next/link";
-import type { CommercialOffer, RobotSolution } from "@robo/contracts";
-import { MODEL_LABEL, PRICE_STATUS_LABEL, label } from "./format";
-import { getSource } from "./catalogue";
+import type { ProductView } from "./catalogue";
+import { dcsOf } from "./lib/filters";
+import { formatValue } from "./lib/specs";
+import { ACQ_LABEL, type Tone } from "./model/labels";
+import { applicationLabel, categoryLabel, getParameter, listingClassLabel } from "./model/registry";
+import { offerLine } from "./format";
 
-export function Badge({ tone = "slate", children }: { tone?: "slate" | "amber" | "green" | "blue"; children: React.ReactNode }) {
-  const tones = {
-    slate: "bg-slate-100 text-slate-700 border-slate-200",
-    amber: "bg-amber-50 text-amber-800 border-amber-200",
-    green: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    blue: "bg-sky-50 text-sky-800 border-sky-200",
-  };
-  return <span className={`inline-block rounded border px-1.5 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
+const TONES: Record<Tone, string> = {
+  slate: "bg-slate-100 text-slate-700 border-slate-200",
+  amber: "bg-amber-50 text-amber-800 border-amber-200",
+  green: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  blue: "bg-sky-50 text-sky-800 border-sky-200",
+};
+
+export function Badge({ tone = "slate", children }: { tone?: Tone; children: React.ReactNode }) {
+  return <span className={`inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-xs font-medium ${TONES[tone]}`}>{children}</span>;
 }
 
-export function ConfigBadge({ solution }: { solution: RobotSolution }) {
-  return solution.isCompleteCell ? <Badge tone="green">Complete cell</Badge> : <Badge tone="amber">Component: needs integration</Badge>;
+export function ClassBadge({ v }: { v: Pick<ProductView, "listingClass"> }) {
+  const tone: Tone = v.listingClass === "complete_solution" ? "green" : v.listingClass === "configurable_solution" ? "blue" : "amber";
+  return <Badge tone={tone}>{listingClassLabel(v.listingClass)}</Badge>;
 }
 
-export function DataStatusBadge({ solution }: { solution: RobotSolution }) {
-  const s = getSource(solution.id);
-  if (!s || s.status === "illustrative") return <Badge tone="amber">Illustrative demo data</Badge>;
-  if (s.status === "pending_verification") return <Badge tone="blue">Public specs, verification pending</Badge>;
-  return <Badge tone="green">Verified specs</Badge>;
-}
-
-export function OfferBadge({ offer }: { offer: CommercialOffer }) {
-  return (
-    <span className="inline-flex items-center gap-1">
-      <Badge>{MODEL_LABEL[offer.acquisitionModel]}</Badge>
-      {offer.priceStatus === "on_request" ? <Badge>{PRICE_STATUS_LABEL.on_request}</Badge> : null}
-    </span>
-  );
+export function DataBadge({ v }: { v: Pick<ProductView, "demo"> }) {
+  return v.demo ? <Badge tone="amber">Illustrative demo data</Badge> : <Badge tone="blue">Public specs, pending verification</Badge>;
 }
 
 /** Schematic icon, not a product image: avoids reusing manufacturer artwork. */
-export function RobotGlyph({ kind }: { kind: RobotSolution["kind"] }) {
+export function RobotGlyph({ category, className = "h-24 w-full" }: { category: string; className?: string }) {
+  const common = { className: `${className} text-slate-400`, fill: "none", stroke: "currentColor", strokeWidth: 3, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+  if (category === "amr" || category === "agv") {
+    return (
+      <svg viewBox="0 0 120 80" {...common}>
+        <rect x="18" y="34" width="84" height="26" rx="5" />
+        <circle cx="38" cy="66" r="6" />
+        <circle cx="82" cy="66" r="6" />
+        <path d="M34 34 v-10 h52 v10" />
+      </svg>
+    );
+  }
+  const cell = category === "complete_cell" || category === "palletising_system";
   return (
-    <svg viewBox="0 0 120 80" className="h-24 w-full text-slate-400" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      {kind === "robotic_cell" ? <rect x="8" y="10" width="104" height="62" rx="4" strokeDasharray="6 5" /> : null}
+    <svg viewBox="0 0 120 80" {...common}>
+      {cell ? <rect x="8" y="10" width="104" height="62" rx="4" strokeDasharray="6 5" /> : null}
       <rect x="40" y="62" width="40" height="8" rx="2" />
       <path d="M60 62 V44 L82 26 L100 34" />
       <circle cx="60" cy="44" r="4" />
@@ -48,41 +53,80 @@ export function RobotGlyph({ kind }: { kind: RobotSolution["kind"] }) {
   );
 }
 
-export function Spec({ name, value }: { name: string; value: React.ReactNode }) {
-  return (
-    <div className="flex justify-between gap-3 border-b border-slate-100 py-1 text-sm">
-      <dt className="text-slate-500">{name}</dt>
-      <dd className={value === undefined || value === null ? "text-slate-400" : "font-medium"}>{value ?? "Not published"}</dd>
-    </div>
-  );
-}
-
-export const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="rounded-lg border border-slate-200 bg-white p-5">
+export const Section = ({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) => (
+  <section id={id} className="scroll-mt-16 rounded-lg border border-slate-200 bg-white p-5">
     <h2 className="mb-3 text-base font-semibold">{title}</h2>
     {children}
   </section>
 );
 
-export const appLabel = (a: string) => label(a);
+export const BackLink = ({ href = "/explore", label = "← Catalogue" }: { href?: string; label?: string }) => (
+  <Link href={href} className="text-sm text-slate-500 hover:text-slate-900">{label}</Link>
+);
 
-export function SpecSummary({ s }: { s: RobotSolution }) {
-  const c = s.capabilities;
-  const rows: [string, string | undefined][] = [
-    ["Payload", c.payloadKg !== undefined ? `${c.payloadKg} kg` : undefined],
-    ["Reach", c.reachMm !== undefined ? `${c.reachMm} mm` : undefined],
-    ["Repeatability", c.repeatabilityMm !== undefined ? `±${c.repeatabilityMm} mm` : undefined],
-  ];
+function SpecMini({ v, keys }: { v: ProductView; keys: string[] }) {
   return (
     <dl className="grid grid-cols-3 gap-2 text-xs">
-      {rows.map(([k, v]) => (
-        <div key={k}>
-          <dt className="text-slate-500">{k}</dt>
-          <dd className={v ? "text-sm font-semibold" : "text-sm text-slate-400"}>{v ?? "n/p"}</dd>
-        </div>
-      ))}
+      {keys.map((k) => {
+        const def = getParameter(k);
+        const e = v.specs[k];
+        if (!def) return null;
+        return (
+          <div key={k}>
+            <dt className="truncate text-slate-500">{def.label.en}</dt>
+            <dd className={e ? "text-sm font-semibold" : "text-sm text-slate-400"}>{e ? formatValue(def, e.value) : "n/p"}</dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }
 
-export const BackLink = () => <Link href="/" className="text-sm text-slate-500 hover:text-slate-900">← Catalogue</Link>;
+/** Spec keys shown on a card depend on the product category, so AMRs do not show wrist torque or reach. */
+const CARD_SPECS: Record<string, string[]> = {
+  industrial_robot: ["payloadKg", "reachMm", "repeatabilityMm"],
+  cobot: ["payloadKg", "reachMm", "repeatabilityMm"],
+  mobile_manipulator: ["payloadKg", "reachMm", "repeatabilityMm"],
+  complete_cell: ["payloadKg", "reachMm", "footprintM2"],
+  palletising_system: ["payloadKg", "reachMm", "footprintM2"],
+  amr: ["payloadKg", "speedMs", "ipRating"],
+  agv: ["payloadKg", "speedMs", "ipRating"],
+};
+
+export function ProductCard({ v, unknown = [], selectable = false }: { v: ProductView; unknown?: string[]; selectable?: boolean }) {
+  const throughput = Object.entries(v.throughput);
+  return (
+    <li className="flex flex-col rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="mb-1 flex items-start justify-between gap-2">
+        {selectable ? (
+          <label className="flex items-center gap-1.5 text-xs text-slate-500">
+            <input type="checkbox" name="ids" value={v.id} /> Compare
+          </label>
+        ) : <span />}
+        <ClassBadge v={v} />
+      </div>
+      <RobotGlyph category={v.category} />
+      <p className="mt-1 text-xs uppercase tracking-wide text-slate-500">{v.supplier.name}</p>
+      <Link href={`/solutions/${v.id}`} className="font-semibold leading-snug hover:underline">{v.name}</Link>
+      <p className="mt-0.5 text-xs text-slate-500">{categoryLabel(v.category)}</p>
+      <p className="mt-1 line-clamp-2 text-sm text-slate-600">{v.summary}</p>
+      <div className="mt-3"><SpecMini v={v} keys={CARD_SPECS[v.category] ?? ["payloadKg", "reachMm"]} /></div>
+      {throughput.length ? <p className="mt-2 text-xs text-slate-600">Throughput: {throughput.map(([a, n]) => `${n}/h ${applicationLabel(a).toLowerCase()}`).join(", ")}</p> : null}
+      <p className="mt-2 text-xs text-slate-500">{v.applications.slice(0, 4).map(applicationLabel).join(" · ")}{v.applications.length > 4 ? " …" : ""}</p>
+      {unknown.length ? <p className="mt-2 text-xs text-amber-700">Cannot be checked (unpublished): {unknown.join(", ")}</p> : null}
+      <p className="mt-3 text-xs font-medium text-slate-500">Acquisition options</p>
+      <ul className="space-y-0.5 text-xs text-slate-700">{v.offers.map((o) => <li key={o.id}>{offerLine(o)}</li>)}</ul>
+      {v.offers.some((o) => o.charges.length > 0) ? <p className="mt-1 text-xs text-slate-500">Illustrative prices, excl. VAT. Upfront is not total cost.</p> : null}
+      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+        <DataBadge v={v} />
+        <Badge tone={dcsOf(v) >= 70 ? "green" : "slate"}>Documentation {dcsOf(v)}%</Badge>
+      </div>
+      <div className="mt-3 flex items-center justify-between text-sm">
+        <Link href={`/solutions/${v.id}`} className="font-medium underline">View details</Link>
+        <Link href={`/compare?ids=${v.id}`} className="text-slate-500 hover:text-slate-900">Compare</Link>
+      </div>
+    </li>
+  );
+}
+
+export { ACQ_LABEL };

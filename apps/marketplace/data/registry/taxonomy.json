@@ -1,0 +1,31 @@
+{
+  "applications": [
+    { "id": "palletizing", "contract": "palletizing", "label": { "en": "Palletising", "de": "Palettieren" }, "description": { "en": "Stacking cases, bags or trays onto pallets in a defined pattern at the end of a line.", "de": "Stapeln von Kartons, Säcken oder Trays auf Paletten am Linienende." } },
+    { "id": "depalletizing", "contract": "depalletizing", "label": { "en": "Depalletising", "de": "Depalettieren" }, "description": { "en": "Unstacking layers or cases from pallets onto conveyors or into machines.", "de": "Abstapeln von Lagen oder Kartons von Paletten." } },
+    { "id": "machine_tending", "contract": "machine_tending", "label": { "en": "Machine tending", "de": "Maschinenbeladung" }, "description": { "en": "Loading and unloading workpieces for CNC machines, presses or injection moulding.", "de": "Be- und Entladen von CNC-Maschinen, Pressen oder Spritzgießmaschinen." } },
+    { "id": "welding", "contract": "welding", "label": { "en": "Welding", "de": "Schweißen" }, "description": { "en": "Arc or spot welding of fixtured parts along programmed or taught paths.", "de": "Lichtbogen- oder Punktschweißen vorrichtungsgespannter Teile." } },
+    { "id": "assembly", "contract": "assembly", "label": { "en": "Assembly", "de": "Montage" }, "description": { "en": "Joining, inserting or fastening components in a repeatable sequence.", "de": "Fügen, Einlegen oder Verschrauben von Bauteilen." } },
+    { "id": "pick_and_place", "contract": "pick_and_place", "label": { "en": "Pick and place", "de": "Pick and Place" }, "description": { "en": "Moving parts or products between fixed positions, for example from a conveyor into a tray.", "de": "Umsetzen von Teilen zwischen festen Positionen." } },
+    { "id": "packaging", "contract": "packaging", "label": { "en": "Packaging", "de": "Verpacken" }, "description": { "en": "Loading products into cartons, trays or crates, and case packing.", "de": "Einlegen von Produkten in Kartons, Trays oder Kisten." } },
+    { "id": "quality_inspection", "contract": "quality_inspection", "label": { "en": "Inspection", "de": "Qualitätsprüfung" }, "description": { "en": "Presenting parts to cameras or sensors for measurement and defect detection.", "de": "Bereitstellen von Teilen für Kameras oder Sensoren." } },
+    { "id": "material_handling", "contract": "intralogistics", "label": { "en": "Material handling", "de": "Materialhandling" }, "description": { "en": "Moving and positioning materials, loads and containers around a workstation.", "de": "Bewegen und Positionieren von Material und Ladungsträgern." } },
+    { "id": "intralogistics", "contract": "intralogistics", "label": { "en": "Internal logistics", "de": "Innerbetriebliche Logistik" }, "description": { "en": "Transporting materials between stations or storage inside a facility.", "de": "Transport von Material zwischen Stationen oder Lagern." } },
+    { "id": "picking_sorting", "contract": "pick_and_place", "label": { "en": "Picking and sorting", "de": "Kommissionieren und Sortieren" }, "description": { "en": "Identifying and picking items from bins or conveyors and sorting them by criteria.", "de": "Erkennen, Greifen und Sortieren von Artikeln." } },
+    { "id": "dispensing", "contract": "dispensing", "label": { "en": "Dispensing", "de": "Dosieren" }, "description": { "en": "Applying adhesive, sealant or fluid along a path.", "de": "Auftragen von Klebstoff oder Dichtmasse." } },
+    { "id": "surface_finishing", "contract": "surface_finishing", "label": { "en": "Surface finishing", "de": "Oberflächenbearbeitung" }, "description": { "en": "Grinding, polishing, sanding or deburring.", "de": "Schleifen, Polieren oder Entgraten." } }
+  ],
+  "categories": [
+    { "id": "industrial_robot", "contractKind": "industrial_arm", "label": { "en": "Industrial robot arms", "de": "Industrieroboter" }, "arm": true },
+    { "id": "cobot", "contractKind": "cobot", "label": { "en": "Collaborative robots", "de": "Kollaborative Roboter" }, "arm": true },
+    { "id": "complete_cell", "contractKind": "robotic_cell", "label": { "en": "Complete robot cells", "de": "Komplette Roboterzellen" }, "arm": false },
+    { "id": "palletising_system", "contractKind": "robotic_cell", "label": { "en": "Palletising systems", "de": "Palettiersysteme" }, "arm": false },
+    { "id": "amr", "contractKind": "amr", "label": { "en": "Autonomous mobile robots (AMR)", "de": "Autonome mobile Roboter (AMR)" }, "arm": false },
+    { "id": "agv", "contractKind": "agv", "label": { "en": "Automated guided vehicles (AGV)", "de": "Fahrerlose Transportfahrzeuge (AGV)" }, "arm": false },
+    { "id": "mobile_manipulator", "contractKind": "other", "label": { "en": "Mobile manipulators", "de": "Mobile Manipulatoren" }, "arm": false }
+  ],
+  "listingClasses": [
+    { "id": "complete_solution", "label": { "en": "Complete solution", "de": "Komplettlösung" }, "description": { "en": "A defined automation package with a documented scope of supply.", "de": "Definiertes Automatisierungspaket mit dokumentiertem Lieferumfang." } },
+    { "id": "configurable_solution", "label": { "en": "Configurable solution", "de": "Konfigurierbare Lösung" }, "description": { "en": "A provider-defined package that needs engineering, configuration or a quotation.", "de": "Anbieterdefiniertes Paket mit Engineering- oder Angebotsbedarf." } },
+    { "id": "component", "label": { "en": "Component only", "de": "Nur Komponente" }, "description": { "en": "A robot, vehicle or part that still needs tooling, safety, integration and commissioning.", "de": "Roboter oder Bauteil, das noch Werkzeug, Sicherheit und Integration benötigt." } }
+  ]
+}

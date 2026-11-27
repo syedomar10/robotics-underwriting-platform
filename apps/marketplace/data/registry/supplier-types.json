@@ -1,0 +1,17 @@
+{
+  "types": ["manufacturer", "distributor", "system_integrator", "financing_provider"],
+  "bySupplier": {
+    "sup-universal-robots": "manufacturer",
+    "sup-abb-robotics": "manufacturer",
+    "sup-fanuc": "manufacturer",
+    "sup-kuka": "manufacturer",
+    "sup-yaskawa": "manufacturer",
+    "sup-doosan-robotics": "manufacturer",
+    "sup-kawasaki-robotics": "manufacturer",
+    "sup-omron": "manufacturer",
+    "sup-mir": "manufacturer",
+    "sup-demo-a": "system_integrator",
+    "sup-demo-b": "system_integrator",
+    "sup-demo-c": "system_integrator"
+  }
+}

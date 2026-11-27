@@ -5,5 +5,8 @@
   { "id": "sup-kuka", "name": "KUKA", "country": "DE", "website": "https://www.kuka.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
   { "id": "sup-yaskawa", "name": "Yaskawa", "country": "JP", "website": "https://www.yaskawa.eu.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
   { "id": "sup-doosan-robotics", "name": "Doosan Robotics", "country": "KR", "website": "https://www.doosanrobotics.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
+  { "id": "sup-kawasaki-robotics", "name": "Kawasaki Robotics", "country": "JP", "website": "https://robotics.kawasaki.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
+  { "id": "sup-omron", "name": "OMRON", "country": "JP", "website": "https://www.omron.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
+  { "id": "sup-mir", "name": "Mobile Industrial Robots (MiR)", "country": "DK", "website": "https://mobile-industrial-robots.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
   { "id": "sup-demo-c", "name": "Demo Integration Partner (fictitious)", "country": "DE", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": true }
 ]
