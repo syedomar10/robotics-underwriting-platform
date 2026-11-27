@@ -4,7 +4,7 @@
  * This is catalogue screening. Final technical feasibility belongs to the intelligence module (Team 2),
  * and safety conformity to the integrator's risk assessment.
  */
-import type { ProductView } from "../catalogue";
+import { getView, type ProductView } from "../catalogue";
 import { applicationLabel, standardsFor } from "../model/registry";
 import { listedCost } from "./cost";
 import { buildPassport } from "./passport";
@@ -189,6 +189,11 @@ export function evaluateFit(v: ProductView, r: Requirements): FitResult {
     const ok = v.supplier.serviceRegions.includes(r.region);
     dims.push({ id: "service", label: "Service availability", verdict: ok ? "partial" : "not_compatible", explanation: ok ? `${v.supplier.name} lists ${r.region} as a service region. This is a marketplace record pending confirmation by the supplier.` : `${r.region} is not among ${v.supplier.name}'s listed service regions (${v.supplier.serviceRegions.join(", ")}).` });
     mark(ok, "Service region", ok ? `${r.region} listed (unconfirmed)` : `${r.region} not listed`);
+  }
+
+  if (v.lifecycle === "discontinued" && dims.length) {
+    dims.push({ id: "lifecycle", label: "Availability", verdict: "partial", explanation: `Discontinued by the manufacturer${v.successor ? `; succeeded by ${getView(v.successor)?.name ?? v.successor}` : ""}. Check availability, spare parts and support.` });
+    fails.push("Availability: discontinued model");
   }
 
   const verdicts = dims.map((d) => d.verdict);

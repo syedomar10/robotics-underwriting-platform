@@ -14,14 +14,14 @@
       "leadTimeWeeks": { "min": 6, "max": 10 }, "maturity": "proven", "basedOn": "sol-ur20"
     },
     {
-      "id": "sol-cell-crx25-palletizing", "name": "FANUC CRX-25iA palletising cell (illustrative package)", "category": "palletising_system", "listingClass": "complete_solution",
-      "summary": "Illustrative complete palletising cell built around a real FANUC CRX-25iA arm. The package, its performance figures and its prices are demonstration assumptions, not a supplier offering.",
+      "id": "sol-cell-crx25-palletizing", "name": "FANUC CRX palletising cell (illustrative package)", "category": "palletising_system", "listingClass": "complete_solution",
+      "summary": "Illustrative complete palletising cell built around a real FANUC CRX-30iA arm (successor of the discontinued CRX-25iA). The package, its performance figures and its prices are demonstration assumptions, not a supplier offering.",
       "applications": ["palletizing", "depalletizing"],
       "specs": { "payloadKg": 20, "reachMm": 1889, "footprintM2": 8, "collaborative": true, "supplyVoltage": "400 V", "protocols": ["PROFINET", "EtherNet/IP"] },
       "throughput": { "palletizing": 420 },
-      "composition": { "included": ["FANUC CRX-25iA robot arm", "Gripper and end-of-arm tooling", "Safety laser scanners and guarding", "Pallet stand and case infeed interface", "Palletising software", "Installation and commissioning", "Operator training"], "excluded": ["Infeed conveyor", "Pallet supply", "Site electrical work"] },
+      "composition": { "included": ["FANUC CRX-30iA robot arm", "Gripper and end-of-arm tooling", "Safety laser scanners and guarding", "Pallet stand and case infeed interface", "Palletising software", "Installation and commissioning", "Operator training"], "excluded": ["Infeed conveyor", "Pallet supply", "Site electrical work"] },
       "integrationRequirements": ["400 V supply", "Stable case infeed conveyor", "Site risk assessment", "Payload shown net of gripper (illustrative)"],
-      "leadTimeWeeks": { "min": 8, "max": 12 }, "maturity": "early_adopter", "basedOn": "sol-fanuc-crx25ia"
+      "leadTimeWeeks": { "min": 8, "max": 12 }, "maturity": "early_adopter", "basedOn": "sol-fanuc-crx30ia"
     },
     {
       "id": "sol-cell-tending-ur10e", "name": "UR10e machine-tending cell (illustrative, configurable)", "category": "complete_cell", "listingClass": "configurable_solution",

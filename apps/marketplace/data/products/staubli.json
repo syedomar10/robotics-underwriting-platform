@@ -1,0 +1,79 @@
+{
+  "supplierId": "sup-staubli",
+  "site": "https://www.staubli.com",
+  "accessed": "2026-11-27",
+  "products": [
+    {
+      "id": "sol-staubli-tx2-40", "name": "Stäubli TX2-40 industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Small high-precision six-axis robot for cleanroom, electronics and light handling. Needs safeguarding.",
+      "applications": ["pick_and_place", "assembly", "quality_inspection", "packaging", "dispensing"],
+      "specs": {
+        "payloadKg": 2, "reachMm": 515, "repeatabilityMm": 0.02, "axes": 6,
+        "tcpSpeedMs": { "v": 8.6, "note": "Maximum speed at load gravity centre" }, "robotMassKg": 29,
+        "ipRating": { "v": "IP65/IP67", "note": "As printed in the datasheet; depends on version" }, "collaborative": false,
+        "maxPowerKw": { "v": 0.345, "note": "Power consumption per VDMA 24608" }, "cleanroomClass": { "v": "ISO 5", "note": "Datasheet: cleanroom standard ISO 14644-1, class 5" }
+      },
+      "verified": "all", "datasheet": "TX2-40 6-axis product data sheet", "datasheetUrl": "https://www.staubli.com/content/dam/robotics/products/robots/tx2/TX2-40-6-axis-Product-data-sheet-EN.pdf"
+    },
+    {
+      "id": "sol-staubli-tx2-60", "name": "Stäubli TX2-60 industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Compact high-precision six-axis robot for assembly, handling and machine loading. Needs safeguarding.",
+      "applications": ["assembly", "pick_and_place", "machine_tending", "packaging", "quality_inspection"],
+      "specs": {
+        "payloadKg": 4.5, "reachMm": 670, "repeatabilityMm": 0.02, "axes": 6,
+        "tcpSpeedMs": { "v": 8.4, "note": "Maximum speed at load gravity centre" }, "robotMassKg": 52.2,
+        "ipRating": { "v": "IP65/IP67", "note": "As printed in the datasheet; depends on version" }, "collaborative": false,
+        "maxPowerKw": { "v": 0.405, "note": "Power consumption per VDMA 24608" }, "cleanroomClass": { "v": "ISO 5", "note": "Datasheet: cleanroom standard ISO 14644-1, class 5" }
+      },
+      "verified": "all", "datasheet": "TX2-60 6-axis product data sheet", "datasheetUrl": "https://www.staubli.com/content/dam/robotics/products/robots/tx2/TX2-60-6-axis-product-data-sheet-EN.pdf"
+    },
+    {
+      "id": "sol-staubli-tx2-60l", "name": "Stäubli TX2-60L industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Long-reach variant of the TX2-60 for assembly and handling over a larger area. Needs safeguarding.",
+      "applications": ["assembly", "pick_and_place", "machine_tending", "packaging"],
+      "specs": {
+        "payloadKg": 3.7, "reachMm": 920, "repeatabilityMm": 0.02, "axes": 6,
+        "tcpSpeedMs": { "v": 11.1, "note": "Maximum speed at load gravity centre" }, "robotMassKg": 52.9,
+        "ipRating": { "v": "IP65/IP67", "note": "As printed in the datasheet; depends on version" }, "collaborative": false,
+        "maxPowerKw": { "v": 0.4, "note": "Power consumption per VDMA 24608" }, "cleanroomClass": { "v": "ISO 5", "note": "Datasheet: cleanroom standard ISO 14644-1, class 5" }
+      },
+      "verified": "all", "datasheet": "TX2-60 6-axis product data sheet (TX2-60L column)", "datasheetUrl": "https://www.staubli.com/content/dam/robotics/products/robots/tx2/TX2-60-6-axis-product-data-sheet-EN.pdf"
+    },
+    {
+      "id": "sol-staubli-tx2-90", "name": "Stäubli TX2-90 industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Versatile six-axis robot for handling, machine tending and assembly at 14 kg. Needs safeguarding.",
+      "applications": ["machine_tending", "material_handling", "assembly", "packaging", "pick_and_place"],
+      "specs": {
+        "payloadKg": 14, "reachMm": 1000, "repeatabilityMm": 0.02, "axes": 6,
+        "tcpSpeedMs": { "v": 10.9, "note": "Maximum speed at load gravity centre" }, "robotMassKg": 114,
+        "ipRating": { "v": "IP65/IP67", "note": "As printed in the datasheet; depends on version" }, "collaborative": false,
+        "maxPowerKw": { "v": 0.575, "note": "Power consumption per VDMA 24608" }, "cleanroomClass": { "v": "ISO 5", "note": "Datasheet: cleanroom standard ISO 14644-1, class 5" }
+      },
+      "verified": "all", "datasheet": "TX2-90 6-axis product data sheet", "datasheetUrl": "https://www.staubli.com/content/dam/robotics/products/robots/tx2/TX2-90-6-axis-product-data-sheet-EN.pdf"
+    },
+    {
+      "id": "sol-staubli-tx2-90l", "name": "Stäubli TX2-90L industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Longer-reach TX2-90 variant for machine tending and handling. Needs safeguarding.",
+      "applications": ["machine_tending", "material_handling", "packaging", "pick_and_place"],
+      "specs": {
+        "payloadKg": 12, "reachMm": 1200, "repeatabilityMm": 0.02, "axes": 6,
+        "tcpSpeedMs": { "v": 11.1, "note": "Maximum speed at load gravity centre" }, "robotMassKg": 117,
+        "ipRating": { "v": "IP65/IP67", "note": "As printed in the datasheet; depends on version" }, "collaborative": false,
+        "maxPowerKw": { "v": 0.49, "note": "Power consumption per VDMA 24608" }, "cleanroomClass": { "v": "ISO 5", "note": "Datasheet: cleanroom standard ISO 14644-1, class 5" }
+      },
+      "verified": "all", "datasheet": "TX2-90 6-axis product data sheet (TX2-90L column)", "datasheetUrl": "https://www.staubli.com/content/dam/robotics/products/robots/tx2/TX2-90-6-axis-product-data-sheet-EN.pdf"
+    },
+    {
+      "id": "sol-staubli-tx2-90xl", "name": "Stäubli TX2-90XL industrial robot", "category": "industrial_robot", "listingClass": "component",
+      "summary": "Extra-long-reach TX2-90 variant for large work envelopes at 7 kg. Needs safeguarding.",
+      "applications": ["material_handling", "machine_tending", "packaging", "pick_and_place"],
+      "specs": {
+        "payloadKg": 7, "reachMm": 1450, "repeatabilityMm": 0.02, "axes": 6,
+        "tcpSpeedMs": { "v": 11.6, "note": "Maximum speed at load gravity centre" }, "robotMassKg": 119,
+        "ipRating": { "v": "IP65/IP67", "note": "As printed in the datasheet; depends on version" }, "collaborative": false,
+        "maxPowerKw": { "v": 0.475, "note": "Power consumption per VDMA 24608" }, "cleanroomClass": { "v": "ISO 5", "note": "Datasheet: cleanroom standard ISO 14644-1, class 5" }
+      },
+      "verified": "all", "datasheet": "TX2-90 6-axis product data sheet (TX2-90XL column)", "datasheetUrl": "https://www.staubli.com/content/dam/robotics/products/robots/tx2/TX2-90-6-axis-product-data-sheet-EN.pdf"
+    }
+  ]
+}

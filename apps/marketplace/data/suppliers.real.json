@@ -8,5 +8,6 @@
   { "id": "sup-kawasaki-robotics", "name": "Kawasaki Robotics", "country": "JP", "website": "https://robotics.kawasaki.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
   { "id": "sup-omron", "name": "OMRON", "country": "JP", "website": "https://www.omron.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
   { "id": "sup-mir", "name": "Mobile Industrial Robots (MiR)", "country": "DK", "website": "https://mobile-industrial-robots.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
+  { "id": "sup-staubli", "name": "Stäubli Robotics", "country": "CH", "website": "https://www.staubli.com", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": false },
   { "id": "sup-demo-c", "name": "Demo Integration Partner (fictitious)", "country": "DE", "serviceRegions": ["DE", "AT", "CH"], "isDemoData": true }
 ]

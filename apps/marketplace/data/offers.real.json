@@ -61,7 +61,7 @@
   {
     "id": "off-cell-crx25-buy", "solutionId": "sol-cell-crx25-palletizing", "supplierId": "sup-demo-c", "acquisitionModel": "purchase", "priceStatus": "indicative", "currency": "EUR",
     "charges": [
-      { "category": "equipment", "label": "FANUC CRX-25iA robot arm", "timing": "one_time", "amount": { "amount": 49000, "currency": "EUR" } },
+      { "category": "equipment", "label": "FANUC CRX-30iA robot arm", "timing": "one_time", "amount": { "amount": 49000, "currency": "EUR" } },
       { "category": "tooling", "label": "Gripper and end-of-arm tooling", "timing": "one_time", "amount": { "amount": 7000, "currency": "EUR" } },
       { "category": "other", "label": "Safety scanners, guarding, risk assessment", "timing": "one_time", "amount": { "amount": 8500, "currency": "EUR" } },
       { "category": "software", "label": "Palletizing software licence", "timing": "one_time", "amount": { "amount": 3000, "currency": "EUR" } },
