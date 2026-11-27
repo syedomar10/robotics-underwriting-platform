@@ -3,6 +3,7 @@
  * To add a manufacturer: create data/products/<name>.json and add one import and one line to PRODUCT_FILES.
  */
 import { CommercialOffer, RobotSolution, Supplier } from "@robo/contracts";
+import { z } from "zod";
 import offersIllustrative from "../../data/offers.illustrative.json";
 import offersRef from "../../data/offers.json";
 import offersReal from "../../data/offers.real.json";
@@ -11,6 +12,9 @@ import cells from "../../data/products/illustrative-cells.json";
 import doosan from "../../data/products/doosan.json";
 import fanuc from "../../data/products/fanuc.json";
 import staubli from "../../data/products/staubli.json";
+import techman from "../../data/products/techman.json";
+import epson from "../../data/products/epson.json";
+import enrichmentJson from "../../data/enrichment.json";
 import kuka from "../../data/products/kuka.json";
 import others from "../../data/products/others.json";
 import universalRobots from "../../data/products/universal-robots.json";
@@ -20,17 +24,22 @@ import suppliersRef from "../../data/suppliers.json";
 import suppliersReal from "../../data/suppliers.real.json";
 import { getApplication, getCategory } from "./registry";
 import imagesJson from "../../data/images.json";
-import { Doc, ImageRegistry, ProductFile, ProductFiles, SpecStatus, type Product, type ProductImage, type RawProduct, type SpecEntry } from "./schema";
+import { Doc, ImageRegistry, ProductFile, ProductFiles, RawProduct, SpecStatus, type Product, type ProductImage, type SpecEntry } from "./schema";
 
 const imageRegistry = ImageRegistry.parse(imagesJson);
-function imageFor(id: string): ProductImage | undefined {
-  const a = imageRegistry.assignments.find((x) => x.products.includes(id));
-  const img = a && imageRegistry.images.find((i) => i.id === a.image);
-  return a && img ? { ...img, scope: a.scope, caption: a.caption } : undefined;
+/** Per-product additions kept apart from the core records: official page, safety features, service, tooling, dimensions. */
+const enrichment = z.record(z.string(), RawProduct.partial()).parse(enrichmentJson);
+function imagesFor(id: string): ProductImage[] {
+  return imageRegistry.assignments.flatMap((a) => {
+    const img = a.products.includes(id) ? imageRegistry.images.find((i) => i.id === a.image) : undefined;
+    return img ? [{ ...img, scope: a.scope, role: a.role, caption: a.caption }] : [];
+  });
 }
+/** Hero first; an exact-model image always beats a representative one. */
+const heroOf = (list: ProductImage[]) => list.filter((i) => i.role === "hero").sort((a, b) => Number(b.scope === "model") - Number(a.scope === "model"))[0];
 
 /** Register new product files here. */
-const PRODUCT_FILES: unknown[] = [universalRobots, fanuc, abb, kuka, yaskawa, doosan, staubli, others, cells];
+const PRODUCT_FILES: unknown[] = [universalRobots, fanuc, abb, kuka, yaskawa, doosan, staubli, techman, epson, others, cells];
 
 const ARM_EXCLUDED = ["End-of-arm tooling (gripper)", "Safety equipment and guarding", "Integration and programming", "Installation and commissioning", "Operator training"];
 const ARM_REQUIREMENTS = ["End-of-arm tooling (not included)", "Mounting base or pedestal", "Application programming and peripherals interface", "Risk assessment of the complete application"];
@@ -100,7 +109,13 @@ function buildProduct(file: ProductFile, raw: RawProduct): Product {
     sources: raw.sources ?? (raw.datasheet ? [{ kind: "manufacturer_datasheet", title: raw.datasheet, site: file.site, url: raw.datasheetUrl, revision: raw.revision, accessed: raw.datasheetUrl ? file.accessed : undefined }] : file.note ? [{ kind: "marketplace_note", title: file.note }] : []),
     lifecycle: raw.lifecycle ?? "active",
     successor: raw.successor,
-    image: imageFor(raw.id),
+    image: heroOf(imagesFor(raw.id)),
+    gallery: imagesFor(raw.id).filter((i) => i.scope === "model" && i !== heroOf(imagesFor(raw.id))),
+    officialPageUrl: raw.officialPageUrl,
+    safetyFeatures: raw.safetyFeatures ?? [],
+    compatibleTooling: raw.compatibleTooling ?? [],
+    service: raw.service ?? [],
+    dimensions: raw.dimensions,
     documents,
     standards: raw.standards ?? [],
     basedOn: raw.basedOn,
@@ -139,7 +154,11 @@ function fromContract(s: RobotSolution): Product {
     safetyNotes: [],
     leadTimeWeeks: s.deploymentLeadTimeWeeks,
     lifecycle: "active",
-    image: imageFor(s.id),
+    image: heroOf(imagesFor(s.id)),
+    gallery: [],
+    safetyFeatures: [],
+    compatibleTooling: [],
+    service: [],
     sources: [{ kind: "marketplace_note", title: "Shared fictitious reference scenario used by all three teams." }],
     documents: [demoDoc("datasheet", "Reference scenario description"), demoDoc("declaration", "Declaration (illustrative)"), demoDoc("operating_instructions", "Operating instructions"), demoDoc("risk_assessment_info", "Risk assessment information")],
     standards: [],
@@ -154,7 +173,7 @@ export const products: Product[] = [
   ...RobotSolution.array().parse(solutionsRef).map(fromContract),
   ...PRODUCT_FILES.flatMap((raw) => {
     const parsed = ProductFiles.parse(raw);
-    return ("groups" in parsed ? parsed.groups : [ProductFile.parse(parsed)]).flatMap((file) => file.products.map((p) => buildProduct(file, p)));
+    return ("groups" in parsed ? parsed.groups : [ProductFile.parse(parsed)]).flatMap((file) => file.products.map((p) => buildProduct(file, { ...p, ...(enrichment[p.id] ?? {}) })));
   }),
 ];
 

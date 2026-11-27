@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { buildAssessUrl, type CommercialOffer } from "@robo/contracts";
 import { MODEL_LABEL, PRICE_STATUS_LABEL, TIMING_SUFFIX, chargeMoney, label, money, summarizeOffer } from "./format";
+import { OFFER_BASIS, offerBasis, offerMeta, offerSource } from "./model/commercial";
 import { Badge } from "./ui";
 
 const webUrl = process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000";
@@ -51,14 +52,15 @@ export function OfferCard({ offer, solutionId }: { offer: CommercialOffer; solut
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-semibold">{MODEL_LABEL[offer.acquisitionModel]}</h3>
-          <Badge tone={offer.priceStatus === "on_request" ? "slate" : "amber"}>{PRICE_STATUS_LABEL[offer.priceStatus]}</Badge>
-          {offer.isDemoData ? <Badge tone="amber">Illustrative, not a supplier offer</Badge> : null}
+          <Badge tone={OFFER_BASIS[offerBasis(offer)].tone}>{OFFER_BASIS[offerBasis(offer)].label}</Badge>
+          <Badge>{PRICE_STATUS_LABEL[offer.priceStatus]}</Badge>
         </div>
         <div className="flex gap-2 text-sm">
           <a className="rounded bg-slate-900 px-3 py-1.5 text-white" href={buildAssessUrl(webUrl, { solutionId, offerId: offer.id })}>Evaluate this offer</a>
           <Link className="rounded border border-slate-300 px-3 py-1.5" href={`/rfq?solutionId=${solutionId}&offerId=${offer.id}`}>Request quote</Link>
         </div>
       </div>
+      <p className="mt-2 text-xs text-slate-500">{OFFER_BASIS[offerBasis(offer)].hint}{offerSource(offer) ? <> Source: <a className="underline" href={offerSource(offer)} target="_blank" rel="noreferrer">{new URL(offerSource(offer) as string).host}</a>.</> : null}{offerMeta[offer.id]?.note ? ` ${offerMeta[offer.id]?.note}` : ""}</p>
       {offer.charges.length === 0 ? (
         <p className="mt-3 text-sm text-slate-600">No price published. Request a quote. The financial assessment will report insufficient data rather than guess.</p>
       ) : (

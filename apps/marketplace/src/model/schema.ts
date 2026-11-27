@@ -56,6 +56,16 @@ export const RawProduct = z.object({
   datasheet: z.string().optional(),
   /** Direct link to that datasheet and its revision, when the manufacturer publishes one. */
   datasheetUrl: z.url().optional(),
+  /** Official manufacturer product page. */
+  officialPageUrl: z.url().optional(),
+  /** Safety features the manufacturer states, as short factual phrases. */
+  safetyFeatures: z.array(z.string()).optional(),
+  /** Tooling and accessories the manufacturer names as compatible. Empty = not published here. */
+  compatibleTooling: z.array(z.string()).optional(),
+  /** Maintenance and service information the manufacturer publishes. */
+  service: z.array(z.string()).optional(),
+  /** Physical dimensions as published, kept as text with their basis. */
+  dimensions: z.string().optional(),
   revision: z.string().optional(),
   /** Spec keys confirmed against the cited datasheet (status becomes manufacturer_declared), or "all". */
   verified: z.union([z.literal("all"), z.array(z.string())]).optional(),
@@ -93,17 +103,26 @@ export const ImageAsset = z.object({
   credit: z.string(),
   license: z.string(),
   licenseUrl: z.string().optional(),
+  /** Page the image was taken from. */
   sourceUrl: z.url(),
+  /** Direct URL of the original file, for provenance and re-download. */
+  originalUrl: z.url().optional(),
+  retrievedOn: z.iso.date().optional(),
+  /** open_license: free licence. manufacturer_media: official manufacturer image, used under the manufacturer terms stated in rightsNote. terms_unverified: official image whose usage terms have not been confirmed. */
+  rights: z.enum(["open_license", "manufacturer_media", "demo_use_only", "terms_unverified"]).default("open_license"),
+  rightsNote: z.string().optional(),
 });
 export const ImageAssignment = z.object({
   image: z.string(),
   /** "model" = shows this exact model. "family" = shows a related product of the same range. */
   scope: z.enum(["model", "family"]),
+  /** hero is the card image; others fill the gallery on the detail page. */
+  role: z.enum(["hero", "application", "detail"]).default("hero"),
   caption: z.string().optional(),
   products: z.array(z.string()),
 });
 export const ImageRegistry = z.object({ images: z.array(ImageAsset), assignments: z.array(ImageAssignment) });
-export type ProductImage = z.infer<typeof ImageAsset> & { scope: "model" | "family"; caption?: string };
+export type ProductImage = z.infer<typeof ImageAsset> & { scope: "model" | "family"; role: "hero" | "application" | "detail"; caption?: string };
 
 export interface SpecEntry {
   key: string;
@@ -134,6 +153,12 @@ export interface Product {
   lifecycle: "active" | "discontinued";
   successor?: string;
   image?: ProductImage;
+  gallery: ProductImage[];
+  officialPageUrl?: string;
+  safetyFeatures: string[];
+  compatibleTooling: string[];
+  service: string[];
+  dimensions?: string;
   basedOn?: string;
   related: string[];
   updatedAt: string;

@@ -1,7 +1,7 @@
 /** Full product view, used by the product page and by the quick-view window. Sections are anchored, not tabbed, so they work in both. */
 import Link from "next/link";
 import { buildAssessUrl } from "@robo/contracts";
-import { getView, relatedViews, views } from "./catalogue";
+import { getSupplier, getView, relatedViews, views } from "./catalogue";
 import { MODEL_LABEL, label, money } from "./format";
 import { listedCost } from "./lib/cost";
 import { buildPassport, standardsProfile } from "./lib/passport";
@@ -10,7 +10,8 @@ import { GROUP_LABEL, specGroups } from "./lib/specs";
 import { DOC_STATUS, SPEC_STATUS, SUPPLIER_TYPE_LABEL } from "./model/labels";
 import { applicationLabel, categoryLabel, getApplication, listingClassLabel, regulation, standardsNote } from "./model/registry";
 import { OfferCard, OfferComparison } from "./offers";
-import { Badge, ClassBadge, DataBadge, LifecycleBadge, ProductCard, ProductMedia, Section } from "./ui";
+import { deliveryPartnersFor, directoryNote } from "./model/directory";
+import { Badge, ClassBadge, DataBadge, ImageGallery, LifecycleBadge, ProductCard, ProductMedia, Section } from "./ui";
 
 const webUrl = process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000";
 
@@ -23,6 +24,7 @@ const NAV = [
   ["standards", "Standards and documentation"],
   ["safety", "Safety and security"],
   ["supplier", "Supplier"],
+  ["partners", "Delivery partners"],
   ["related", "Related"],
 ] as const;
 
@@ -42,6 +44,7 @@ export function ProductDetail({ id, searchParams = {} }: { id: string; searchPar
   const priced = v.offers.filter((o) => o.charges.length > 0);
   const supplierListings = views.filter((x) => x.supplierId === v.supplierId && x.id !== v.id);
   const complete = v.listingClass === "complete_solution";
+  const partners = deliveryPartnersFor(v.supplierId, v.applications);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
@@ -51,7 +54,7 @@ export function ProductDetail({ id, searchParams = {} }: { id: string; searchPar
         </nav>
 
         <section id="overview" className="scroll-mt-16 flex gap-5 rounded-lg border border-slate-200 bg-white p-5">
-          <div className="hidden w-60 shrink-0 sm:block"><ProductMedia v={v} large /></div>
+          <div className="hidden w-64 shrink-0 sm:block"><ProductMedia v={v} large /><ImageGallery images={v.gallery} /></div>
           <div>
             <p className="text-xs uppercase tracking-wide text-slate-500">{v.supplier.name}{v.supplier.isDemoData ? " · fictitious" : ""}</p>
             <h1 className="text-2xl font-semibold tracking-tight">{v.name}</h1>
@@ -221,6 +224,12 @@ export function ProductDetail({ id, searchParams = {} }: { id: string; searchPar
         </Section>
 
         <Section id="safety" title="Safety, cybersecurity and data">
+          {v.safetyFeatures.length ? (
+            <>
+              <h3 className="mb-1 text-sm font-semibold">Safety features stated by the manufacturer</h3>
+              <ul className="mb-3 list-inside list-disc text-sm">{v.safetyFeatures.map((n) => <li key={n}>{n}</li>)}</ul>
+            </>
+          ) : <p className="mb-2 text-sm text-slate-500">Safety features: not collected for this listing. Requires supplier validation.</p>}
           <ul className="list-inside list-disc text-sm">{(v.safetyNotes.length ? v.safetyNotes : ["No product-specific safety notes recorded."]).map((n) => <li key={n}>{n}</li>)}</ul>
           <p className="mt-3 text-sm text-slate-600">Cybersecurity and data information (remote access, update policy, cloud dependency, data ownership) is <b>not documented</b> for this listing. Ask the supplier, and consider IEC 62443 for connected systems.</p>
           <p className="mt-2 text-xs text-slate-500">This site is a documentation and decision-support tool. It does not certify machinery, replace a professional risk assessment or guarantee legal conformity.</p>
@@ -232,6 +241,13 @@ export function ProductDetail({ id, searchParams = {} }: { id: string; searchPar
           {v.supplier.website ? <p className="text-sm"><a className="underline" href={v.supplier.website} target="_blank" rel="noreferrer">{v.supplier.website}</a></p> : null}
           <p className="mt-2 text-sm text-slate-500">German-speaking support, spare-parts availability and service levels are not documented for this listing.</p>
           {supplierListings.length ? <p className="mt-2 text-sm">Other listings: {supplierListings.slice(0, 6).map((x, i) => <span key={x.id}>{i ? ", " : ""}<Link className="underline" href={`/solutions/${x.id}`}>{x.name}</Link></span>)}</p> : null}
+          <h3 className="mb-1 mt-4 text-sm font-semibold">Official documents</h3>
+          <ul className="space-y-1 text-sm">
+            <li>Product page: {v.officialPageUrl ? <a className="underline" href={v.officialPageUrl} target="_blank" rel="noreferrer">{new URL(v.officialPageUrl).host}</a> : <span className="text-slate-500">not recorded. Requires supplier validation.</span>}</li>
+            <li>Datasheet: {v.sources.find((s) => s.kind === "manufacturer_datasheet")?.url ? <a className="underline" href={v.sources.find((s) => s.kind === "manufacturer_datasheet")?.url} target="_blank" rel="noreferrer">{v.sources.find((s) => s.kind === "manufacturer_datasheet")?.title}</a> : <span className="text-slate-500">no direct link recorded</span>}</li>
+            <li>Compatible tooling and accessories: {v.compatibleTooling.length ? v.compatibleTooling.join(", ") : <span className="text-slate-500">not collected. Requires supplier validation.</span>}</li>
+            <li>Maintenance and service: {v.service.length ? v.service.join("; ") : <span className="text-slate-500">not collected. Requires supplier validation.</span>}</li>
+          </ul>
           <h3 className="mb-1 mt-4 text-sm font-semibold">Sources</h3>
           {v.sources.length === 0 ? <p className="text-sm text-slate-500">No source recorded.</p> : (
             <ul className="space-y-1 text-sm">
@@ -241,6 +257,23 @@ export function ProductDetail({ id, searchParams = {} }: { id: string; searchPar
             </ul>
           )}
         </Section>
+
+        {partners.length ? (
+          <Section id="partners" title="Delivery partners named in public sources">
+            <p className="mb-3 text-xs text-slate-500">{directoryNote}</p>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {partners.map(({ id, entry }) => (
+                <li key={id} className="rounded border border-slate-200 p-3 text-sm">
+                  <b>{getSupplier(id)?.name ?? id}</b> <Badge>{SUPPLIER_TYPE_LABEL[entry.type] ?? entry.type}</Badge>
+                  <p className="text-xs text-slate-500">{entry.city !== "unknown" ? `${entry.city}, ` : ""}{entry.coverage.join(", ")}</p>
+                  <p className="mt-1 text-xs text-slate-700">{entry.capabilities[0]}</p>
+                  {entry.applications.length ? <p className="text-xs text-slate-500">Applications: {entry.applications.map(applicationLabel).join(", ")}</p> : null}
+                  <p className="mt-1 text-xs"><a className="underline" href={entry.sources[0]?.url} target="_blank" rel="noreferrer">Source</a> · <Link className="underline" href={`/rfq?solutionId=${v.id}`}>Ask for a quotation</Link></p>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        ) : null}
 
         <Section id="related" title="Related products">
           <ul className="grid gap-4 sm:grid-cols-2">{relatedViews(v).map((r) => <ProductCard key={r.id} v={r} />)}</ul>

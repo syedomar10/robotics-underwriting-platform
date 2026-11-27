@@ -1,0 +1,58 @@
+{
+  "supplierId": "sup-techman",
+  "site": "https://www.tm-robot.com",
+  "accessed": "2026-11-27",
+  "note": "Techman TM cobots integrate a camera for vision-guided handling and inspection. They are also sold by OMRON as the TM series; the datasheets below are the OMRON-published datasheets of the same robots.",
+  "products": [
+    {
+      "id": "sol-techman-tm5-700", "name": "Techman TM5-700 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Collaborative arm with a built-in camera for vision-guided assembly, inspection and handling. Arm only: gripper, lighting and application setup are separate.",
+      "applications": ["quality_inspection", "assembly", "pick_and_place", "picking_sorting", "packaging"],
+      "specs": {
+        "payloadKg": 6, "reachMm": 700, "repeatabilityMm": 0.05, "axes": 6,
+        "tcpSpeedMs": { "v": 1.1, "note": "Average speed stated in the datasheet" }, "robotMassKg": { "v": 22.1, "note": "AC model; 21.8 kg for the DC model" },
+        "ipRating": { "v": "IP54", "note": "Robot arm; control box IP32" }, "collaborative": true, "operatingTempC": "0–50 °C",
+        "protocols": { "v": ["Modbus TCP"], "note": "RS232, Ethernet and Modbus TCP/RTU as standard; PROFINET and EtherNet/IP are optional" },
+        "mountingOptions": ["Floor", "Wall", "Ceiling"], "cleanroomClass": "ISO 3", "integratedVision": true
+      },
+      "verified": "all", "datasheet": "TM5 datasheet (OMRON-published, TM5/12/14/16/20)", "datasheetUrl": "https://robotics.omron.com/wp-content/uploads/I837-E-18_TM5_12_14_16_20_DatasheetRevE.pdf", "revision": "I837-E-18 Rev E"
+    },
+    {
+      "id": "sol-techman-tm5-900", "name": "Techman TM5-900 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Longer-reach TM5 with a built-in camera for vision-guided assembly, inspection and handling. Arm only.",
+      "applications": ["quality_inspection", "assembly", "pick_and_place", "picking_sorting", "packaging"],
+      "specs": {
+        "payloadKg": 4, "reachMm": 900, "repeatabilityMm": 0.05, "axes": 6,
+        "tcpSpeedMs": { "v": 1.4, "note": "Average speed stated in the datasheet" }, "robotMassKg": { "v": 22.6, "note": "AC model; 22.3 kg for the DC model" },
+        "ipRating": { "v": "IP54", "note": "Robot arm; control box IP32" }, "collaborative": true, "operatingTempC": "0–50 °C",
+        "protocols": { "v": ["Modbus TCP"], "note": "RS232, Ethernet and Modbus TCP/RTU as standard; PROFINET and EtherNet/IP are optional" },
+        "mountingOptions": ["Floor", "Wall", "Ceiling"], "cleanroomClass": "ISO 3", "integratedVision": true
+      },
+      "verified": "all", "datasheet": "TM5 datasheet (OMRON-published, TM5/12/14/16/20)", "datasheetUrl": "https://robotics.omron.com/wp-content/uploads/I837-E-18_TM5_12_14_16_20_DatasheetRevE.pdf", "revision": "I837-E-18 Rev E"
+    },
+    {
+      "id": "sol-techman-tm12", "name": "Techman TM12 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Medium-payload collaborative arm with a built-in camera for vision-guided machine tending, handling and inspection. Arm only.",
+      "applications": ["machine_tending", "pick_and_place", "picking_sorting", "quality_inspection", "packaging"],
+      "specs": {
+        "payloadKg": 12, "reachMm": 1300, "repeatabilityMm": 0.1, "axes": 6,
+        "tcpSpeedMs": { "v": 1.3, "note": "Typical speed stated in the datasheet" }, "robotMassKg": 33.3,
+        "ipRating": { "v": "IP54", "note": "Robot arm; control box IP32" }, "collaborative": true, "operatingTempC": "0–50 °C",
+        "protocols": { "v": ["Modbus TCP"], "note": "RS232, Ethernet and Modbus TCP/RTU in the TM12/TM14 datasheet" }, "integratedVision": true
+      },
+      "verified": "all", "datasheet": "TM12/TM14 datasheet (OMRON-published)", "datasheetUrl": "https://assets.omron.com/m/265aa911102c2f30/original/TM12-TM14-Datasheet.pdf"
+    },
+    {
+      "id": "sol-techman-tm14", "name": "Techman TM14 collaborative robot arm", "category": "cobot", "listingClass": "component",
+      "summary": "Heavier-payload collaborative arm with a built-in camera for vision-guided handling and inspection. Arm only.",
+      "applications": ["machine_tending", "material_handling", "pick_and_place", "quality_inspection", "packaging"],
+      "specs": {
+        "payloadKg": 14, "reachMm": 1100, "repeatabilityMm": 0.1, "axes": 6,
+        "tcpSpeedMs": { "v": 1.1, "note": "Typical speed stated in the datasheet" }, "robotMassKg": 32.6,
+        "ipRating": { "v": "IP54", "note": "Robot arm; control box IP32" }, "collaborative": true, "operatingTempC": "0–50 °C",
+        "protocols": { "v": ["Modbus TCP"], "note": "RS232, Ethernet and Modbus TCP/RTU in the TM12/TM14 datasheet" }, "integratedVision": true
+      },
+      "verified": "all", "datasheet": "TM12/TM14 datasheet (OMRON-published)", "datasheetUrl": "https://assets.omron.com/m/265aa911102c2f30/original/TM12-TM14-Datasheet.pdf"
+    }
+  ]
+}

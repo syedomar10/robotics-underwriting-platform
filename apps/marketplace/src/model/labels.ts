@@ -24,4 +24,4 @@ export const DOC_STATUS: Record<DocStatus, { label: string; tone: Tone; verified
 
 export const ACQ_LABEL: Record<string, string> = { purchase: "Purchase", lease: "Lease", rental: "Flexible rental", raas: "Robotics-as-a-Service" };
 
-export const SUPPLIER_TYPE_LABEL: Record<string, string> = { manufacturer: "Manufacturer", distributor: "Distributor", system_integrator: "System integrator", financing_provider: "Financing provider" };
+export const SUPPLIER_TYPE_LABEL: Record<string, string> = { manufacturer: "Manufacturer", distributor: "Distributor", system_integrator: "System integrator", authorized_partner: "Authorized partner (role not stated)", financing_provider: "Financing provider" };

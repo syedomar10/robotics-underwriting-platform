@@ -1,0 +1,78 @@
+{
+  "note": "Companies named in public sources (manufacturer announcements, partner programmes, trade press). They are listed so buyers can find delivery capability. They are not partners of this platform, they have not confirmed these entries, and fields marked unknown were not published in the sources. Verify scope, coverage and terms with each company.",
+  "verifiedOn": "2026-11-27",
+  "entries": {
+    "sup-scs-robotik": {
+      "type": "authorized_partner", "city": "unknown", "supports": ["sup-universal-robots"], "applications": [], "industries": [], "coverage": ["DE"],
+      "capabilities": ["Named by Universal Robots as a new sales partner for the German market (October 2021). Whether it acts as distributor, integrator or both is not stated in the source."],
+      "maintenance": "unknown", "financing": "unknown",
+      "sources": [{ "title": "Universal Robots: four new partners for the German market", "url": "https://www.universal-robots.com/de/nachrichten-und-medien/news-center/universal-robots-begrusst-vier-neue-partner-fur-den-deutschen-markt" }]
+    },
+    "sup-jdt-robotics": {
+      "type": "authorized_partner", "city": "unknown", "supports": ["sup-universal-robots"], "applications": [], "industries": [], "coverage": ["DE"],
+      "capabilities": ["Named by Universal Robots as a new sales partner for the German market (October 2021). Role not stated."],
+      "maintenance": "unknown", "financing": "unknown",
+      "sources": [{ "title": "Universal Robots: four new partners for the German market", "url": "https://www.universal-robots.com/de/nachrichten-und-medien/news-center/universal-robots-begrusst-vier-neue-partner-fur-den-deutschen-markt" }]
+    },
+    "sup-pts-automation": {
+      "type": "authorized_partner", "city": "unknown", "supports": ["sup-universal-robots"], "applications": [], "industries": [], "coverage": ["DE"],
+      "capabilities": ["Named by Universal Robots as a new sales partner for the German market (October 2021). Role not stated."],
+      "maintenance": "unknown", "financing": "unknown",
+      "sources": [{ "title": "Universal Robots: four new partners for the German market", "url": "https://www.universal-robots.com/de/nachrichten-und-medien/news-center/universal-robots-begrusst-vier-neue-partner-fur-den-deutschen-markt" }]
+    },
+    "sup-somack": {
+      "type": "authorized_partner", "city": "unknown", "supports": ["sup-universal-robots"], "applications": [], "industries": [], "coverage": ["DE"],
+      "capabilities": ["Named by Universal Robots as a new sales partner for the German market (October 2021). Role not stated."],
+      "maintenance": "unknown", "financing": "unknown",
+      "sources": [{ "title": "Universal Robots: four new partners for the German market", "url": "https://www.universal-robots.com/de/nachrichten-und-medien/news-center/universal-robots-begrusst-vier-neue-partner-fur-den-deutschen-markt" }]
+    },
+    "sup-ett-verpackungstechnik": {
+      "type": "system_integrator", "city": "Moringen", "supports": ["sup-abb-robotics"], "applications": ["packaging", "palletizing"], "industries": ["Food and beverage", "Packaging"], "coverage": ["DE"],
+      "capabilities": ["Listed in ABB's partner directory as an authorized value provider and system integrator for robotics, with a focus on food and beverage, packaging and palletising."],
+      "maintenance": "unknown", "financing": "unknown",
+      "sources": [{ "title": "ABB Robotics channel partners (authorized value provider programme)", "url": "https://www.abb.com/global/en/areas/robotics/channel-partners" }]
+    },
+    "sup-kiwi-automations": {
+      "type": "system_integrator", "city": "unknown", "supports": ["sup-kuka"], "applications": ["welding"], "industries": ["Metal finishing (galvanizing plant)"], "coverage": ["DE"],
+      "capabilities": ["KUKA system partner (stated as partner since 2016 in a KUKA interview). Built a compact robotic welding cell for a galvanizing plant with KUKA supplying the cell."],
+      "maintenance": "unknown", "financing": "unknown",
+      "sources": [{ "title": "KUKA: welding cell makes a medium-sized galvanizing plant fit for the future", "url": "https://kuka.com/en-de/company/iimagazine/2023/03/welding-cell-makes-medium-sized-galvanizing-plant-fit-for-the-future" }]
+    },
+    "sup-stima": {
+      "type": "system_integrator", "city": "Breitenbach am Herzberg", "supports": ["sup-kuka"], "applications": [], "industries": [], "coverage": ["DE"],
+      "capabilities": ["Stima (Stieler Maschinenbau) is described in a business directory as an official KUKA system partner since 2020. Specific applications are not stated."],
+      "maintenance": "unknown", "financing": "unknown",
+      "sources": [{ "title": "Automa business directory: Fanuc industrial partners in Germany (lists Stima)", "url": "https://automa.net/business-directory/germany/industrial-partners/fanuc" }]
+    },
+    "sup-arisar": {
+      "type": "system_integrator", "city": "Wadern", "supports": ["sup-kuka", "sup-abb-robotics"], "applications": [], "industries": [], "coverage": ["DE"],
+      "capabilities": ["Described in a business directory as a KUKA and ABB system partner. Specific applications are not stated."],
+      "maintenance": "unknown", "financing": "unknown",
+      "sources": [{ "title": "Automa business directory: Fanuc industrial partners in Germany (lists Arisar)", "url": "https://automa.net/business-directory/germany/industrial-partners/fanuc" }]
+    },
+    "sup-weidinger": {
+      "type": "distributor", "city": "unknown", "supports": ["sup-techman"], "applications": ["quality_inspection"], "industries": [], "coverage": ["EU"],
+      "capabilities": ["Lists Techman TM cobots in its brand range. Country and service coverage were not confirmed from the source, and several models were shown as available soon."],
+      "maintenance": "unknown", "financing": "unknown",
+      "sources": [{ "title": "Weidinger: Techman brand page", "url": "https://www.weidinger.eu/en/brands/techman" }]
+    },
+    "sup-robco": {
+      "type": "manufacturer", "city": "unknown", "supports": [], "applications": ["palletizing"], "industries": [], "coverage": ["DE"],
+      "capabilities": ["German company building modular robots. Trade press describes a Robot-as-a-Service (rental) model next to purchase, with palletising as a core application, and a palletising reference customer."],
+      "maintenance": "unknown", "financing": "Robot-as-a-Service and leasing are offered according to trade press. Prices and terms are not published in the sources.",
+      "sources": [{ "title": "Price models in robotics (trade blog)", "url": "https://mrk-blog.de/en/preismodelle-in-der-robotik-preisgestaltung/" }, { "title": "RobCo references", "url": "https://www.rob.co/resources/references/success-stories" }]
+    },
+    "sup-dll": {
+      "type": "financing_provider", "city": "unknown", "supports": ["sup-universal-robots"], "applications": [], "industries": [], "coverage": ["EU"],
+      "capabilities": ["Vendor-finance company that runs a cobot leasing programme with Universal Robots, according to trade press and UR's leasing page."],
+      "maintenance": "not applicable", "financing": "Leasing for Universal Robots cobots. Rates and terms are not published in the sources.",
+      "sources": [{ "title": "Universal Robots: robot leasing (German page)", "url": "https://www.universal-robots.com/de/service/roboter-leasing/" }, { "title": "Universal Robots launches leasing programme with DLL", "url": "https://www.mmh.com/article/universal_robots_launches_leasing_program_in_collaboration_with_dll/Leasing" }]
+    },
+    "sup-robotiq": {
+      "type": "manufacturer", "city": "unknown", "supports": ["sup-universal-robots"], "applications": ["palletizing"], "industries": ["Wine and beverage", "Food"], "coverage": ["DE"],
+      "capabilities": ["Offers the PE20 palletising solution used on Universal Robots UR20 arms in German customer cases (for example Raumland GmbH). Sells end-of-arm tooling and palletising packages, not complete plant integration."],
+      "maintenance": "unknown", "financing": "unknown",
+      "sources": [{ "title": "Universal Robots case story: Raumland GmbH", "url": "https://www.universal-robots.com/de/fallbeispiele/raumland-gmbh/" }]
+    }
+  }
+}
