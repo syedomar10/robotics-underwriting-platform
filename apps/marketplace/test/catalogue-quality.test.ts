@@ -3,6 +3,7 @@ import { imageSize, validate } from "../scripts/validate-catalogue";
 import { getView, offers, products, suppliers, views } from "../src/catalogue";
 import { OFFER_BASIS, offerBasis } from "../src/model/commercial";
 import { deliveryPartnersFor, directory } from "../src/model/directory";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 describe("catalogue validation (same checks as npm run catalogue:validate)", () => {
@@ -45,35 +46,36 @@ describe("manufacturers and products", () => {
     expect(views.filter((v) => !v.demo && v.officialPageUrl).length).toBeGreaterThanOrEqual(30);
     expect(views.filter((v) => !v.demo && !v.officialPageUrl).length).toBeGreaterThan(0);
   });
-  it("stores only images with a recorded licence and source", () => {
+  it("stores only openly licensed images, each with author, licence and source", () => {
     for (const v of views.filter((x) => x.image)) {
-      expect(["open_license", "manufacturer_media", "demo_use_only"], v.id).toContain(v.image!.rights);
-      if (v.image!.rights === "demo_use_only") expect(v.image!.rightsNote, v.id).toBeTruthy();
-      expect(v.image!.sourceUrl).toMatch(/^https:\/\//);
+      for (const img of [v.image!, ...v.gallery]) {
+        expect(img.rights, v.id).toBe("open_license");
+        expect(img.credit, v.id).toBeTruthy();
+        expect(img.license, v.id).toBeTruthy();
+        expect(img.sourceUrl, v.id).toMatch(/^https:\/\//);
+      }
     }
   });
 });
 
-describe("official product images", () => {
-  const exact = views.filter((v) => !v.demo && v.image?.scope === "model");
-  it("shows an exact-model image for at least 25 real products", () => {
-    expect(exact.length).toBeGreaterThanOrEqual(25);
+describe("public image policy", () => {
+  const dir = join(__dirname, "..", "public", "images", "robots");
+  const registry: { images: { file: string; rights: string }[] } = JSON.parse(readFileSync(join(__dirname, "..", "data", "images.json"), "utf8"));
+  it("ships no image file that is missing from the registry", () => {
+    expect(readdirSync(dir).sort()).toEqual(registry.images.map((i) => i.file).sort());
+  });
+  it("registers no restricted or unverified image", () => {
+    for (const i of registry.images) expect(i.rights, i.file).toBe("open_license");
   });
   it("keeps the image-to-model association one to one for exact images", () => {
     const seen = new Map<string, string>();
-    for (const v of exact) { expect(seen.get(v.image!.file), v.id).toBeUndefined(); seen.set(v.image!.file, v.id); }
-  });
-  it("flags every official-site image as demo use only and records where it came from", () => {
-    for (const v of views.filter((x) => x.image?.rights === "demo_use_only")) {
-      expect(v.image!.originalUrl, v.id).toMatch(/^https:\/\//);
-      expect(v.image!.retrievedOn, v.id).toBe("2026-11-27");
+    for (const v of views.filter((x) => !x.demo && x.image?.scope === "model")) {
+      expect(seen.get(v.image!.file), v.id).toBeUndefined();
+      seen.set(v.image!.file, v.id);
     }
   });
-  it("adds application photographs to the gallery of some products", () => {
-    expect(views.some((v) => v.gallery.length > 0 && v.gallery.every((g) => g.scope === "model"))).toBe(true);
-  });
-  it("covers the demo-priority applications with exact images", () => {
-    for (const app of ["palletizing", "packaging", "quality_inspection"]) expect(exact.some((v) => v.applications.includes(app)), app).toBe(true);
+  it("leaves products without a licensed photograph to the schematic placeholder", () => {
+    expect(views.some((v) => !v.demo && !v.image)).toBe(true);
   });
 });
 

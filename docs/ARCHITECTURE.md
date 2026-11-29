@@ -4,13 +4,13 @@
 flowchart LR
   A([Customer knows what they need]) --> MP
   B([Customer needs guidance]) --> WEB
-  subgraph T1[Team 1]
+  subgraph T1[Marketplace]
     MP[apps/marketplace<br/>catalogue UI + API :3001]
   end
-  subgraph T2[Team 2]
+  subgraph T2[Experience and operational intelligence]
     WEB[apps/web<br/>landing, assessment, orchestration,<br/>recommendation, roadmap :3000]
   end
-  subgraph T3[Team 3]
+  subgraph T3[Finance]
     FIN[services/finance-engine<br/>underwriting API :8000]
   end
   MP -- "/assess?solutionId&offerId" --> WEB
@@ -40,14 +40,14 @@ All steps are deterministic. The language model (`src/ai`) only proposes facts f
 
 ## Decisions
 
-1. **Monorepo, three deployables.** One directory per team, no shared mutable code except contracts.
+1. **Monorepo, three deployables.** One directory per service, no shared mutable code except contracts.
 2. **Contracts first.** Zod in TypeScript is the source; JSON Schema is generated for Python.
 3. **Mock or live per dependency** through environment variables. A failing live call raises an error; it never silently falls back to a mock.
 4. **Finance is the single source of truth** for every monetary result.
 5. **Recommendation may only add caution** to the finance verdict, never remove it.
-6. **Python for finance** (numerical ecosystem). Team 3 may change the language if the HTTP contract and schemas still hold.
+6. **Python for finance** (numerical ecosystem), replaceable as long as the HTTP contract and schemas hold.
 7. **Marketplace under `/marketplace`**, proxied by the web app, so users see one product.
-8. **Stateless in v1.** No database, no auth. Requests carry full snapshots, so results are reproducible. Persistence is added per owner when the deployment lifecycle needs it.
+8. **Stateless in v1.** No database, no auth. Requests carry full snapshots, so results are reproducible. Persistence is added when the deployment lifecycle needs it.
 9. **Synchronous underwriting** with a 60 s timeout. An async job API would be a contract change.
 
 ## Deployment

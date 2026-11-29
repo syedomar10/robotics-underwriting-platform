@@ -1,8 +1,7 @@
 # Financial methodology
 
-> **Publication status:** the finance team must approve this page before the repository is made public
-> (see [PUBLICATION_AUDIT.md](PUBLICATION_AUDIT.md)). It describes only what the code in
-> [`services/finance-engine`](../services/finance-engine) does, in standard financial terms.
+This page describes what the code in [`services/finance-engine`](../services/finance-engine) does. It is the
+implementation built for a one-day hackathon, not a complete or validated financial methodology.
 
 The engine answers one question for each automation candidate: **which way of acquiring it, if any, is the best
 choice that stays inside the company's own limits?** It returns distributions, not single numbers, and explains

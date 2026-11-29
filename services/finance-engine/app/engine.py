@@ -1,17 +1,16 @@
 """
-Team 3 finance engine: UnderwritingRequest -> UnderwritingResult.
+Underwriting engine: UnderwritingRequest -> UnderwritingResult.
 
     underwrite(request: dict) -> dict
 
-Method (details in services/finance-engine/METHODOLOGY.md):
+Method (details in docs/METHODOLOGY.md):
   1. Build each option's monthly incremental cash flows versus continuing manually, from the shift
      upward and from the actual contract terms (commitment, notice, exit fee, buyout, resale).
   2. Run every option of a process through the same simulated futures (common random numbers),
      including the discrete event that matters most: orders stopping after the secured period.
   3. Desired option = highest expected NPV. Permissible = passes every hard gate (upfront budget,
      cash reserve, monthly affordability, bad-case loss, commitment limit, technical feasibility).
-     Approved = best permissible option by the owner's objective, or doing nothing (approved
-     option = the best one inside the limits).
+     Approved = best permissible option by the owner's objective, or doing nothing.
   4. Reverse underwriting: the value each term must reach for NPV = 0 and for approval, with the
      binding constraint. Counteroffer packages are re-run through the full model before they appear.
   5. Staged strategies (flexible first, commit later, no look-ahead) and the value of flexibility.

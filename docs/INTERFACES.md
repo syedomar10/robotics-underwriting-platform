@@ -7,15 +7,15 @@ Examples: `packages/contracts/fixtures`. If this page and the code disagree, the
 
 | Provider | Method and path | Request | Response |
 |---|---|---|---|
-| Marketplace (1) | `GET /marketplace/api/health` | | `HealthResponse` |
+| Marketplace | `GET /marketplace/api/health` | | `HealthResponse` |
 | | `GET /marketplace/api/v1/solutions` | | `SolutionListResponse` |
 | | `POST /marketplace/api/v1/solutions/search` | `SolutionSearchRequest` | `SolutionSearchResponse` |
 | | `GET /marketplace/api/v1/solutions/{id}` | | `SolutionMatch` |
 | | `GET /marketplace/api/v1/offers/{id}` | | `CommercialOffer` |
 | | `GET /marketplace/api/v1/suppliers/{id}` | | `Supplier` |
-| Finance (3) | `GET /health` | | `HealthResponse` |
+| Finance | `GET /health` | | `HealthResponse` |
 | | `POST /v1/underwrite` | `UnderwritingRequest` | `UnderwritingResult` |
-| Web (2) | page `/assess?solutionId=&offerId=` | `HandoffParams` | |
+| Web | page `/assess?solutionId=&offerId=` | `HandoffParams` | |
 
 Errors use `ApiError` with HTTP 400, 404, 500 or 502.
 
@@ -37,7 +37,7 @@ Errors use `ApiError` with HTTP 400, 404, 500 or 502.
 | Compatibility | Consumers ignore unknown fields. Producers stay on major version 1. |
 | Identifiers | `[A-Za-z0-9._:-]`, max 128. Result references must echo request ids. |
 
-## What Team 2 sends Team 3
+## What the web app sends the finance engine
 
 | Block | Content |
 |---|---|
@@ -47,10 +47,9 @@ Errors use `ApiError` with HTTP 400, 404, 500 or 502.
 | `candidates[]` | solution and offer snapshots, operating assumptions as ranges, technical assessment |
 | `dataGaps`, `options` | what is weak or missing; runs, seed, switching strategies, reverse DCF |
 
-Not every optional field is collected by the skeleton intake yet. Team 3 should tell Team 2 which
-ones it actually needs.
+Not every optional field is collected by the intake yet.
 
-## What Team 3 returns
+## What the finance engine returns
 
 | Block | Content |
 |---|---|
@@ -60,7 +59,7 @@ ones it actually needs.
 | `ranking`, `overallVerdict` | ordered options including "do nothing" |
 | `assumptionsApplied`, `dataRequests`, `warnings` | transparency and next questions |
 
-## Known gaps in v1 (raise as `shared/` PRs when needed)
+## Known gaps in v1
 
 Portfolio-level capital allocation across several processes, correlated uncertainties, demand
 scenarios beyond one range and growth rate, FX, financing structures such as loans, asynchronous jobs.

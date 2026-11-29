@@ -2,12 +2,12 @@
 
 **Find out what to automate, with which robot, and on which business model, or why not yet.**
 
-> 🥉 **Third place out of 18 teams** at the 8.8.8 Start-a-thon, THWS (Technische Hochschule Würzburg-Schweinfurt), 27 November 2026.
-> Challenge 06, *The right robot business model*: how can a company with a concrete problem find out which robotics
-> business model fits its process, its budget and its risk?
+> 🥉 **Third place out of 18 teams** at the 8.8.8 Start-a-thon, THWS (Technische Hochschule Würzburg-Schweinfurt),
+> 27 November 2026. Challenge 06, *The right robot business model*: how can a company with a concrete problem find out
+> which robotics business model fits its process, its budget and its risk?
 
-Automation Advisor is a working prototype that takes a manufacturer from "we should probably buy a robot" to an
-underwritten decision. It combines three things that are usually done separately, by different people, in different
+Automation Advisor is a working hackathon prototype that takes a manufacturer from "we should probably buy a robot" to
+an underwritten decision. It combines three things that are usually done separately, by different people, in different
 spreadsheets:
 
 | Layer | Question it answers | Built in |
@@ -17,6 +17,9 @@ spreadsheets:
 | **Financial underwriting** | *How* should we commit capital: purchase, lease, rental, robot-as-a-service, or a staged mix? | [`services/finance-engine`](services/finance-engine) |
 
 "Don't invest", "redesign the process first" and "not yet" are valid answers.
+
+> **All companies, prices and offers in the demonstration are hypothetical or illustrative.** Nothing here is a quote,
+> a forecast of real results, or investment advice.
 
 ![Financial terminal: recommendation within the company's limits](docs/media/terminal.jpg)
 
@@ -34,7 +37,7 @@ spreadsheets:
 - [Reproducible demonstration](#reproducible-demonstration)
 - [Screenshots and recording](#screenshots-and-recording)
 - [What works and what doesn't](#what-works-and-what-doesnt)
-- [Repository layout](#repository-layout)
+- [What is not in this repository](#what-is-not-in-this-repository)
 - [Team](#team)
 - [Licence](#licence)
 
@@ -112,11 +115,11 @@ Key design decisions (full list in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md))
   Schema is generated for the Python engine, and CI fails on drift.
 - **The finance engine is the single source of truth for money.** The web app displays its results and never
   recalculates them.
-- **AI proposes, rules decide.** The language model only extracts facts from what the user writes. Every fact must be
-  supported by the user's own words before it is accepted. Diagnosis, matching, gates and the decision are
-  deterministic.
-- **No silent fallbacks.** A missing input produces a data request, not a default; a failing live service is shown
-  as failing, never replaced by a mock.
+- **AI proposes, rules decide.** The language model only extracts facts from what the user writes. A fact is accepted
+  automatically only when the user's own words support it; otherwise the user confirms it. Diagnosis, matching, gates
+  and the decision are deterministic.
+- **No silent fallbacks.** A missing input produces a data request or a reported assumption; a failing live service is
+  shown as failing, never replaced by a mock.
 - **Stateless.** Requests carry full snapshots, so every result can be reproduced from its request.
 
 ## Operational intelligence
@@ -135,7 +138,7 @@ Key design decisions (full list in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md))
   each judged by its effect on whole-line output.
 - **Control protection** ([`controls.ts`](apps/web/src/domain/controls.ts)). Quality, safety and compliance steps
   are never offered for removal, only for another way of meeting the same requirement.
-- **Uncertainty register** ([`register.ts`](apps/web/src/domain/register.ts)). Each uncertain input is re-run with
+- **Uncertainty register** ([`register.ts`](apps/web/src/domain/register.ts)). Uncertain inputs are re-run with
   other plausible values, one at a time, and classified as *blocking*, *decision-changing* or *low impact*, so the
   product asks next for the fact that matters most.
 - **Five gates** ([`gates.ts`](apps/web/src/domain/gates.ts)). Automation necessity, operational value, technical
@@ -146,13 +149,16 @@ Key design decisions (full list in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md))
 
 [`apps/marketplace`](apps/marketplace): a browsable catalogue and the API the guided journey matches against.
 
-- About 60 industrial and collaborative robot arms, mobile robots and pre-configured cells from manufacturers
-  including Universal Robots, FANUC, ABB, KUKA, Yaskawa, Doosan, Techman, Stäubli and Epson. Specifications of the
-  real arms were checked against manufacturer datasheets.
+- Industrial and collaborative robot arms, mobile robots and pre-configured cells from manufacturers including
+  Universal Robots, FANUC, ABB, KUKA, Yaskawa, Doosan, Techman, Stäubli and Epson. Specifications marked
+  "Manufacturer declared" cite the official datasheet and access date.
 - Registry-driven filters, product passports, side-by-side comparison, a fit check, a supplier directory and a
   request-for-quotation flow.
 - Every offer carries a price status (`indicative`, `on_request`, …) and an `isDemoData` flag. **All prices in this
   repository are illustrative**: no manufacturer or supplier has quoted them.
+- Only openly licensed photographs are included ([credits](docs/IMAGE_CREDITS.md)). Other products show a schematic.
+- Companies in the supplier directory come from public sources. They are **not** partners of this project and have not
+  confirmed their entries.
 
 ## Financial underwriting engine
 
@@ -166,12 +172,13 @@ Key design decisions (full list in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md))
 | Distributions, not point estimates | NPV, ROI, TCO and payback as p5 / p50 / p95 and mean; cumulative cash-flow bands for every month |
 | Downside risk | Probability of a negative NPV, probability of regret, expected shortfall at 95 %, peak cash exposure |
 | Risk gates | Upfront budget, cash-reserve floor, monthly affordability, bad-case loss, commitment versus secured orders, payback target, technical feasibility |
-| Acquisition strategy optimisation | Purchase, lease, rental, RaaS and staged strategies (start flexible, commit later), using no future information |
+| Acquisition strategies | Purchase, lease, rental, RaaS and staged strategies (start flexible, commit later), using no future information |
 | Reverse underwriting | For a blocked offer: which terms would have to change, by how much, and counteroffer packages re-verified by full simulation |
 | Decision support | Which inputs move the value, which flip the decision, and the value of flexibility |
 
 The approved option is the best one that passes every hard gate, not the one with the highest expected value. The
-methodology is documented in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+method is described in [docs/METHODOLOGY.md](docs/METHODOLOGY.md). It is a hackathon implementation with illustrative
+default parameters, not a validated financial model.
 
 ![Cumulative cash flow with p5–p95 bands for every acquisition model](docs/media/cashflow.jpg)
 
@@ -198,7 +205,7 @@ git clone https://github.com/syedomar10/robotics-underwriting-platform.git
 cd robotics-underwriting-platform && npm install
 ```
 
-Start the finance engine (first run installs its virtual environment):
+Start the finance engine (the first run installs its virtual environment):
 
 ```bash
 npm run dev:finance
@@ -233,19 +240,19 @@ npm test
 ```
 
 ```bash
-npm run typecheck && npm run build
+npm run build && npm run typecheck
 ```
 
 ```bash
 bash services/finance-engine/run.sh test
 ```
 
-CI runs all of these plus a contract-drift check on every pull request.
+CI runs all of these plus a contract-drift check.
 
 ## Reproducible demonstration
 
-All demonstration data is **hypothetical**. The company below does not exist, its figures were chosen to exercise
-every part of the product, and the equipment offers are illustrative packages, not supplier quotes.
+The company below **does not exist**. Its figures were chosen to exercise every part of the product, and the equipment
+offers are illustrative packages, not supplier quotes.
 
 **In the browser.** With all three services running, open
 http://localhost:3000/automate?example=schweinfurt (or *See a complete worked example* on the home page). It loads
@@ -258,7 +265,7 @@ and goes straight to the decision. Opening the link does not overwrite a session
 curl -s -X POST http://localhost:8000/v1/underwrite -H 'content-type: application/json' --data @docs/examples/schweinfurt-underwriting-request.json
 ```
 
-**Expected result** (10,000 runs, seed 7; identical on every run):
+**Expected result** (10,000 runs, seed 7; the same on every run):
 
 | Option | Expected NPV | Hard limits |
 |---|---|---|
@@ -272,20 +279,19 @@ The decision is **pilot**: automate palletising (the real constraint), not the C
 With reverse underwriting enabled the engine also proposes a counteroffer for the RaaS contract: a 9-month firm term
 at up to €3,590 a month instead of 12 months at €1,900.
 
-**Try changing it.** In the financial terminal, move *Orders secured for* from 9 to 24 months: the recommendation
-becomes rental, then purchase at month 24. Lower the loaded labour cost to €26/h: the answer becomes "continue
-manually".
+**Try changing it.** In the financial terminal, change *Orders secured for* or the loaded labour cost and watch the
+recommendation, the curves and the risk measures update.
 
 ## Screenshots and recording
 
 | | |
 |---|---|
 | ![Discover](docs/media/discover.jpg) **Discover:** the line described step by step | ![Diagnose](docs/media/diagnose.jpg) **Diagnose:** the real bottleneck under several demand scenarios |
-| ![Finance](docs/media/finance.jpg) **Finance:** limits the company sets itself | ![Options](docs/media/options.jpg) **Options and gates:** every contract against every limit |
-| ![Negotiate](docs/media/negotiate.jpg) **Negotiate:** contract frontier and counteroffers | ![Marketplace](docs/media/marketplace.jpg) **Marketplace:** catalogue and comparison |
+| ![Decide](docs/media/decide.jpg) **Decide:** the decision and its five gates | ![Options](docs/media/options.jpg) **Options and gates:** every contract against every limit |
+| ![Negotiate](docs/media/negotiate.jpg) **Negotiate:** contract frontier and counteroffers | ![Marketplace](docs/media/marketplace.jpg) **Marketplace:** catalogue with licensed photos and schematics |
 
-[▶ Recording of the live financial terminal (28 s)](docs/media/finance-terminal-demo.mp4): a variable is changed, the
-engine re-underwrites, and the curves, risk metrics and recommendation update.
+[▶ Recording of the live financial terminal](docs/media/finance-terminal-demo.mp4): an input is changed, the engine
+re-underwrites, and the curves, risk measures and recommendation update.
 
 All screenshots show the hypothetical case.
 
@@ -297,14 +303,14 @@ All screenshots show the hypothetical case.
 - Deterministic bottleneck analysis, counterfactual interventions, uncertainty register, five gates and decision.
 - Monte Carlo underwriting of four acquisition models and staged strategies, risk gates, reverse underwriting and
   counteroffers, sensitivity, reliability and order-renewal thresholds.
-- An interactive financial terminal that re-underwrites on every change in about a second.
-- Optional AI fact extraction with an anti-fabrication check.
-- About 140 JavaScript and 35 Python automated tests, run in CI.
+- An interactive financial terminal that re-underwrites when an input changes.
+- Optional AI fact extraction with a check against the user's own words.
+- Automated JavaScript and Python tests, run in CI.
 
 **Limitations**
 
-- **Prices are illustrative.** No offer is a binding quote, and robot throughputs for real arms are not published by
-  manufacturers, so some are unconfirmed.
+- **Prices are illustrative.** No offer is a binding quote, and the catalogue records no application throughput for real
+  robot arms, so suitability must be confirmed by a supplier.
 - **Model accuracy is not validated.** The arithmetic is unit-tested; the forecasts are only as good as the three-point
   estimates they receive. No real customer has used the product.
 - **Staged strategies** report totals and risk but no monthly cash-flow curve.
@@ -320,6 +326,29 @@ All screenshots show the hypothetical case.
 - Sending supplier briefs and RFQs to real suppliers, and re-underwriting with measured pilot data.
 - System-integrator profiles in the marketplace.
 
+## What is not in this repository
+
+This is a published version of the hackathon project. The following were left out, and the Git history was cleaned to
+match, so commit identifiers differ from the ones used during the event:
+
+- Manufacturer product photographs that were not openly licensed.
+- Internal team briefings, planning and review notes, and the hackathon presentation.
+- Any private research, research data or calibration material. The finance engine here is the hackathon
+  implementation, not a complete financial methodology.
+- Personal email addresses and private links in commit metadata.
+
+## Team
+
+Built in one day by five students at THWS, with the help of AI coding assistants.
+
+| Name | GitHub |
+|---|---|
+| Syed Omar | [@syedomar10](https://github.com/syedomar10) |
+| Ahillan M | [@ahillanM](https://github.com/ahillanM) |
+| Ayushmaan | |
+| Mohanish | [@Mohanish07](https://github.com/Mohanish07) |
+| ameno | [@menon02](https://github.com/menon02) |
+
 ## Repository layout
 
 ```
@@ -333,33 +362,15 @@ packages/
 docs/
   ARCHITECTURE.md      Design decisions and deployment
   INTERFACES.md        Contract conventions
-  METHODOLOGY.md       Financial methodology
+  METHODOLOGY.md       How the finance engine calculates
+  IMAGE_CREDITS.md     Authors and licences of the photographs
   examples/            Reproducible requests
   media/               Screenshots and recording
-  teams/               Per-team briefings used during the hackathon
-  hackathon/           The original execution plan
-scripts/               Dev runner, smoke test, ownership check
+scripts/               Dev runner and smoke test
 ```
-
-The repository was built by three teams working in parallel. Each team owned one directory; CI enforced this from
-the branch prefix (see [CONTRIBUTING.md](CONTRIBUTING.md)). The `CLAUDE.md` files are instructions for the AI coding
-assistants each team used.
-
-## Team
-
-Built in one day by five students at THWS, organised in three teams.
-
-| Name | GitHub | Team |
-|---|---|---|
-| Syed Omar | [@syedomar10](https://github.com/syedomar10) | Intelligence, orchestration and experience |
-| Ahillan M | [@ahillanM](https://github.com/ahillanM) | _to confirm_ |
-| _to confirm_ (A. Menon) | _to confirm_ | Robotics marketplace |
-| Mohanish | [@Mohanish07](https://github.com/Mohanish07) | Financial underwriting |
-| _to confirm_ (Ayushmaan) | _to confirm_ | _to confirm_ |
-
-Git history keeps every author's original attribution.
 
 ## Licence
 
-Not yet chosen. See [docs/PUBLICATION_AUDIT.md](docs/PUBLICATION_AUDIT.md) for the recommendation and what must be
-cleared first. Until a licence is added, all rights are reserved by the authors.
+**No licence has been granted.** © 2026 the authors. You are welcome to read the code; copying, modifying,
+redistributing or using it, commercially or otherwise, requires permission. Third-party photographs and dependencies
+keep their own licences.

@@ -9,8 +9,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "catalogue:validate": "tsx scripts/validate-catalogue.ts",
-    "catalogue:validate:online": "tsx scripts/validate-catalogue.ts --online",
-    "catalogue:images": "tsx scripts/fetch-images.ts"
+    "catalogue:validate:online": "tsx scripts/validate-catalogue.ts --online"
   },
   "dependencies": {
     "@robo/contracts": "*",
