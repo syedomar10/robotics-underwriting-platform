@@ -1,0 +1,632 @@
+{
+  "schemaVersion": "1.0",
+  "requestId": "req-schweinfurt-example",
+  "projectId": "prj-schweinfurt-example",
+  "createdAt": "2026-11-27T21:02:46.143Z",
+  "journey": "guided_assessment",
+  "company": {
+    "name": "Musterwerk Schweinfurt Präzisionsteile GmbH (fictitious)",
+    "industry": "Precision turned parts for rolling bearings",
+    "country": "DE",
+    "employeeCount": 65
+  },
+  "financialProfile": {
+    "currency": "EUR",
+    "availableCapital": 120000,
+    "minCashReserve": 300000,
+    "currentCash": 380000,
+    "maxUpfrontSpend": 60000,
+    "monthlyOperatingBudget": 6000,
+    "annualDiscountRate": 0.09,
+    "investmentHorizonMonths": 48,
+    "maxPaybackMonths": 30,
+    "riskTolerance": "medium",
+    "maxDownsideLoss": 25000,
+    "maxCommitmentMonths": 9
+  },
+  "processes": [
+    {
+      "processId": "s5",
+      "name": "Palletising",
+      "application": "palletizing",
+      "monthlyDemandUnits": {
+        "low": 19500,
+        "mode": 24000,
+        "high": 26900,
+        "unit": "cartons/month",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "unitName": "cartons",
+      "annualDemandGrowth": {
+        "low": 0.03,
+        "mode": 0.03,
+        "high": 0.03,
+        "unit": "fraction/year",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "demandSecuredMonths": 9,
+      "shiftsPerDay": 1,
+      "hoursPerShift": 8,
+      "operatingDaysPerYear": 250,
+      "operatorsPerShift": {
+        "low": 2,
+        "mode": 2,
+        "high": 2,
+        "unit": "FTE",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "loadedLabourCostPerHour": {
+        "low": 34,
+        "mode": 34,
+        "high": 34,
+        "unit": "EUR/h",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "currentThroughputPerHour": {
+        "low": 130,
+        "mode": 130,
+        "high": 130,
+        "unit": "cartons/h",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "orderRenewalProbability": 0.65
+    },
+    {
+      "processId": "s1",
+      "name": "CNC machine loading",
+      "application": "machine_tending",
+      "monthlyDemandUnits": {
+        "low": 19500,
+        "mode": 24000,
+        "high": 26900,
+        "unit": "cartons/month",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "unitName": "cartons",
+      "annualDemandGrowth": {
+        "low": 0.03,
+        "mode": 0.03,
+        "high": 0.03,
+        "unit": "fraction/year",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "demandSecuredMonths": 9,
+      "shiftsPerDay": 1,
+      "hoursPerShift": 8,
+      "operatingDaysPerYear": 250,
+      "operatorsPerShift": {
+        "low": 3,
+        "mode": 3,
+        "high": 3,
+        "unit": "FTE",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "loadedLabourCostPerHour": {
+        "low": 34,
+        "mode": 34,
+        "high": 34,
+        "unit": "EUR/h",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "currentThroughputPerHour": {
+        "low": 260,
+        "mode": 260,
+        "high": 260,
+        "unit": "cartons/h",
+        "source": "customer_provided",
+        "confidence": "medium"
+      },
+      "orderRenewalProbability": 0.65
+    }
+  ],
+  "candidates": [
+    {
+      "candidateId": "cand-s5-sol-cell-ur20-palletizing",
+      "processId": "s5",
+      "solution": {
+        "id": "sol-cell-ur20-palletizing",
+        "supplierId": "sup-demo-c",
+        "name": "UR20 collaborative palletising cell (illustrative package)",
+        "kind": "robotic_cell",
+        "isCompleteCell": true,
+        "summary": "Illustrative complete palletising cell built around a real UR20 arm: gripper, safety scanners, software, installation and training. The package, its performance figures and its prices are demonstration assumptions, not a supplier offering.",
+        "applications": [
+          "palletizing",
+          "depalletizing"
+        ],
+        "capabilities": {
+          "payloadKg": 15,
+          "reachMm": 1750,
+          "throughputPerHour": {
+            "palletizing": 360
+          },
+          "footprintM2": 7,
+          "collaborative": true
+        },
+        "integrationRequirements": [
+          "400 V supply",
+          "Stable case infeed conveyor",
+          "Site risk assessment",
+          "Payload shown net of gripper (illustrative)"
+        ],
+        "includedComponents": [
+          "UR20 robot arm",
+          "Gripper and end-of-arm tooling",
+          "Safety laser scanners and guarding",
+          "Pallet stand and case infeed interface",
+          "Palletising software",
+          "Installation and commissioning",
+          "Operator training"
+        ],
+        "deploymentLeadTimeWeeks": {
+          "min": 6,
+          "max": 10
+        },
+        "maturity": "proven",
+        "isDemoData": true,
+        "updatedAt": "2026-11-27"
+      },
+      "offers": [
+        {
+          "id": "off-cell-ur20-buy",
+          "solutionId": "sol-cell-ur20-palletizing",
+          "supplierId": "sup-demo-c",
+          "acquisitionModel": "purchase",
+          "priceStatus": "indicative",
+          "currency": "EUR",
+          "charges": [
+            {
+              "category": "equipment",
+              "label": "UR20 robot arm",
+              "timing": "one_time",
+              "amount": {
+                "amount": 46000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "tooling",
+              "label": "Gripper and end-of-arm tooling",
+              "timing": "one_time",
+              "amount": {
+                "amount": 6500,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "other",
+              "label": "Safety scanners, guarding, risk assessment",
+              "timing": "one_time",
+              "amount": {
+                "amount": 9500,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "software",
+              "label": "Palletizing software licence",
+              "timing": "one_time",
+              "amount": {
+                "amount": 3000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "integration",
+              "label": "Integration, programming, PLC interface",
+              "timing": "one_time",
+              "amount": {
+                "amount": 18000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "installation",
+              "label": "Installation and commissioning",
+              "timing": "one_time",
+              "amount": {
+                "amount": 4000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "training",
+              "label": "Operator and maintenance training",
+              "timing": "one_time",
+              "amount": {
+                "amount": 2500,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "maintenance",
+              "label": "Service contract",
+              "timing": "annual",
+              "amount": {
+                "amount": 4800,
+                "currency": "EUR"
+              },
+              "startMonth": 12
+            }
+          ],
+          "terms": {
+            "minCommitmentMonths": 0,
+            "residualValue": {
+              "afterMonths": 60,
+              "value": {
+                "amount": 15000,
+                "currency": "EUR"
+              }
+            }
+          },
+          "includedServices": [
+            "integration",
+            "training"
+          ],
+          "exclusions": [
+            "Infeed conveyor",
+            "Pallet supply",
+            "Site electrical work"
+          ],
+          "region": [
+            "DE",
+            "AT",
+            "CH"
+          ],
+          "validUntil": "2027-02-28",
+          "isDemoData": true
+        },
+        {
+          "id": "off-cell-ur20-lease",
+          "solutionId": "sol-cell-ur20-palletizing",
+          "supplierId": "sup-demo-c",
+          "acquisitionModel": "lease",
+          "priceStatus": "indicative",
+          "currency": "EUR",
+          "charges": [
+            {
+              "category": "integration",
+              "label": "Integration, programming, PLC interface",
+              "timing": "one_time",
+              "amount": {
+                "amount": 18000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "installation",
+              "label": "Installation and commissioning",
+              "timing": "one_time",
+              "amount": {
+                "amount": 4000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "training",
+              "label": "Operator and maintenance training",
+              "timing": "one_time",
+              "amount": {
+                "amount": 2500,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "service_fee",
+              "label": "Lease rate (arm, tooling, safety, software)",
+              "timing": "monthly",
+              "amount": {
+                "amount": 1980,
+                "currency": "EUR"
+              },
+              "startMonth": 1,
+              "endMonth": 48
+            },
+            {
+              "category": "maintenance",
+              "label": "Service contract",
+              "timing": "annual",
+              "amount": {
+                "amount": 4800,
+                "currency": "EUR"
+              },
+              "startMonth": 12
+            }
+          ],
+          "terms": {
+            "termMonths": 48,
+            "minCommitmentMonths": 48,
+            "noticePeriodMonths": 3,
+            "earlyTerminationFee": {
+              "amount": 12000,
+              "currency": "EUR"
+            },
+            "renewable": true,
+            "buyoutOption": {
+              "availableFromMonth": 48,
+              "price": {
+                "amount": 9000,
+                "currency": "EUR"
+              }
+            }
+          },
+          "includedServices": [
+            "integration",
+            "training"
+          ],
+          "exclusions": [
+            "Infeed conveyor",
+            "Pallet supply",
+            "Site electrical work"
+          ],
+          "region": [
+            "DE",
+            "AT",
+            "CH"
+          ],
+          "validUntil": "2027-02-28",
+          "isDemoData": true
+        },
+        {
+          "id": "off-cell-ur20-rental",
+          "solutionId": "sol-cell-ur20-palletizing",
+          "supplierId": "sup-demo-c",
+          "acquisitionModel": "rental",
+          "priceStatus": "indicative",
+          "currency": "EUR",
+          "charges": [
+            {
+              "category": "deposit",
+              "label": "Refundable deposit",
+              "timing": "one_time",
+              "amount": {
+                "amount": 6000,
+                "currency": "EUR"
+              },
+              "refundable": true
+            },
+            {
+              "category": "integration",
+              "label": "Reduced integration for pre-configured cell",
+              "timing": "one_time",
+              "amount": {
+                "amount": 8000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "installation",
+              "label": "Installation and commissioning",
+              "timing": "one_time",
+              "amount": {
+                "amount": 4000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "training",
+              "label": "Operator training",
+              "timing": "one_time",
+              "amount": {
+                "amount": 2500,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "service_fee",
+              "label": "Monthly rental",
+              "timing": "monthly",
+              "amount": {
+                "amount": 3600,
+                "currency": "EUR"
+              },
+              "startMonth": 1
+            }
+          ],
+          "terms": {
+            "termMonths": 12,
+            "minCommitmentMonths": 3,
+            "noticePeriodMonths": 1,
+            "renewable": true
+          },
+          "includedServices": [
+            "maintenance",
+            "spare_parts",
+            "remote_support",
+            "training"
+          ],
+          "exclusions": [
+            "Infeed conveyor",
+            "Pallet supply",
+            "Site electrical work"
+          ],
+          "region": [
+            "DE",
+            "AT",
+            "CH"
+          ],
+          "validUntil": "2027-02-28",
+          "isDemoData": true
+        },
+        {
+          "id": "off-cell-ur20-raas",
+          "solutionId": "sol-cell-ur20-palletizing",
+          "supplierId": "sup-demo-c",
+          "acquisitionModel": "raas",
+          "priceStatus": "indicative",
+          "currency": "EUR",
+          "charges": [
+            {
+              "category": "integration",
+              "label": "Setup: integration and installation",
+              "timing": "one_time",
+              "amount": {
+                "amount": 12000,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "training",
+              "label": "Operator training",
+              "timing": "one_time",
+              "amount": {
+                "amount": 2500,
+                "currency": "EUR"
+              }
+            },
+            {
+              "category": "service_fee",
+              "label": "Platform fee",
+              "timing": "monthly",
+              "amount": {
+                "amount": 1900,
+                "currency": "EUR"
+              },
+              "startMonth": 1,
+              "endMonth": 36
+            },
+            {
+              "category": "usage_fee",
+              "label": "Usage fee per case above included volume",
+              "timing": "per_unit",
+              "amount": {
+                "amount": 0.012,
+                "currency": "EUR"
+              },
+              "startMonth": 1,
+              "endMonth": 36,
+              "includedQuantityPerMonth": 30000
+            }
+          ],
+          "terms": {
+            "termMonths": 36,
+            "minCommitmentMonths": 12,
+            "noticePeriodMonths": 3,
+            "earlyTerminationFee": {
+              "amount": 9000,
+              "currency": "EUR"
+            },
+            "renewable": true,
+            "buyoutOption": {
+              "availableFromMonth": 24,
+              "price": {
+                "amount": 30000,
+                "currency": "EUR"
+              },
+              "feeCreditFraction": 0.25
+            }
+          },
+          "includedServices": [
+            "maintenance",
+            "spare_parts",
+            "software_updates",
+            "remote_support",
+            "onsite_support",
+            "training"
+          ],
+          "exclusions": [
+            "Infeed conveyor",
+            "Pallet supply",
+            "Site electrical work"
+          ],
+          "region": [
+            "DE",
+            "AT",
+            "CH"
+          ],
+          "validUntil": "2027-02-28",
+          "isDemoData": true
+        }
+      ],
+      "assumptions": {
+        "labourHoursSavedPerMonth": {
+          "low": 199.99999999999997,
+          "mode": 199.99999999999997,
+          "high": 199.99999999999997,
+          "unit": "h/month",
+          "source": "customer_provided",
+          "confidence": "low"
+        },
+        "utilisation": {
+          "low": 0.325,
+          "mode": 0.4,
+          "high": 0.4483333333333333,
+          "unit": "fraction",
+          "source": "model_estimate",
+          "confidence": "low",
+          "note": "Demand / nominal capacity"
+        },
+        "rampUpMonths": {
+          "low": 1,
+          "mode": 2,
+          "high": 4,
+          "unit": "months",
+          "source": "default_assumption",
+          "confidence": "low"
+        },
+        "monthsToGoLive": {
+          "low": 1.4,
+          "mode": 1.8,
+          "high": 2.3,
+          "unit": "months",
+          "source": "supplier_datasheet",
+          "confidence": "low"
+        },
+        "achievableThroughputPerHour": {
+          "low": 360,
+          "mode": 360,
+          "high": 360,
+          "unit": "cartons/h",
+          "source": "supplier_datasheet",
+          "confidence": "medium"
+        },
+        "customerOneTimeCost": {
+          "low": 4000,
+          "mode": 4000,
+          "high": 4000,
+          "unit": "EUR",
+          "source": "customer_provided",
+          "confidence": "medium"
+        }
+      },
+      "technicalAssessment": {
+        "verdict": "feasible_with_conditions",
+        "confidence": "medium",
+        "conditions": [
+          "Confirm on site: 400 V supply",
+          "Confirm on site: Stable case infeed conveyor",
+          "Confirm on site: Site risk assessment",
+          "Confirm on site: Payload shown net of gripper (illustrative)"
+        ],
+        "risks": []
+      }
+    }
+  ],
+  "dataGaps": [
+    {
+      "field": "candidates.s1.assumptions.labourHoursSavedPerMonth",
+      "reason": "Share of operator hours saved at “CNC machine loading” is a screening default; confirm with a task study",
+      "impact": "material"
+    },
+    {
+      "field": "processes.s1",
+      "reason": "“CNC machine loading” is not the line constraint (“Palletising” is): value no throughput gain here, only labour effects",
+      "impact": "material"
+    }
+  ],
+  "options": {
+    "monteCarloRuns": 10000,
+    "seed": 7,
+    "includeSwitchingStrategies": true,
+    "includeReverseDcf": false
+  }
+}
